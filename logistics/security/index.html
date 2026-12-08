@@ -33,10 +33,10 @@ td{padding:7px 8px;border-bottom:1px solid #eeebe3}.n{text-align:right}th.n{text
 </style></head><body>
 <div class="top"><div class="sh">🛡</div><div><h1>Security Gate Dashboard</h1><div class="sub">Monitor gate activity and courier pickups in real time</div></div><div class="sp"></div><span class="live" id="live">Loading…</span><button class="rf" id="rf" title="Refresh">⟳</button></div>
 <div class="wrap"><div class="kpis" id="kpis"></div>
-<div class="g2"><div class="card"><h3>🚚 Courier pickups</h3>
+<div class="g2"><div class="card"><h3 id="pkT">🚚 Pickups by courier</h3>
 <div class="fb" id="fDate"><button class="chip on" data-d="today">Today</button><button class="chip" data-d="yday">Yesterday</button><button class="chip" data-d="7">Last 7 days</button><input type="date" class="chip" id="fDay" title="Pick date"><span class="sep"></span>
 <select class="chip" id="fCou"><option value="">Courier: All</option></select><select class="chip" id="fCo"><option value="">Company: All</option></select><span class="sep"></span>
-<span id="fSt"><button class="chip on" data-s="all">All</button> <button class="chip" data-s="in">Inside</button> <button class="chip" data-s="part">Partly out</button> <button class="chip" data-s="out">Out</button> <button class="chip od" data-s="od">⚠ Overdue (0)</button></span></div>
+<select class="chip" id="vBy" title="View by"><option value="cou">View by: Courier</option><option value="co">View by: Company</option><option value="day">View by: Label printed date</option><option value="city">View by: City</option></select><span class="sep"></span><span id="fSt"><button class="chip on" data-s="all">All</button> <button class="chip" data-s="in">Inside</button> <button class="chip" data-s="part">Partly out</button> <button class="chip" data-s="out">Out</button> <button class="chip od" data-s="od">⚠ Overdue (0)</button></span></div>
 <input class="srch" id="q" placeholder="🔍 Search order ID, AWB or name">
 <div id="ct"></div><div id="det"></div></div>
 <div class="card"><h3>↩ RTO coming back <span class="pill p-r" id="rtoN">0</span><select class="chip" id="rtoP" style="margin-left:auto"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></h3><div class="fb" id="rtoC"></div><div id="rtoL" style="max-height:560px;overflow:auto"></div></div></div>
@@ -48,6 +48,7 @@ const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,de
 function pd(s){const m=/(\d{1,2})-([A-Za-z]{3})-(\d{4})(?:\s+(\d{1,2}):(\d{2})\s*(AM|PM)?)?/i.exec(String(s||''));if(!m)return 0;let h=+(m[4]||0);if(m[6]){h%=12;if(/pm/i.test(m[6]))h+=12}return new Date(+m[3],MON[m[2].toLowerCase()],+m[1],h,+(m[5]||0)).getTime()}
 const DAY=864e5,d0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
 const fdt=t=>t?new Date(t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'numeric',minute:'2-digit'}):'';
+let VBY='cou';const gk=o=>VBY==='co'?(o.client||'(no company)'):VBY==='day'?(o.t?new Date(o.t).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'(no date)'):VBY==='city'?(o.city||'(no city)'):(o.cou||'No courier yet');
 let O=[],GATE=[],DSEL='today',DAYV='',ST='all',SEL='',LOADING=false;
 const K={at:'Logged at',id:'Order ID',name:'Name',co:'Company',sc:'Sender Company',city:'City',cou:'Courier',awb:'Tracking ID',box:'Total Boxes',ds:'Dispatch Status',dd:'Dispatch Date',dt:'Dispatch Time',cat:'Category',os:'Order Status',pr:'Problem',ps:'Partner Status',veh:'Partner Vehicle',su:'Status Updated'};
 async function load(){if(LOADING)return;LOADING=true;$('live').className='live';$('live').textContent='Updating…';
@@ -73,7 +74,7 @@ function qMatch(o){const q=$('q').value.trim().toLowerCase();return !q||[o.id,o.
 function kpi(ic,lbl,val,sub,c,cb,cls,act){return`<div class="k ${cls||''}" style="--c:${c};--cb:${cb}" data-act="${act||''}"><div class="ic">${ic}</div><div><small style="color:${c}">${lbl}</small><b>${val}</b><i>${sub}</i></div></div>`}
 function draw(){const S=gateSet(),now=Date.now();
 const inB=S.filter(o=>o.gs!=='out').reduce((a,o)=>a+o.boxes-o.outB,0),outB=S.reduce((a,o)=>a+o.outB,0),tot=inB+outB,od=S.filter(overdue);
-const C={};S.forEach(o=>{const c=o.cou||'No courier yet';const x=C[c]=C[c]||{exp:0,out:0,ins:0,od:0,last:0};x.exp+=o.boxes;x.out+=o.outB;x.ins+=o.boxes-o.outB;if(overdue(o))x.od++;if(o.outB&&o.tD>x.last){x.last=o.tD;x.lastT=o.hasT}});
+const C={};S.forEach(o=>{const c=gk(o);const x=C[c]=C[c]||{exp:0,out:0,ins:0,od:0,last:0};x.exp+=o.boxes;x.out+=o.outB;x.ins+=o.boxes-o.outB;if(overdue(o))x.od++;if(o.outB&&o.tD>x.last){x.last=o.tD;x.lastT=o.hasT}});
 const came=Object.values(C).filter(x=>x.out).length;
 const rD=+$('rtoP').value,R=O.filter(o=>o.rto&&o.t>now-rD*DAY);
 $('kpis').innerHTML=kpi('▣','Total boxes',tot,isToday()?'All boxes today':'In the chosen days','#1e7b3c','#e3f4e8')+kpi('✔','Scanned out',outB,(tot?Math.round(outB/tot*100):0)+'% of total','#1e7b3c','#e3f4e8')
@@ -84,11 +85,11 @@ document.querySelector('[data-s="od"]').textContent='⚠ Overdue ('+od.length+')
 const keys=Object.keys(C).sort((a,b)=>C[b].od-C[a].od||C[b].ins-C[a].ins||C[b].exp-C[a].exp);
 const stat=x=>!x.out?(x.ins?'<span class="pill p-n">Not arrived</span>':''):x.ins?'<span class="pill p-a">Partly out</span>':'<span class="pill p-g">All out</span>';
 const T=keys.reduce((a,c)=>{a.e+=C[c].exp;a.o+=C[c].out;a.i+=C[c].ins;return a},{e:0,o:0,i:0});
-$('ct').innerHTML=keys.length?`<table class="ct"><tr><th>Courier</th><th class=n>Expected</th><th class=n>Out</th><th class=n>Inside</th><th>Progress</th><th>Last scan</th><th>Status</th></tr>${keys.map(c=>{const x=C[c],p=x.exp?Math.round(x.out/x.exp*100):0;return`<tr class="row ${SEL===c?'sel':''}" data-c="${esc(c)}"><td><b>${SEL===c?'▾':'▸'} ${esc(c)}</b>${x.od?`<span class="od-tag">⚠ ${x.od} overdue</span>`:''}</td><td class=n>${x.exp}</td><td class=n style="color:var(--gr);font-weight:700">${x.out}</td><td class=n style="color:${x.ins?'var(--rd)':'inherit'};font-weight:700">${x.ins}</td><td><span class=bar><i style="width:${p}%"></i></span>${p}%</td><td>${x.last?(x.lastT?new Date(x.last).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):(isToday()?'Today':new Date(x.last).toLocaleDateString('en-IN',{day:'2-digit',month:'short'}))):'–'}</td><td>${stat(x)}</td></tr>`}).join('')}
+$('ct').innerHTML=keys.length?`<table class="ct"><tr><th>${({cou:'Courier',co:'Company',day:'Label printed',city:'City'})[VBY]}</th><th class=n>Expected</th><th class=n>Out</th><th class=n>Inside</th><th>Progress</th><th>Last scan</th><th>Status</th></tr>${keys.map(c=>{const x=C[c],p=x.exp?Math.round(x.out/x.exp*100):0;return`<tr class="row ${SEL===c?'sel':''}" data-c="${esc(c)}"><td><b>${SEL===c?'▾':'▸'} ${esc(c)}</b>${x.od?`<span class="od-tag">⚠ ${x.od} overdue</span>`:''}</td><td class=n>${x.exp}</td><td class=n style="color:var(--gr);font-weight:700">${x.out}</td><td class=n style="color:${x.ins?'var(--rd)':'inherit'};font-weight:700">${x.ins}</td><td><span class=bar><i style="width:${p}%"></i></span>${p}%</td><td>${x.last?(x.lastT?new Date(x.last).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):(isToday()?'Today':new Date(x.last).toLocaleDateString('en-IN',{day:'2-digit',month:'short'}))):'–'}</td><td>${stat(x)}</td></tr>`}).join('')}
 <tr class="tot"><td>TOTAL</td><td class=n>${T.e}</td><td class=n style="color:var(--gr)">${T.o}</td><td class=n style="color:var(--rd)">${T.i}</td><td><span class=bar><i style="width:${T.e?T.o/T.e*100:0}%"></i></span>${T.e?Math.round(T.o/T.e*100):0}%</td><td></td><td></td></tr></table>`:'<div class="empty">Nothing for the chosen days</div>';
 document.querySelectorAll('.ct tr.row').forEach(r=>r.onclick=()=>{SEL=SEL===r.dataset.c?'':r.dataset.c;draw()});
 /* details: the chosen courier, or every order when a status chip / search is used */
-const q=$('q').value.trim();let L=S.filter(o=>(SEL?(o.cou||'No courier yet')===SEL:(ST!=='all'||q))&&stMatch(o)&&qMatch(o));
+const q=$('q').value.trim();let L=S.filter(o=>(SEL?gk(o)===SEL:(ST!=='all'||q))&&stMatch(o)&&qMatch(o));
 L.sort((a,b)=>(overdue(b)-overdue(a))||(a.t-b.t));
 const gs=o=>o.gs==='out'?`<span class="pill p-g">✓ Out ${o.tD?(o.hasT?new Date(o.tD).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):new Date(o.tD).toLocaleDateString('en-IN',{day:'2-digit',month:'short'})):''}</span>`:o.gs==='part'?`<span class="pill p-b">Box ${o.outB}/${o.boxes}</span>`:`<span class="pill p-r">Inside ${o.boxes}</span>`;
 $('det').innerHTML=(SEL||ST!=='all'||q)?`<div class="dh">▾ Orders — ${esc(SEL||({in:'Inside',part:'Partly out',out:'Out',od:'Overdue / not out'}[ST]||'Search'))} <span>${L.length} orders${L.some(overdue)?' · overdue on top':''}</span></div>
@@ -104,6 +105,6 @@ function syncSt(){document.querySelectorAll('#fSt [data-s]').forEach(b=>b.classL
 document.querySelectorAll('#fDate [data-d]').forEach(b=>b.onclick=()=>{DSEL=b.dataset.d;DAYV='';$('fDay').value='';document.querySelectorAll('#fDate [data-d]').forEach(x=>x.classList.toggle('on',x===b));draw()});
 $('fDay').onchange=()=>{DAYV=$('fDay').value;document.querySelectorAll('#fDate [data-d]').forEach(x=>x.classList.toggle('on',!DAYV&&x.dataset.d===DSEL));draw()};
 document.querySelectorAll('#fSt [data-s]').forEach(b=>b.onclick=()=>{ST=b.dataset.s;syncSt();draw()});
-['fCou','fCo','rtoP'].forEach(id=>$(id).onchange=draw);$('q').oninput=()=>{clearTimeout(window._qt);window._qt=setTimeout(draw,200)};$('rf').onclick=load;
+['fCou','fCo','rtoP'].forEach(id=>$(id).onchange=draw);$('vBy').onchange=()=>{VBY=$('vBy').value;SEL='';$('pkT').textContent='🚚 Pickups by '+({cou:'courier',co:'company',day:'label printed date',city:'city'})[VBY];draw()};$('q').oninput=()=>{clearTimeout(window._qt);window._qt=setTimeout(draw,200)};$('rf').onclick=load;
 load();setInterval(load,60e3);
 </script></body></html>
