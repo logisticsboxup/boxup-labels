@@ -6374,6 +6374,7 @@ html.au-locked #auLock{display:flex}
     const rtxt = r => (r.a === r.b ? r.a : r.a + ' - ' + r.b) + ' (' + r.n + ')';
     const rj = list => esc(ranges(list).slice(0, 6).map(rtxt).join(', ')) + (ranges(list).length > 6 ? ' …' : '');
     let pick = [];   // the AWBs that will be given / taken back
+    let fromUser = false;   // From was typed by hand (not filled in from the count)
     const setDir = d => {
       dir = d;
       if($i('auDir')) [...$i('auDir').children].forEach(x => x.classList.toggle('on', x.dataset.d === d));
@@ -6383,7 +6384,7 @@ html.au-locked #auLock{display:flex}
       $i('auFr').innerHTML = d === 'take'
         ? '<b>Their unused AWBs:</b> ' + rj(MINE) + '. Used AWBs can never be taken back.'
         : (FREE.length ? '<b>Free to give:</b> ' + rj(FREE) : '<span class="au-low">No free AWBs to give. Add more to the Shree Anjani tab first.</span>');
-      $i('auFrom').value = ''; $i('auTill').value = '';
+      $i('auFrom').value = ''; $i('auTill').value = ''; fromUser = false;
       $i('auAwN').value = d === 'take' ? 0 : aw;
       byCount(+$i('auAwN').value);
     };
@@ -6418,7 +6419,7 @@ html.au-locked #auLock{display:flex}
       const L = SRC();
       n = Math.max(0, Math.min(5000, L.length, n || 0));
       if(!n){ pick = []; $i('auFrom').value = ''; $i('auTill').value = ''; draw(); return; }
-      const f = $i('auFrom').value.trim();
+      const f = fromUser ? $i('auFrom').value.trim() : '';
       if(f){ let list = L.filter(x => cmp(x, f) >= 0); if(!list.length) list = L; pick = list.slice(0, n); }
       else pick = dir === 'take' ? L.slice(L.length - n) : L.slice(0, n);
       $i('auFrom').value = pick[0]; $i('auTill').value = pick[pick.length - 1];
@@ -6431,9 +6432,9 @@ html.au-locked #auLock{display:flex}
       $i('auAwN').value = pick.length;
       draw();
     };
-    $i('auAw3').onclick = e => { const b = e.target.closest('button'); if(!b) return; $i('auAwN').value = b.dataset.v; $i('auFrom').value = ''; byCount(+b.dataset.v); };
+    $i('auAw3').onclick = e => { const b = e.target.closest('button'); if(!b) return; $i('auAwN').value = b.dataset.v; $i('auFrom').value = ''; fromUser = false; byCount(+b.dataset.v); };
     $i('auAwN').oninput = () => byCount(parseInt($i('auAwN').value, 10) || 0);
-    $i('auFrom').oninput = byRange; $i('auTill').oninput = byRange;
+    $i('auFrom').oninput = () => { fromUser = !!$i('auFrom').value.trim(); byRange(); }; $i('auTill').oninput = byRange;
     if($i('auDir')) $i('auDir').onclick = e => { const b = e.target.closest('button[data-d]'); if(b && b.dataset.d !== dir){ if(b.dataset.d === 'give') aw = mode === 'add' ? 100 : 0; setDir(b.dataset.d); } };
     if(showApps){
       $i('auApps').onclick = e => { const t = e.target.closest('.au-app'); if(t){ t.classList.toggle('on'); draw(); } };
