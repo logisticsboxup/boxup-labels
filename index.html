@@ -190,22 +190,34 @@
   .srbook-row{grid-column:1 / -1;border:2px solid #2fa65a;border-radius:12px;padding:10px 12px;background:#f3faf5;}
   .srb-h{display:flex;align-items:center;gap:10px;font-size:13.5px;flex-wrap:wrap}.srb-h b{font-size:14px}
   .srb-seg{display:inline-flex;gap:4px}.srb-seg button{border:1px solid #cfd8cf;background:#fff;border-radius:16px;padding:4px 11px;font-weight:700;font-size:12px;cursor:pointer}.srb-seg button.on{background:#16311F;color:#fff;border-color:#16311F}
+  .srb-boxbtn{border:2px solid #16311F;background:#fff;border-radius:9px;padding:5px 10px;font-weight:800;font-size:12.5px;cursor:pointer;color:#16311F}
+  .srbm{position:fixed;z-index:300;display:flex;gap:6px;align-items:flex-start;font-family:Inter,Arial,sans-serif}
+  .srbm .m1,.srbm .m2{background:#fff;border:1px solid #cfcabb;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.18);overflow:hidden}
+  .srbm .m1{width:200px}.srbm .m1 div{padding:11px 13px;display:flex;justify-content:space-between;font-weight:700;font-size:13.5px;cursor:pointer;border-top:1px solid #f1eee6}.srbm .m1 div:first-child{border-top:0}.srbm .m1 small{color:#6b716c;font-weight:500}
+  .srbm .m1 div.hov{background:#16311F;color:#fff}.srbm .m1 div.hov small{color:#cfe0d4}
+  .srbm .m2{width:330px}.srbm .m2 .h{background:#f1eee6;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#6b716c;padding:7px 13px;text-transform:uppercase}
+  .srbm .m2 .o{display:grid;grid-template-columns:92px 1fr 78px;padding:11px 13px;border-top:1px solid #f1eee6;font-size:13.5px;cursor:pointer}.srbm .m2 .o:hover{background:#e8f0fb;outline:2px solid #1a73e8;outline-offset:-2px}.srbm .m2 .o.on{background:#e3f4e8}.srbm .m2 .o small{color:#6b716c;text-align:right}
   .srb-pick{display:flex;align-items:center;gap:10px;margin-top:8px;background:#fff;border:1px solid #cfe5d5;border-radius:10px;padding:8px 10px;font-size:13px}.srb-pick .lg{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 8.5px Inter,sans-serif;color:#fff;flex:none;text-align:center;line-height:1.05}
   .srb-pick button{margin-left:auto;border:1px solid #16311F;background:#fff;color:#16311F;border-radius:8px;padding:5px 10px;font-weight:700;cursor:pointer}
   .srb-s{font-size:12px;color:#5b605b;margin-top:6px}.srb-s.bad{color:#b3261e}.srb-res{margin-top:8px;border-radius:10px;padding:8px 10px;background:#e3f4e8;color:#1e7b3c;font-size:13px}.srb-res.bad{background:#fbe4e2;color:#b3261e}.srb-res a{color:inherit;font-weight:700}
   #srModal{position:fixed;inset:0;z-index:200;background:rgba(10,20,14,.55);display:flex;align-items:center;justify-content:center;padding:16px}
-  #srModal .box{background:#fff;border-radius:16px;width:min(980px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 16px 40px rgba(0,0,0,.3)}
-  #srModal .hd{padding:16px 20px 8px;display:flex;gap:10px;align-items:flex-start}#srModal .hd h3{margin:0;font:600 21px 'Playfair Display',Georgia,serif}#srModal .hd small{display:block;color:#5b605b;font-size:12.5px;margin-top:3px}
-  #srModal .x{margin-left:auto;border:0;background:#f1eee6;border-radius:10px;width:34px;height:34px;font-size:16px;cursor:pointer}
-  #srModal .tb{display:flex;gap:16px;align-items:center;padding:0 20px;border-bottom:1px solid #eee9dc;flex-wrap:wrap}#srModal .tb button.t{border:0;background:none;padding:10px 2px;font-weight:700;color:#6b716c;cursor:pointer;border-bottom:3px solid transparent}#srModal .tb button.t.on{color:#16311F;border-color:#16311F}
+  #srModal .box{background:#fff;border-radius:16px;width:min(1500px,97vw);height:94vh;display:grid;grid-template-columns:260px 1fr;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.3)}
+  #srModal .srx-side{background:#f4f1e8;border-right:1px solid #e3e0d6;padding:18px;overflow:auto}#srModal .srx-side h4{margin:0 0 6px;font:600 17px 'Playfair Display',Georgia,serif;color:#16311F}
+  #srModal .srx-side .k{font-size:10.5px;color:#6b716c;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-top:13px}#srModal .srx-side .v{font-size:14px;font-weight:700}#srModal .srx-side .s{font-size:12px;color:#6b716c}
+  #srModal .srx-side .srb-seg{flex-wrap:wrap;margin-top:6px}
+  #srModal .srx-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+  @media(max-width:760px){#srModal .box{grid-template-columns:1fr;height:96vh}#srModal .srx-side{display:none}}
+  #srModal .hd{padding:16px 20px 8px;display:flex;gap:10px;align-items:flex-start}#srModal .hd h3{margin:0;font:600 26px 'Playfair Display',Georgia,serif}#srModal .hd small{display:block;color:#5b605b;font-size:14px;margin-top:3px}
+  #srModal .x{margin-left:auto;border:0;background:#f1eee6;border-radius:10px;width:40px;height:40px;font-size:18px;cursor:pointer}
+  #srModal .tb{display:flex;gap:16px;align-items:center;padding:0 20px;border-bottom:1px solid #eee9dc;flex-wrap:wrap}#srModal .tb button.t{border:0;background:none;padding:12px 2px;font-weight:700;font-size:15px;color:#6b716c;cursor:pointer;border-bottom:3px solid transparent}#srModal .tb button.t.on{color:#16311F;border-color:#16311F}
   #srModal .tb .so{margin-left:auto;display:flex;gap:4px;align-items:center;font-size:12.5px}
-  #srModal .srx-ls{overflow:auto;padding:8px 20px 16px}#srModal .srx-it{display:grid;grid-template-columns:minmax(220px,2.4fr) 60px 1fr 1fr 70px 110px 100px;gap:8px;align-items:center;border:1px solid #eee9dc;border-radius:12px;padding:10px 12px;margin-top:8px;background:#fcfbf7}
-  #srModal .srx-it.rec{border-color:#2fa65a;background:#f1f8f3}#srModal .srx-it .cn{font-weight:700}#srModal .srx-it small{display:block;color:#6b716c;font-size:11.5px}
-  #srModal .rt{width:34px;height:34px;border-radius:50%;border:3px solid #2fa65a;display:grid;place-items:center;font-weight:700;font-size:12px}#srModal .rt.lo{border-color:#b9d3a5}
-  #srModal .lg{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:800 8.5px Inter,sans-serif;color:#fff;flex:none;text-align:center;line-height:1.05}
-  #srModal .pr{font-size:16px;font-weight:800}#srModal .go{background:#16311F;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer}
+  #srModal .srx-ls{overflow:auto;padding:8px 20px 16px;flex:1}#srModal .srx-it{display:grid;grid-template-columns:minmax(240px,2.4fr) 64px 100px 130px 70px 110px 120px;gap:10px;align-items:center;border:1px solid #eee9dc;border-radius:14px;padding:14px;margin-top:10px;background:#fcfbf7;font-size:15px}
+  #srModal .srx-it.rec{border:2px solid #2fa65a;background:#f1f8f3}#srModal .srx-it .cn{font-weight:800;font-size:16.5px}#srModal .srx-it small{display:block;color:#6b716c;font-size:11.5px}
+  #srModal .rt{width:42px;height:42px;font-size:14px !important;border-radius:50%;border:3px solid #2fa65a;display:grid;place-items:center;font-weight:700;font-size:12px}#srModal .rt.lo{border-color:#b9d3a5}
+  #srModal .lg{width:44px;height:44px;font-size:9.5px !important;border-radius:50%;display:grid;place-items:center;font:800 8.5px Inter,sans-serif;color:#fff;flex:none;text-align:center;line-height:1.05}
+  #srModal .pr{font-size:19px;font-weight:800}#srModal .go{background:#16311F;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:800;font-size:15px;cursor:pointer;width:100%}
   #srModal .tg{display:inline-block;font-size:10.5px;border-radius:6px;padding:1px 7px;margin-left:6px;color:#fff;background:#16311F}#srModal .tg.c{background:#c99a2e}#srModal .tg.f{background:#1d5c96}
-  #srModal .srx-hdr{display:grid;grid-template-columns:minmax(220px,2.4fr) 60px 1fr 1fr 70px 110px 100px;gap:8px;padding:8px 12px 0;font-size:11.5px;color:#6b716c;font-weight:700}
+  #srModal .srx-hdr{display:grid;grid-template-columns:minmax(240px,2.4fr) 64px 100px 130px 70px 110px 120px;gap:10px;padding:10px 34px 0;font-size:12px;color:#6b716c;font-weight:700}
   @media(max-width:760px){#srModal .it,#srModal .srx-hdr{grid-template-columns:1fr 70px 90px}#srModal .srx-hdr{display:none}#srModal .it>.h{display:none}}
   .mxbook-row{grid-column:1 / -1;border:2px solid #b3261e;border-radius:12px;padding:10px 12px;background:#fff;}
   .mxb-h{display:flex;align-items:center;gap:10px;font-size:13.5px}.mxb-h img{height:28px}
@@ -235,7 +247,7 @@
   .label .pt-qr{flex:none;width:2.55cm;text-align:center;font-family:'Inter',Arial,sans-serif}
   .label .pt-qr .q{width:2.55cm;height:2.55cm;border:1.5px solid #000;padding:1mm;background:#fff}.label .pt-qr .q svg{width:100%;height:100%;display:block}
   .label .pt-qr small{display:block;font-weight:900;font-size:6.5px;letter-spacing:.12em;margin-top:.8mm}
-  .is-porter .hide-porter{display:none !important;}
+  .is-porter .hide-porter, .is-sr .hide-porter{display:none !important;}
   /* ===== Porter dispatch label ===== */
   .label .pt-hd{display:flex;border-bottom:2px solid #111;flex:0 0 auto;height:2.45cm;}
   .label .pt-logo{flex:1.1;display:flex;align-items:center;justify-content:center;padding:0.2cm 0.3cm;}
@@ -673,6 +685,21 @@
   .blk{border-bottom:2px solid #111;position:relative;flex:0 0 auto;overflow:hidden;}
   .blk:last-child{border-bottom:none;}
 
+  /* Shiprocket label: BoxUp + Shiprocket in one */
+  .label.sr-lab, .label:has(.srl){padding:0}
+  .srl{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;height:100%;font-family:Inter,Arial,sans-serif;color:#000}
+  .srl .r{border-bottom:1.5px solid #000;display:flex;flex:none}.srl .c{padding:5px 7px}.srl .t{font-size:7.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  .srl-hd{height:58px}.srl-hd .lgo{width:128px;border-right:1.5px solid #000;display:flex;align-items:center;justify-content:center}.srl-hd .lgo{overflow:hidden}.srl-hd .lgo img{height:74px;width:auto;max-width:150px;filter:grayscale(1) contrast(1.6);mix-blend-mode:multiply}
+  .srl-cour{font-size:17px;font-weight:900;line-height:1.05}.srl-svc{font-size:9.5px;font-weight:700;margin-top:1px}.srl-tags{display:flex;gap:4px;margin-top:3px}.srl-tags span{border:1.3px solid #000;font-weight:900;font-size:9px;padding:0 4px}.srl-tags span.f{background:#000;color:#fff}
+  .srl-awb{flex-direction:column;align-items:center;padding:4px 0 3px}.srl-awb svg{max-width:350px;height:78px}
+  .srl-meta{display:flex;width:100%;justify-content:space-between;padding:0 8px;font-size:9px;font-weight:700}
+  .srl .srl-mid{flex:1 1 auto;min-height:0}.srl-to{flex:1;overflow:hidden;line-height:1.3;min-width:0}
+  .srl-nm{font-size:20px;font-weight:900;margin-top:3px}.srl-co{font-size:13.5px;font-weight:700}.srl-ad{font-size:13px;margin-top:3px}.srl-ct{font-size:15.5px;font-weight:900;margin-top:6px}.srl-pin{font-size:18px;font-weight:900}.srl-ph{font-size:15.5px;font-weight:800;margin-top:4px}
+  .srl-qr{width:96px;border-left:1.5px solid #000;text-align:center;font-size:8.5px}.srl-qr svg{width:80px;height:80px;margin:4px auto 2px;display:block}
+  .srl-det{font-size:9.5px}.srl-det>div{flex:1;border-right:1.5px solid #000}.srl-det>div:last-child{border-right:0}
+  .srl-ret{font-size:7.8px;line-height:1.3}.srl-ord{width:150px;text-align:center;border-left:1.5px solid #000}.srl-ord svg{max-width:138px;height:42px}
+  .srl-box{border-bottom:0 !important;align-items:center;justify-content:center;gap:9px;padding:5px 0}.srl-box .h{background:#000;color:#fff;font-weight:900;font-size:26px;padding:0 9px;border-radius:4px}.srl-box b{font-weight:900;font-size:24px}.srl-box .n{border:2px solid #a33;color:#a33;font-weight:900;font-size:24px;padding:0 9px}
+
   /* Combined Block (was Block 1 + Block 2) — 7.15cm total */
   .blk12{height:7.85cm;display:flex;padding:0.2cm 0.24cm;min-height:0;overflow:hidden;}
   .blk12-left{flex:1;padding-right:0.22cm;border-right:1.5px solid #111;overflow:hidden;min-height:0;}
@@ -1091,7 +1118,7 @@
             <div><small>Pieces</small><span id="mxbPcs">1</span></div><div><small>AWBs to book</small><span id="mxbAwb">next free</span></div><div><small>Ref no.</small><span id="mxbRef">Order ID</span></div></div>
         </div>
         <div class="field s3 srbook-row" id="srRow" hidden>
-          <div class="srb-h"><b>&#128640; Book on Shiprocket</b><span>Box weight</span><span class="srb-seg" id="srWt"><button type="button" data-v="2" class="on">2 kg · 28×28×12</button><button type="button" data-v="6">6 kg · 28×28×36</button></span><span>Mode</span><span class="srb-seg" id="srMode"><button type="button" data-v="all" class="on">All</button><button type="button" data-v="surface">Surface</button><button type="button" data-v="air">Air</button></span></div>
+          <div class="srb-h"><b>&#128640; Book on Shiprocket</b><span>Box</span><button type="button" class="srb-boxbtn" id="srBoxBtn">10 × 10 · 1 hamper ▾</button><span>Actual kg</span><input type="number" id="srWtIn" min="0.1" step="0.1" value="2" style="width:64px;padding:5px 7px;border:1px solid #cfd8cf;border-radius:8px;font-weight:700"><span class="srb-s" id="srChg" style="margin:0"></span><span>Mode</span><span class="srb-seg" id="srMode"><button type="button" data-v="all" class="on">All</button><button type="button" data-v="surface">Surface</button><button type="button" data-v="air">Air</button></span></div>
           <div class="srb-pick" id="srPick"><span>Type the 6-digit pincode: the courier list opens with live Shiprocket prices.</span><button type="button" id="srOpen">Choose courier</button></div>
           <div class="srb-s" id="srNote">The order is booked in your Shiprocket account when you press the button below. The AWB comes from Shiprocket and prints on the BoxUp label.</div>
           <div id="srRes"></div>
@@ -1850,8 +1877,37 @@ function fitPorterLabel(labelEl){
   return true;
 }
 
+
+/* Shiprocket booking label: BoxUp header + courier AWB barcode + Shiprocket details */
+function buildSrLabelHTML(v, boxIndex){
+  const S = v.sr || {}, total = v.totalpkg || 1, awb = String(v.trackid || '').trim();
+  const cour = srShort(S.svc || v.courier).toUpperCase();
+  const date = v.shipDate || new Date().toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric'});
+  const phone = v.phone ? ((v.phoneDial && v.phoneDial !== '91') ? '+' + v.phoneDial + ' ' : '') + v.phone : '';
+  let qr = '';
+  if(awb && typeof qrcode !== 'undefined'){ try{ const q = qrcode(0, 'M'); q.addData('https://shiprocket.co/tracking/' + awb); q.make(); qr = q.createSvgTag(2, 0); }catch(e){} }
+  const hub = hubFor(v) || '';
+  return `<div class="srl">
+    <div class="r srl-hd"><div class="lgo"><img src="${LOGO_SRC}" alt="BoxUp"></div>
+      <div class="c" style="flex:1;min-width:0"><div class="srl-cour">${esc(cour)}</div><div class="srl-svc">${esc(S.svc || '')} · via Shiprocket</div>
+      <div class="srl-tags"><span class="f">PREPAID</span><span>${S.air ? 'AIR' : 'SURFACE'}</span><span>${esc(String(v.shiptype || 'Forward').toUpperCase())}</span></div></div></div>
+    <div class="r srl-awb"><div class="t">AWB / Tracking ID</div>${awb ? `<svg class="sr-bc" data-big="1" data-code="${esc(awb)}"></svg>` : '<div style="font:800 15px Inter;padding:22px 0;color:#777">AWB comes from Shiprocket when you book</div>'}
+      <div class="srl-meta"><span>${S.routing ? 'Routing: <b style="font-size:12px">' + esc(S.routing) + '</b>' : ''}</span><span>${S.srOrder ? 'Shiprocket order ' + esc(S.srOrder) : ''}</span></div></div>
+    <div class="r srl-mid"><div class="c srl-to"><div class="t">Ship to</div>
+      <div class="srl-nm">${esc(v.name || '—')}</div>${v.company ? `<div class="srl-co">${esc(v.company)}</div>` : ''}
+      <div class="srl-ad">${esc([v.address, v.landmark].filter(Boolean).join(', ') || '—')}</div>
+      <div class="srl-ct">${esc([v.city, v.state].filter(Boolean).join(', '))}</div><div class="srl-pin">PIN ${esc(v.pincode || '')}</div>
+      <div class="srl-ph">&#128222; ${esc(phone)}${v.alt ? ' / ' + esc(v.alt) : ''}</div></div>
+</div>
+    <div class="r srl-det"><div class="c"><b>Weight</b> ${esc(S.kg || 2)} kg<br><b>Dims</b> ${esc(S.dims || '')} cm</div><div class="c"><b>Ship date</b><br>${esc(date)}</div><div class="c"><b>Contents</b><br>Gift Hamper</div></div>
+    <div class="r"><div class="c srl-ret" style="flex:1"><div class="t">Return to (if undelivered)</div>BoxUp Luxury Gifting, 4th Floor, No. 19/3, off Kanakapura Main Road, Yelachenahalli, Bengaluru 560062 · 9663993971</div>
+      <div class="c srl-ord"><div class="t">Order #</div><svg class="sr-bc" data-code="${esc(v.orderid || 'ORDER')}"></svg></div></div>
+    <div class="r srl-box">${hub ? `<span class="h">${esc(hub)}</span>` : ''}<b>Box</b><span class="n">${boxIndex}</span><b>of</b><span class="n">${total}</span></div>
+  </div>`;
+}
 function buildLabelHTML(v, boxIndex, cat){
   if(v && v.intl) return buildIntlLabelHTML(v, boxIndex);
+  if(v && v.sr) return buildSrLabelHTML(v, boxIndex);
   if(v && isPorter(v.courier)) return buildPorterLabelHTML(v, boxIndex);
   const total = v.totalpkg || 1;
   const orderId = v.orderid || 'ORDER';
@@ -2002,6 +2058,13 @@ function CM_PX_SAFE(){ return 37.795275591; }
 /* Generate every barcode inside a container using Code128, with a visible text
    fallback if the library isn't ready or a code fails to render. */
 function renderCodesWithin(container){
+  container.querySelectorAll('svg.sr-bc').forEach(svg=>{
+    if(svg.getAttribute('data-done') || typeof JsBarcode === 'undefined') return;
+    const big = svg.getAttribute('data-big') === '1';
+    try{ JsBarcode(svg, svg.getAttribute('data-code'), { format:'CODE128', displayValue:true, fontSize: big ? 15 : 10, fontOptions: big ? 'bold' : '', font:'Inter', textMargin:1, height: big ? 58 : 30, margin:0, width: big ? 2.1 : 1.15 }); svg.setAttribute('data-done','1'); }catch(e){ svg.outerHTML = '<b>' + esc(svg.getAttribute('data-code')) + '</b>'; }
+  });
+  container.querySelectorAll('.srl-to').forEach(to=>{ let k = 1.35; const sz = [['.srl-nm',20],['.srl-co',13.5],['.srl-ad',13],['.srl-ct',15.5],['.srl-pin',18],['.srl-ph',15.5]];
+    while(k > 0.55){ sz.forEach(([q, m]) => to.querySelectorAll(q).forEach(e => e.style.fontSize = (m * k) + 'px')); if(to.scrollHeight <= to.clientHeight + 1) break; k -= 0.05; } });
   container.querySelectorAll('svg.trk-bc').forEach(svg=>{
     if(svg.getAttribute('data-done') || typeof JsBarcode === 'undefined') return;
     try{ JsBarcode(svg, svg.getAttribute('data-code'), { format:'CODE128', displayValue:false, height:40, margin:0, width:2 }); svg.setAttribute('data-done','1'); svg.setAttribute('preserveAspectRatio','none'); }catch(e){ svg.remove(); }
@@ -2059,6 +2122,7 @@ function collect(){
     totalpkg: Math.min(5000, Math.max(1, parseInt($('f_totalpkg').value||'1',10) || 1)),
     hubcode: hubManual ? $('f_hub').value.trim().toUpperCase() : '',
     hubManual,
+    ...(courierIsSR() && window.SRB && SRB.pick ? { sr: { svc: SRB.pick.name, kg: SRB.kg, box: srBoxName(SRB.box), dims: srDimTxt(), air: !!SRB.pick.air, srOrder: (SRB.last && SRB.last.order) || '', routing: (SRB.last && SRB.last.routing) || '' } } : {}),
     ...(courierIsPorter() ? { pDate: $('f_pDate').value || todayISO(), pTime: $('f_pTime').value, pVeh: $('f_pVeh').value.trim(), pPay: $('f_pPay').value === 'topay' ? 'topay' : 'prepaid', pMap: $('f_pMap').value.trim(), pQR: $('f_pQR').checked } : {}),
   };
 }
@@ -2323,7 +2387,32 @@ setTimeout(mxBookUI, 0);
 
 /* ---------- Shiprocket: pincode -> live courier list -> book -> AWB on the BoxUp label ---------- */
 var SRB = { kg: 2, mode: 'all', pick: null, list: null, listFor: '', req: 0, sort: 'rec', tab: 'all' };
-const SR_DIM = { 2: { l: 28, b: 28, h: 12 }, 6: { l: 28, b: 28, h: 36 } };
+const SR_BOXES = [{ g:'10 × 10', items:[{ n:1, l:29.5, b:29, h:12.4 }, { n:2, l:29.5, b:29, h:24 }, { n:3, l:29.5, b:29, h:36 }] },
+  { g:'7 × 7', items:[{ n:1, l:22, b:22, h:12.5 }, { n:2, l:22, b:22, h:24 }] },
+  { g:'12 × 12', items:[{ n:1, l:34.2, b:35, h:14 }, { n:2, l:34, b:34, h:29 }] }];
+const srVol = x => Math.round(x.l * x.b * x.h / 5000 * 100) / 100;
+const srBoxName = x => x.g + ' · ' + x.n + ' hamper' + (x.n > 1 ? 's' : '');
+function srBoxInit(){ try{ const b = JSON.parse(localStorage.getItem('boxup.srBox') || 'null'); const g = b && SR_BOXES.find(x => x.g === b.g); const it = g && g.items.find(x => x.n === b.n); if(it){ SRB.box = Object.assign({ g: g.g }, it); SRB.wt = Number(b.wt) || 2; } }catch(e){} if(!SRB.box) SRB.box = Object.assign({ g: SR_BOXES[0].g }, SR_BOXES[0].items[0]); srCalc(); }
+function srCalc(){ SRB.wt = Math.max(0.1, Number(SRB.wt) || 2); SRB.kg = Math.max(SRB.wt, srVol(SRB.box)); SRB.kg = Math.round(SRB.kg * 100) / 100; }
+function srDim(){ return { l: SRB.box.l, b: SRB.box.b, h: SRB.box.h }; }
+function srDimTxt(){ return SRB.box.l + '×' + SRB.box.b + '×' + SRB.box.h; }
+function srSetBox(x){ SRB.box = x; srCalc(); try{ localStorage.setItem('boxup.srBox', JSON.stringify({ g: x.g, n: x.n, wt: SRB.wt })); }catch(e){} SRB.pick = null; if($('srRes')) $('srRes').innerHTML = ''; srUI(); if(/^\d{6}$/.test($('f_pincode').value.trim())) srOpen(); }
+/* box menu: sizes first, the hampers inside open on the right of the size under the cursor */
+function srBoxMenu(anchor, onPick){
+  let m = document.querySelector('.srbm'); if(m){ m.remove(); return; }
+  m = document.createElement('div'); m.className = 'srbm';
+  m.innerHTML = '<div class="m1">' + SR_BOXES.map((g, i) => `<div data-g="${i}">${esc(g.g)} box <small>${g.items.length} sizes ›</small></div>`).join('') + '</div><div class="m2" hidden></div>';
+  document.body.appendChild(m);
+  const r = anchor.getBoundingClientRect(); m.style.left = Math.min(r.left, innerWidth - 560) + 'px'; m.style.top = (r.bottom + 4) + 'px';
+  const m2 = m.querySelector('.m2');
+  const open = el => { m.querySelectorAll('.m1 div').forEach(d => d.classList.toggle('hov', d === el)); const g = SR_BOXES[+el.dataset.g];
+    m2.innerHTML = `<div class="h">${esc(g.g)} box · hampers inside</div>` + g.items.map((x, k) => `<div class="o ${SRB.box && SRB.box.g === g.g && SRB.box.n === x.n ? 'on' : ''}" data-k="${k}"><b>${x.n} hamper${x.n > 1 ? 's' : ''}</b><span>${x.l} × ${x.b} × ${x.h} cm</span><small>vol ${srVol(x)} kg</small></div>`).join('');
+    m2.hidden = false; m2.style.marginTop = (el.offsetTop) + 'px';
+    m2.querySelectorAll('.o').forEach(o => o.onclick = e => { e.stopPropagation(); m.remove(); onPick(Object.assign({ g: g.g }, g.items[+o.dataset.k])); }); };
+  m.querySelectorAll('.m1 div').forEach(d => { d.onmouseenter = () => open(d); d.onclick = e => { e.stopPropagation(); open(d); }; });
+  const cur = SRB.box && m.querySelector(`.m1 div[data-g="${SR_BOXES.findIndex(g => g.g === SRB.box.g)}"]`); if(cur) open(cur);
+  setTimeout(() => document.addEventListener('mousedown', function off(e){ if(!m.contains(e.target) && e.target !== anchor){ m.remove(); document.removeEventListener('mousedown', off); } }), 0);
+}
 function srTok(){ try{ const a = JSON.parse(localStorage.getItem('boxup.auth') || 'null'); return (a && a.tok) || ''; }catch(e){ return ''; } }
 function srPost(x){ return fetch(LOG_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ tok: srTok() }, x)) }).then(r => r.json()); }
 function srShort(n){ const c = String(n || ''); if(/blue\s*dart/i.test(c)) return 'Blue Dart'; if(/xpress\s*bees/i.test(c)) return 'Xpressbees'; if(/delhivery/i.test(c)) return 'Delhivery'; if(/ekart/i.test(c)) return 'Ekart'; if(/dtdc/i.test(c)) return 'DTDC'; if(/shadowfax/i.test(c)) return 'Shadowfax'; if(/amazon/i.test(c)) return 'Amazon Shipping'; if(/ecom/i.test(c)) return 'Ecom Express'; if(/india\s*post|speed\s*post/i.test(c)) return 'India Post (Speed Post)'; return c.split(/\s+/)[0] || 'Shiprocket'; }
@@ -2331,9 +2420,12 @@ function srLogo(n){ const c = srShort(n); const m = { 'Blue Dart':['#1a5ea8','BL
 const srMoney = n => '₹' + (Number(n) || 0).toFixed(2);
 function srUI(){
   const on = courierIsSR(); $('srRow').hidden = !on;
-  const tf = $('f_trackid').closest('.field'); if(tf) tf.style.opacity = on ? '.5' : '';
+  document.body.classList.toggle('is-sr', on);
+  ['f_trackid','f_shiptype','f_mode'].forEach(id => { const f = $(id).closest('.field'); if(f) f.classList.add('hide-porter'); }); { const ta = $('trkAllWrap').closest('.field'); if(ta) ta.classList.add('hide-porter'); }
+  if(on) $('f_shiptype').value = 'Forward';
   if(on){ $('f_trackid').placeholder = 'comes from Shiprocket'; $('trkLabelNote').textContent = '(auto: Shiprocket)'; } else $('f_trackid').placeholder = 'AWB / tracking no.';
-  [...$('srWt').children].forEach(b => b.classList.toggle('on', +b.dataset.v === SRB.kg));
+  $('srBoxBtn').textContent = srBoxName(SRB.box) + ' · ' + srDimTxt() + ' ▾'; if(document.activeElement !== $('srWtIn')) $('srWtIn').value = SRB.wt;
+  $('srChg').innerHTML = 'Charged on <b>' + SRB.kg + ' kg</b>' + (srVol(SRB.box) > SRB.wt ? ' (volumetric)' : '');
   [...$('srMode').children].forEach(b => b.classList.toggle('on', b.dataset.v === SRB.mode));
   const p = SRB.pick, box = $('srPick');
   box.innerHTML = p ? `${srLogo(p.name)}<div><b>${esc(p.name)}</b> · ${srMoney(p.rate)} · delivery ${esc(p.etd || (p.days ? p.days + ' days' : ''))}<div class="srb-s" style="margin:0">Chosen courier for ${esc(SRB.listFor)} · ${SRB.kg} kg</div></div><button type="button" id="srOpen">Change</button>`
@@ -2346,11 +2438,11 @@ async function srOpen(force){
   const pin = $('f_pincode').value.trim();
   if(!/^\d{6}$/.test(pin)){ $('srNote').className = 'srb-s bad'; $('srNote').textContent = 'Type the 6-digit pincode first.'; $('f_pincode').focus(); return; }
   if(!srTok()){ $('srNote').className = 'srb-s bad'; $('srNote').textContent = 'Sign in to BoxUp first (top right), then choose the courier.'; return; }
-  const key = pin + '|' + SRB.kg;
+  const key = pin + '|' + SRB.kg + '|' + srDimTxt();
   srModal(null, 'Getting couriers for ' + pin + ' from Shiprocket…');
   if(force || !SRB.list || SRB.listKey !== key){
     const my = ++SRB.req; let r = null;
-    try{ r = await srPost(Object.assign({ action:'srrates', pin, kg: SRB.kg }, SR_DIM[SRB.kg])); }catch(e){}
+    try{ r = await srPost(Object.assign({ action:'srrates', pin, kg: SRB.kg }, srDim())); }catch(e){}
     if(my !== SRB.req) return;
     if(!r || !r.ok){ srModal(null, '', (r && r.error) || 'Could not reach Shiprocket. Try again.'); return; }
     SRB.list = r.list; SRB.listKey = key; SRB.city = r.city || ''; SRB.state = r.state || ''; SRB.listFor = pin + (r.city ? ' ' + r.city : '');
@@ -2360,37 +2452,56 @@ async function srOpen(force){
 function srModal(list, wait, err){
   let m = $('srModal'); if(!m){ m = document.createElement('div'); m.id = 'srModal'; document.body.appendChild(m); m.addEventListener('click', e => { if(e.target === m) m.remove(); }); }
   const pin = $('f_pincode').value.trim();
-  const head = `<div class="hd"><div><h3>Select courier partner</h3><small>560062 Bengaluru (warehouse) → ${esc(SRB.listFor || pin)} · ${SRB.kg} kg · ${SR_DIM[SRB.kg].l}×${SR_DIM[SRB.kg].b}×${SR_DIM[SRB.kg].h} cm · Prepaid · live from Shiprocket</small></div><button type="button" class="x" onclick="document.getElementById('srModal').remove()">✕</button></div>`;
-  if(!list){ m.innerHTML = `<div class="box">${head}<div class="srx-ls"><div class="srb-res ${err ? 'bad' : ''}" style="margin:10px 0">${esc(err || wait)}</div></div></div>`; return; }
+  const head = `<div class="hd"><div><h3>Select courier partner</h3><small>560062 Bengaluru (warehouse) → ${esc(SRB.listFor || pin)} · ${esc(srBoxName(SRB.box))} · ${srDimTxt()} cm · ${SRB.kg} kg · Prepaid · live from Shiprocket</small></div><button type="button" class="x" onclick="document.getElementById('srModal').remove()">✕</button></div>`;
+  if(!list){ m.innerHTML = `<div class="box">${srSide()}<div class="srx-main">${head}<div class="srx-ls"><div class="srb-res ${err ? 'bad' : ''}" style="margin:10px 0">${esc(err || wait)}</div></div></div></div>`; srSideWire(m); return; }
   const mode = x => x.air ? 'air' : 'surface';
   let L = list.slice();
   if(SRB.tab !== 'all') L = L.filter(x => mode(x) === SRB.tab); else if(SRB.mode !== 'all') L = L.filter(x => mode(x) === SRB.mode);
+  if(SRB.cf && SRB.cf !== 'all') L = L.filter(x => srShort(x.name) === SRB.cf);
   const cheapest = list.reduce((a, b) => (!a || b.rate < a.rate ? b : a), null), fastest = list.reduce((a, b) => (!a || (+b.days || 99) < (+a.days || 99) ? b : a), null);
   if(SRB.sort === 'cheap') L.sort((a, b) => a.rate - b.rate); else if(SRB.sort === 'fast') L.sort((a, b) => (+a.days || 99) - (+b.days || 99) || a.rate - b.rate); else L.sort((a, b) => (b.rec - a.rec) || (b.rating - a.rating) || (a.rate - b.rate));
   const n = t => list.filter(x => t === 'all' || mode(x) === t).length;
-  m.innerHTML = `<div class="box">${head}
+  m.innerHTML = `<div class="box">${srSide()}<div class="srx-main">${head}
     <div class="tb">${['all','surface','air'].map(t => `<button type="button" class="t ${SRB.tab === t ? 'on' : ''}" data-tab="${t}">${t === 'all' ? 'All' : t === 'air' ? 'Air' : 'Surface'} ${n(t)}</button>`).join('')}
       <div class="so">Sort <span class="srb-seg">${[['rec','Recommended'],['cheap','Cheapest'],['fast','Fastest']].map(([k, t]) => `<button type="button" data-sort="${k}" class="${SRB.sort === k ? 'on' : ''}">${t}</button>`).join('')}</span></div></div>
     <div class="srx-hdr"><span>Courier</span><span>Rating</span><span>Pickup</span><span>Delivery</span><span>Weight</span><span>Charges</span><span></span></div>
     <div class="srx-ls">${L.length ? L.map(x => `<div class="srx-it ${x.rec ? 'rec' : ''}"><div style="display:flex;gap:10px;align-items:center">${srLogo(x.name)}<div><span class="cn">${esc(x.name)}</span>${x.rec ? '<span class="tg">Recommended</span>' : ''}${cheapest && x.id === cheapest.id ? '<span class="tg c">Cheapest</span>' : ''}${fastest && x.id === fastest.id && !x.rec ? '<span class="tg f">Fastest</span>' : ''}<small>${mode(x) === 'air' ? 'Air' : 'Surface'}${x.minw ? ' · min ' + esc(x.minw) + ' kg' : ''}${x.rto ? ' · RTO ' + srMoney(x.rto) : ''}</small></div></div>
       <div class="h"><span class="rt ${x.rating < 3.5 ? 'lo' : ''}">${x.rating ? x.rating.toFixed(1) : '–'}</span></div><div class="h">${x.pickup && x.pickup !== '0' ? esc(x.pickup) : 'Tomorrow'}</div><div>${esc(x.etd || (x.days ? x.days + ' days' : ''))}</div><div class="h">${SRB.kg} kg</div><div class="pr">${srMoney(x.rate)}</div><div><button type="button" class="go" data-id="${x.id}">Ship now</button></div></div>`).join('') : '<div class="srb-res bad" style="margin-top:10px">No couriers in this tab.</div>'}
-      <div class="srb-s">Charges as Shiprocket's API gives them for your account. The wallet is charged only when the AWB is assigned.</div></div></div>`;
+      <div class="srb-s">Charges as Shiprocket's API gives them for your account. The wallet is charged only when the AWB is assigned.</div></div></div></div>`;
+  srSideWire(m);
   m.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { SRB.tab = b.dataset.tab; srModal(SRB.list); });
   m.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { SRB.sort = b.dataset.sort; srModal(SRB.list); });
   m.querySelectorAll('.go').forEach(b => b.onclick = () => {
-    SRB.pick = list.find(x => String(x.id) === b.dataset.id); m.remove();
+    SRB.pick = list.find(x => String(x.id) === b.dataset.id); SRB.last = null; $('srRes').innerHTML = ''; m.remove();
     $('f_mode').value = SRB.pick.air ? 'Air Shipping' : 'Surface Shipping';
     $('srNote').className = 'srb-s'; $('srNote').textContent = 'Fill the rest of the order, then press "Book on Shiprocket & download label".';
     srUI(); render();
   });
 }
+
+function srSide(){
+  const v = collect(), L = SRB.list || [], cs = [...new Set(L.map(x => srShort(x.name)))];
+  return `<div class="srx-side"><h4>This order</h4>
+    <div class="k">Recipient</div><div class="v">${esc(v.name || '—')}${v.phone ? ' · ' + esc(v.phone) : ''}</div>${v.company ? `<div class="s">${esc(v.company)}</div>` : ''}
+    <div class="k">Deliver to</div><div class="v">${esc(v.pincode)} ${esc(v.city || SRB.city || '')}${(v.state || SRB.state) ? ', ' + esc(v.state || SRB.state) : ''}</div>
+    <div class="k">Order</div><div class="v">${esc(v.orderid || '—')} · ${v.totalpkg} box${v.totalpkg > 1 ? 'es' : ''}</div>
+    <div class="k">Box</div><button type="button" class="srb-boxbtn" data-side="box" style="width:100%;text-align:left;margin-top:5px">${esc(srBoxName(SRB.box))}<br><small style="font-weight:600">${srDimTxt()} cm · ${SRB.kg} kg</small> ▾</button>
+    <div class="k">Payment</div><div class="srb-seg"><button type="button" class="on">Prepaid</button></div>
+    <div class="k">Pickup</div><div class="v">Warehouse · 560062 Bengaluru</div>
+    ${cs.length > 1 ? `<div class="k">Courier</div><div class="srb-seg" data-side="cf">${['all'].concat(cs).map(c => `<button type="button" data-v="${esc(c)}" class="${(SRB.cf || 'all') === c ? 'on' : ''}">${c === 'all' ? 'All' : esc(c)}</button>`).join('')}</div>` : ''}
+    <div class="s" style="margin-top:16px">Prices live from your Shiprocket account. The wallet is charged only when the AWB is assigned.</div></div>`;
+}
+function srSideWire(m){
+  const bb = m.querySelector('[data-side="box"]'); if(bb) bb.onclick = () => srBoxMenu(bb, srSetBox);
+  m.querySelectorAll('[data-side="cf"] button').forEach(b => b.onclick = () => { SRB.cf = b.dataset.v; srModal(SRB.list); });
+}
 async function srBookBeforePrint(v){
   if(!SRB.pick){ srOpen(); return false; }
-  if(SRB.listKey !== v.pincode + '|' + SRB.kg){ alert('The pincode changed after you chose the courier. Choose the courier again for ' + v.pincode + '.'); SRB.pick = null; srUI(); srOpen(true); return false; }
+  if(SRB.listKey !== v.pincode + '|' + SRB.kg + '|' + srDimTxt()){ alert('The pincode changed after you chose the courier. Choose the courier again for ' + v.pincode + '.'); SRB.pick = null; srUI(); srOpen(true); return false; }
   const co = (v.sender || $('f_sender') && $('f_sender').value || '').trim();
-  if(!confirm(`Book this order on Shiprocket?\n\nOrder ${v.orderid} · ${v.name}, ${v.pincode}\nCourier: ${SRB.pick.name} · ${srMoney(SRB.pick.rate)}\nWeight: ${SRB.kg} kg${(v.totalpkg || 1) > 1 ? ' · ' + v.totalpkg + ' boxes on one AWB' : ''}\n\nShiprocket charges your wallet when the AWB is assigned.`)) return false;
+  if(!confirm(`Book this order on Shiprocket?\n\nOrder ${v.orderid} · ${v.name}, ${v.pincode}\nCourier: ${SRB.pick.name} · ${srMoney(SRB.pick.rate)}\nBox: ${srBoxName(SRB.box)} · ${srDimTxt()} cm · ${SRB.kg} kg${(v.totalpkg || 1) > 1 ? ' · ' + v.totalpkg + ' boxes on one AWB' : ''}\n\nShiprocket charges your wallet when the AWB is assigned.`)) return false;
   const btn = $('printBtn'); const t0 = btn.textContent; btn.disabled = true; btn.textContent = 'Booking on Shiprocket…';
-  const d = SR_DIM[SRB.kg]; let r = null;
+  const d = srDim(); let r = null;
   const addr = String(v.address || '').replace(/\s+/g, ' ').trim();
   try{ r = await srPost({ action:'srbook', nolog: true, company: co || v.company || 'BoxUp', est: (v.orderid || '').replace(/-[^-]*$/, ''), sku: (co || 'BOXU').replace(/[^a-z]/gi, '').slice(0, 4).toUpperCase(), product: 'Gift Hamper', price: 1000, qty: 1, pay: 'Prepaid', pickup: 'warehouse',
     orders: [{ id: v.orderid, name: v.name, mobile: String(v.phone || '').replace(/\D/g, '').slice(-10), addr, landmark: v.landmark || '', email: '', pin: v.pincode, city: v.city || SRB.city, state: v.state || SRB.state, kg: SRB.kg * Math.max(1, v.totalpkg || 1), l: d.l, b: d.b, h: d.h, courier: SRB.pick.id }] }); }catch(e){}
@@ -2399,15 +2510,18 @@ async function srBookBeforePrint(v){
   if(!x || !x.ok){ const er = (x && x.error) || (r && r.error) || 'Could not reach Shiprocket'; $('srRes').innerHTML = `<div class="srb-res bad"><b>✕ Not booked on Shiprocket.</b> ${esc(er)}. Nothing was printed.</div>`; alert('Not booked on Shiprocket:\n' + er + '\n\nNothing was printed.'); return false; }
   v.courier = srShort(x.courierName || SRB.pick.name); v.trackid = x.awb; v.tracklink = 'https://shiprocket.co/tracking/' + x.awb; v.trackPer = null; if((v.totalpkg || 1) > 1) v.trkAllLabels = true;
   $('f_trackid').value = x.awb;
-  SRB.last = { awb: x.awb, order: x.srOrder, label: r.label, courier: x.courierName || SRB.pick.name };
+  SRB.last = { awb: x.awb, order: x.srOrder, label: r.label, courier: x.courierName || SRB.pick.name, routing: x.routing || '' };
+  v.sr = Object.assign({}, v.sr || {}, { srOrder: x.srOrder || '', routing: x.routing || '' });
   $('srRes').innerHTML = `<div class="srb-res"><b>✓ Booked on Shiprocket</b> · ${esc(SRB.last.courier)} · AWB <a href="${esc(v.tracklink)}" target="_blank" rel="noopener">${esc(x.awb)}</a>${r.pickup ? ' · ' + esc(r.pickup) : ''}<br>${r.label ? `<a href="${esc(r.label)}" target="_blank" rel="noopener">Shiprocket label</a> · ` : ''}<a href="https://app.shiprocket.in/seller/orders/details/${esc(x.srOrder)}" target="_blank" rel="noopener">Open in Shiprocket</a> · <a href="#" id="srCancel" style="color:#b3261e">Cancel booking</a></div>`;
   const cb = $('srCancel'); if(cb) cb.onclick = async e => { e.preventDefault(); if(!confirm('Cancel order ' + v.orderid + ' (AWB ' + x.awb + ') on Shiprocket?')) return; let c = null; try{ c = await srPost({ action:'srcancel', ids: [x.srOrder] }); }catch(err){} alert(c && c.ok ? 'Cancelled on Shiprocket. Cancel or delete the order in Manage Orders too.' : 'Could not cancel: ' + ((c && c.error) || 'no answer') + '. Cancel it in Shiprocket.'); };
   render();
   return true;
 }
-$('srWt').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; SRB.kg = +b.dataset.v; SRB.pick = null; srUI(); if(/^\d{6}$/.test($('f_pincode').value.trim())) srOpen(); });
+$('srBoxBtn').addEventListener('click', () => srBoxMenu($('srBoxBtn'), srSetBox));
+$('srWtIn').addEventListener('change', () => { SRB.wt = Number($('srWtIn').value) || 2; const k0 = SRB.kg; srCalc(); try{ localStorage.setItem('boxup.srBox', JSON.stringify({ g: SRB.box.g, n: SRB.box.n, wt: SRB.wt })); }catch(e){} if(SRB.kg !== k0){ SRB.pick = null; srUI(); if(/^\d{6}$/.test($('f_pincode').value.trim())) srOpen(); } else srUI(); });
+srBoxInit();
 $('srMode').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; SRB.mode = b.dataset.v; SRB.tab = b.dataset.v; srUI(); if(SRB.list && $('srModal')) srModal(SRB.list); });
-{ let t = null; $('f_pincode').addEventListener('input', () => { if(!courierIsSR()) return; clearTimeout(t); const p = $('f_pincode').value.trim(); if(SRB.pick && SRB.listKey !== p + '|' + SRB.kg){ SRB.pick = null; $('srRes').innerHTML = ''; } srUI(); if(/^\d{6}$/.test(p)) t = setTimeout(() => srOpen(), 600); }); }
+{ let t = null; $('f_pincode').addEventListener('input', () => { if(!courierIsSR()) return; clearTimeout(t); const p = $('f_pincode').value.trim(); if(SRB.pick && SRB.listKey !== p + '|' + SRB.kg + '|' + srDimTxt()){ SRB.pick = null; $('srRes').innerHTML = ''; } srUI(); if(/^\d{6}$/.test(p)) t = setTimeout(() => srOpen(), 600); }); }
 setTimeout(srUI, 0);
 
 
@@ -3423,7 +3537,7 @@ function newBatchId(){ return 'B-' + Date.now().toString(36) + Math.random().toS
 /* the order exactly as printed, saved in the log so the PDF can be rebuilt later */
 function labelSnapshot(v){
   const keep = ['sender','name','company','phone','phoneDial','alt','address','landmark','pincode','city','state','shiptype','courier',
-    'trackid','trkAllLabels','mode','orderid','totalpkg','hubcode','hubManual','shipDate','awbSeries','trackPer','intl','country','countryIso','phoneText','pDate','pTime','pVeh','pPay','pMap','pQR'];
+    'trackid','trkAllLabels','mode','orderid','totalpkg','hubcode','hubManual','shipDate','awbSeries','trackPer','intl','country','countryIso','phoneText','pDate','pTime','pVeh','pPay','pMap','pQR','sr'];
   const o = {}; keep.forEach(k=>{ if(v[k] !== undefined && v[k] !== '' && v[k] !== null) o[k] = v[k]; });
   return o;
 }

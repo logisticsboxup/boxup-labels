@@ -46,6 +46,11 @@ td{border-top:1px solid var(--line);padding:4px 6px;vertical-align:top}
 td input,td select{margin:0;min-height:34px;font-size:14px;padding:4px 7px}
 td.id{white-space:nowrap;font-variant-numeric:tabular-nums;padding-top:10px}
 td input.bad{border-color:var(--bad);background:var(--badbg)}td input.fix{border-color:var(--warn);background:var(--warnbg)}
+button.boxbtn{display:block;width:100%;margin-top:4px;text-align:left;font-weight:700;border:2px solid var(--navy);min-height:42px}
+td .boxbtn{margin:0;min-height:34px;font-size:13px;padding:0 8px;white-space:nowrap}
+.srbm{position:fixed;z-index:300;display:flex;gap:6px;align-items:flex-start}.srbm .m1,.srbm .m2{background:#fff;border:1px solid #cfcabb;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.18);overflow:hidden}
+.srbm .m1{width:200px}.srbm .m1 div{padding:11px 13px;display:flex;justify-content:space-between;font-weight:700;font-size:14px;cursor:pointer;border-top:1px solid #f1eee6}.srbm .m1 div:first-child{border-top:0}.srbm .m1 small{color:#6b716c;font-weight:500}.srbm .m1 div.hov{background:#1e4a2c;color:#fff}.srbm .m1 div.hov small{color:#cfe0d4}
+.srbm .m2{width:330px}.srbm .m2 .h{background:#f1eee6;font-size:11px;font-weight:800;letter-spacing:.06em;color:#6b716c;padding:7px 13px;text-transform:uppercase}.srbm .m2 .o{display:grid;grid-template-columns:92px 1fr 78px;padding:11px 13px;border-top:1px solid #f1eee6;font-size:14px;cursor:pointer}.srbm .m2 .o:hover{background:#e8f0fb;outline:2px solid #1a73e8;outline-offset:-2px}.srbm .m2 .o.on{background:#e3f4e8}.srbm .m2 .o small{color:#6b716c;text-align:right}
 td.st{font-size:13px;padding-top:10px;min-width:150px}td.st.ok{color:var(--ok)}td.st.bad{color:var(--bad)}
 tr.skip td{opacity:.45}
 .w-name{min-width:170px}.w-mob{min-width:120px}.w-addr{min-width:300px}.w-city{min-width:110px}.w-pin{min-width:90px}
@@ -83,14 +88,15 @@ dialog::backdrop{background:rgba(10,12,18,.5)}
 <label>Per unit price in INR (incl. tax)<input id="q_price" type="number" min="1" step="1" inputmode="numeric"></label>
 <label>Product quantity<input id="q_qty" type="number" min="1" step="1" inputmode="numeric"></label>
 <label>Payment method<select id="q_pay"><option>Prepaid</option><option>COD</option></select></label>
-<label>Weight of shipment<select id="q_wt"></select></label>
+<label>Box (size · hampers inside)<input type="hidden" id="q_wt"><button type="button" id="q_box" class="boxbtn"></button></label>
+<label>Actual weight per box (kg)<input id="q_awt" type="number" min="0.1" step="0.1" value="2" inputmode="decimal"></label>
 </div>
-<div class="auto"><div class="ab"><small>Box size L x B x H (auto from weight)</small><b id="a_dim"></b></div><div class="ab"><small>Courier ID (auto from weight)</small><b id="a_cour"></b></div><div class="ab"><small>Order IDs will look like</small><b id="a_id">1042-01</b></div></div>
+<div class="auto"><div class="ab"><small>Box size L x B x H</small><b id="a_dim"></b></div><div class="ab"><small>Charged weight · courier ID</small><b id="a_cour"></b></div><div class="ab"><small>Order IDs will look like</small><b id="a_id">1042-01</b></div></div>
 <p class="note" id="wtNote"></p>
 </section>
 
 <section class="card"><h2><span class="n">3</span>Check and book<span class="stats" id="stats"></span></h2>
-<div class="scroll"><table><thead><tr><th>Order ID</th><th>Buyer name</th><th>Mobile</th><th>Shipping address</th><th>Pincode</th><th>City (from pin)</th><th>State (from pin)</th><th>Weight</th><th>Status</th></tr></thead><tbody id="tb"><tr><td colspan="9" class="empty">Upload a dispatch sheet to see the orders here.</td></tr></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Order ID</th><th>Buyer name</th><th>Mobile</th><th>Shipping address</th><th>Pincode</th><th>City (from pin)</th><th>State (from pin)</th><th>Box</th><th>Status</th></tr></thead><tbody id="tb"><tr><td colspan="9" class="empty">Upload a dispatch sheet to see the orders here.</td></tr></tbody></table></div>
 <p class="note">Mobile: +91, spaces and dashes are removed. Address: a space is added after each comma, and the pincode is added if the address has no number. City and state come from the pincode (India Post list, built in). If a pincode isn't in the list, the sheet's city and state are used, or the cell turns red to type in. Edit any cell to fix a red row.</p>
 <div class="actions"><label class="chk"><input type="checkbox" id="skipBad">Leave out rows with errors</label><button id="dl" type="button">&#11015; Download Shiprocket .xlsx</button><button class="p" id="book" type="button">&#128640; Create orders in Shiprocket</button></div>
 <p class="note" style="text-align:right">Create books each order on Shiprocket through the API, assigns the AWB on the courier for its weight, requests pickup, and adds the orders to the Label Log with the company filled in. Shipping is charged to your Shiprocket wallet.</p>
@@ -142,11 +148,22 @@ const look=p=>PIN&&PIN.get(String(p))||null;
 let book=null,sheetName='',headers=[],raw=[],mapping={},rows=[],fileBase='';
 
 function fillQ(){$('q_country').value=D.country;$('q_product').value=D.product;$('q_price').value=D.price;$('q_qty').value=D.qty;$('q_pay').value=D.pay;
-$('q_wt').innerHTML=D.weights.map((w,i)=>`<option value="${i}">${esc(w.kg)} kg${i===0?' (all hampers)':''}</option>`).join('');$('q_wt').value='0';showWt();
+if(!$('q_wt').value){let k=BOXES[0].g+'|1';try{const b=JSON.parse(localStorage.getItem('boxup.srBox')||'null');if(b&&boxOf(b.g+'|'+b.n)){k=b.g+'|'+b.n;if(b.wt)$('q_awt').value=b.wt}}catch(e){}$('q_wt').value=k}showWt();
 $('tplInfo').textContent=`Default template: ${store.get('bx_sr_tplname')||'Sample_Shiprocket'} (saved) | Pickup ID: ${D.pickup}`;}
-function W(i){return D.weights[+i]||D.weights[0]}
-function showWt(){const w=W($('q_wt').value);$('a_dim').textContent=`${w.l} x ${w.b} x ${w.h} cm`;$('a_cour').textContent=`${w.courier}  ${w.label||''}`;
-$('wtNote').textContent=D.weights.map(x=>`${x.kg} kg: ${x.l} x ${x.b} x ${x.h} cm, courier ${x.courier}`).join('  |  ')+'. You can also change weight on a single row in step 3.';}
+const BOXES=[{g:'10 × 10',items:[{n:1,l:29.5,b:29,h:12.4},{n:2,l:29.5,b:29,h:24},{n:3,l:29.5,b:29,h:36}]},{g:'7 × 7',items:[{n:1,l:22,b:22,h:12.5},{n:2,l:22,b:22,h:24}]},{g:'12 × 12',items:[{n:1,l:34.2,b:35,h:14},{n:2,l:34,b:34,h:29}]}];
+const vol=x=>Math.round(x.l*x.b*x.h/5000*100)/100;
+function boxOf(k){const [g,n]=String(k||'').split('|');const G=BOXES.find(x=>x.g===g);const it=G&&G.items.find(x=>String(x.n)===n);return it?Object.assign({g},it):null}
+const boxName=b=>b.g+' · '+b.n+' hamper'+(b.n>1?'s':'');
+function W(k){const b=boxOf(k)||Object.assign({g:BOXES[0].g},BOXES[0].items[0]);const act=Math.max(0.1,+$('q_awt').value||2);const kg=Math.round(Math.max(act,vol(b))*100)/100;const w=kg<=2.5?D.weights[0]:(D.weights[1]||D.weights[0]);return{kg,l:b.l,b:b.b,h:b.h,courier:w.courier,label:w.label,box:b,vol:vol(b)}}
+function boxMenu(anchor,cur,onPick){let m=document.querySelector('.srbm');if(m){m.remove();return}
+m=document.createElement('div');m.className='srbm';m.innerHTML='<div class="m1">'+BOXES.map((g,i)=>`<div data-g="${i}">${esc(g.g)} box <small>${g.items.length} sizes ›</small></div>`).join('')+'</div><div class="m2" hidden></div>';document.body.appendChild(m);
+const r=anchor.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.left,innerWidth-560))+'px';m.style.top=(r.bottom+4)+'px';const m2=m.querySelector('.m2');const cb=boxOf(cur);
+const open=el=>{m.querySelectorAll('.m1 div').forEach(d=>d.classList.toggle('hov',d===el));const g=BOXES[+el.dataset.g];m2.innerHTML=`<div class="h">${esc(g.g)} box · hampers inside</div>`+g.items.map((x,k)=>`<div class="o ${cb&&cb.g===g.g&&cb.n===x.n?'on':''}" data-k="${k}"><b>${x.n} hamper${x.n>1?'s':''}</b><span>${x.l} × ${x.b} × ${x.h} cm</span><small>vol ${vol(x)} kg</small></div>`).join('');m2.hidden=false;m2.style.marginTop=el.offsetTop+'px';
+m2.querySelectorAll('.o').forEach(o=>o.onclick=e=>{e.stopPropagation();m.remove();onPick(g.g+'|'+g.items[+o.dataset.k].n)})};
+m.querySelectorAll('.m1 div').forEach(d=>{d.onmouseenter=()=>open(d);d.onclick=e=>{e.stopPropagation();open(d)}});const c0=cb&&m.querySelector(`.m1 div[data-g="${BOXES.findIndex(g=>g.g===cb.g)}"]`);if(c0)open(c0);
+setTimeout(()=>document.addEventListener('mousedown',function off(e){if(!m.contains(e.target)&&e.target!==anchor){m.remove();document.removeEventListener('mousedown',off)}}),0)}
+function showWt(){const w=W($('q_wt').value);$('q_box').textContent=boxName(w.box)+' ▾';$('a_dim').textContent=`${w.l} x ${w.b} x ${w.h} cm`;$('a_cour').textContent=`${w.kg} kg${w.vol>(+$('q_awt').value||2)?' (volumetric)':''} · ${w.courier}`;
+$('wtNote').textContent='Volumetric weight = L x B x H ÷ 5000; Shiprocket charges the higher of actual and volumetric. Up to 2.5 kg books on courier '+D.weights[0].courier+', above on '+((D.weights[1]||D.weights[0]).courier)+'. You can change the box on a single row in step 3.';}
 const norm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 
 function loadBook(buf,name){
@@ -200,7 +217,7 @@ if(!r.city)e.city='City missing (pincode not in list)';if(!r.state)e.state='Stat
 function draw(){const tb=$('tb');
 if(!rows.length){tb.innerHTML=`<tr><td colspan="9" class="empty">${book?'No order rows found in this sheet.':'Upload a dispatch sheet to see the orders here.'}</td></tr>`;stats();return}
 tb.innerHTML=rows.map((r,i)=>{const e=check(r);const bad=Object.keys(e).length;const inp=(k,c,extra='')=>`<input class="${e[k]?'bad':(k==='addr'&&r.addrFixed?'fix':'')} ${c}" data-i="${i}" data-k="${k}" value="${esc(r[k])}" ${extra} title="${esc(e[k]||'')}">`;
-return`<tr class="${bad&&$('skipBad').checked?'skip':''}"><td class="id">${esc(oid(i))}</td><td>${inp('name','w-name')}</td><td>${inp('mobile','w-mob','inputmode="numeric"')}</td><td>${inp('addr','w-addr')}</td><td>${inp('pin','w-pin','inputmode="numeric"')}</td><td>${inp('city','w-city')}</td><td>${inp('state','w-city')}</td><td><select data-i="${i}" data-k="wt">${D.weights.map((w,j)=>`<option value="${j}" ${String(j)===String(r.wt)?'selected':''}>${esc(w.kg)} kg</option>`).join('')}</select></td><td class="st ${bad?'bad':'ok'}">${bad?esc(Object.values(e).join('; ')):(r.addrFixed?'OK (address tidied)':'OK')}</td></tr>`}).join('');
+return`<tr class="${bad&&$('skipBad').checked?'skip':''}"><td class="id">${esc(oid(i))}</td><td>${inp('name','w-name')}</td><td>${inp('mobile','w-mob','inputmode="numeric"')}</td><td>${inp('addr','w-addr')}</td><td>${inp('pin','w-pin','inputmode="numeric"')}</td><td>${inp('city','w-city')}</td><td>${inp('state','w-city')}</td><td><button type="button" class="boxbtn" data-bi="${i}">${esc(boxName(W(r.wt).box))} ▾</button><div style="font-size:11px;color:var(--mute)">${W(r.wt).kg} kg</div></td><td class="st ${bad?'bad':'ok'}">${bad?esc(Object.values(e).join('; ')):(r.addrFixed?'OK (address tidied)':'OK')}</td></tr>`}).join('');
 stats();}
 function stats(){const bad=rows.filter(r=>Object.keys(check(r)).length).length;
 $('stats').innerHTML=rows.length?`<span class="badge ok">${rows.length-bad} ready</span>${bad?`<span class="badge bad">${bad} with errors</span>`:''}`:''}
@@ -214,7 +231,10 @@ $('file').onchange=e=>{readFile(e.target.files[0]);e.target.value=''};
 ['dragenter','dragover'].forEach(t=>$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('on')}));
 ['dragleave','drop'].forEach(t=>$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.remove('on')}));
 $('drop').addEventListener('drop',e=>readFile(e.dataTransfer.files[0]));
-$('q_wt').onchange=()=>{showWt();rows.forEach(r=>r.wt=$('q_wt').value);draw()};
+const saveBox=()=>{try{const b=boxOf($('q_wt').value);localStorage.setItem('boxup.srBox',JSON.stringify({g:b.g,n:b.n,wt:+$('q_awt').value||2}))}catch(e){}};
+$('q_box').onclick=()=>boxMenu($('q_box'),$('q_wt').value,k=>{$('q_wt').value=k;saveBox();showWt();rows.forEach(r=>r.wt=k);draw()});
+$('q_awt').oninput=()=>{saveBox();showWt();draw()};
+$('tb').addEventListener('click',e=>{const b=e.target.closest('[data-bi]');if(!b)return;const i=+b.dataset.bi;boxMenu(b,rows[i].wt,k=>{rows[i].wt=k;draw()})});
 $('q_est').oninput=()=>{const v=$('q_est').value.replace(/\D/g,'').slice(-4);if($('q_est').value!==v)$('q_est').value=v;$('e_est').textContent='';$('a_id').textContent=(estClean()||'1042')+D.sep+'01';draw()};
 $('q_sku').oninput=()=>{$('e_sku').textContent='';$('q_sku').dataset.auto=''};
 $('q_co').oninput=()=>{$('e_co').textContent='';const sk=$('q_sku');if(!sk.value||sk.dataset.auto){sk.value=$('q_co').value.replace(/[^a-z]/gi,'').slice(0,4).toUpperCase();sk.dataset.auto='1'}};
@@ -257,7 +277,7 @@ $('d_tplName').textContent='Using: '+(store.get('bx_sr_tplname')||'Sample_Shipro
 $('openDef').onclick=openDef;$('dClose').onclick=()=>$('dlg').close();
 $('dSave').onclick=()=>{D.country=$('d_country').value.trim()||'India';D.product=$('d_product').value.trim()||'Gift Hamper';D.price=+$('d_price').value||1000;D.qty=+$('d_qty').value||1;D.pay=$('d_pay').value;D.pickup=$('d_pickup').value.trim();D.sep=$('d_sep').value;
 $('d_wts').querySelectorAll('input').forEach(n=>{const w=D.weights[+n.dataset.w];w[n.dataset.f]=n.value===''?'':+n.value;if(n.dataset.f==='courier'||n.dataset.f==='kg'){const c=BASE.weights.find(b=>b.courier===w.courier);w.label=c?c.label:''}});
-store.set('bx_sr_defaults',JSON.stringify(D));$('dlg').close();fillQ();$('q_est').oninput();rows.forEach(r=>r.wt='0');draw()};
+store.set('bx_sr_defaults',JSON.stringify(D));$('dlg').close();fillQ();$('q_est').oninput();rows.forEach(r=>r.wt=$('q_wt').value);draw()};
 $('dReset').onclick=()=>{D=structuredClone(BASE);store.del('bx_sr_defaults');openDef()};
 $('d_tplBtn').onclick=()=>$('d_tplFile').click();
 $('d_tplFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=async()=>{try{const wb=new ExcelJS.Workbook();await wb.xlsx.load(rd.result);if(!wb.getWorksheet('Order Sheet'))throw 0;
