@@ -128,7 +128,7 @@ table.rp{width:100%;border-collapse:collapse;font-size:12.5px}.rp th{text-align:
 const API = 'https://script.google.com/macros/s/AKfycbxkWlpzmubWJwgFQF7cCDAegDHDFpst-j2AnoLVrk3rVnZL9CuOukEIC_GR43gUlL7e/exec';
 const SITE = 'https://logisticsboxup.github.io/';
 const SHEET = 'https://docs.google.com/spreadsheets/d/17IMy6t47Y0q895rvQsAEdgsGM6w_2lSDWso8BIWHEtg/edit';
-const VER = '2026-11-28 15:40';
+const VER = '2026-12-08 12:30';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const wide = () => matchMedia('(min-width:900px)').matches;
@@ -141,6 +141,7 @@ const APPS = [
   { id:'partner', name:'Partner Desk',    short:'Partner Desk', sub:'scan · status · POD',    ic:'&#129309;', bg:'#ff8a50,#c94a17', url:'boxup-partner/' },
   { id:'gate',    name:'Gate / Security', short:'Gate',         sub:'scan boxes out',         ic:'&#128737;', bg:'#a8701f,#7A4E12', url:'boxup-gate/' },
   { id:'pod',     name:'POD Center',      short:'POD Center',   sub:'proofs of delivery',     ic:'&#128247;', bg:'#6d4bd1,#43289a', url:'boxup-labels/pod/' },
+  { id:'sr',      name:'Shiprocket',      short:'Shiprocket',   sub:'book · bulk upload',     ic:'&#128640;', bg:'#7a4fd1,#4a2a99', url:'boxup-labels/logistics/shiprocket/' },
   { id:'mx',      name:'Mark Express',    short:'Mark Express', sub:'book · track',           ic:'MX',        bg:'#d63a3a,#8e1212', url:'boxup-markexpress/' },
   { id:'dtdc',    name:'DTDC',            short:'DTDC',         sub:'shipments · status',     ic:'DT',        bg:'#f2b705,#b88700', page:'courier', courier:'DTDC' },
   { id:'sa',      name:'Shree Anjani',    short:'Shree Anjani', sub:'shipments · status',     ic:'&#128666;', bg:'#2f77b8,#1D5C96', page:'courier', courier:'Shree Anjani' },
