@@ -128,7 +128,7 @@ table.rp{width:100%;border-collapse:collapse;font-size:12.5px}.rp th{text-align:
 const API = 'https://script.google.com/macros/s/AKfycbxkWlpzmubWJwgFQF7cCDAegDHDFpst-j2AnoLVrk3rVnZL9CuOukEIC_GR43gUlL7e/exec';
 const SITE = 'https://logisticsboxup.github.io/';
 const SHEET = 'https://docs.google.com/spreadsheets/d/17IMy6t47Y0q895rvQsAEdgsGM6w_2lSDWso8BIWHEtg/edit';
-const VER = '2026-12-08 12:30';
+const VER = '2026-12-08 15:30';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const wide = () => matchMedia('(min-width:900px)').matches;
@@ -151,7 +151,8 @@ const APPS = [
   { id:'reports', name:'Reports / MIS',   short:'Reports',      sub:'daily · monthly',        ic:'&#128202;', bg:'#4a4a4a,#1c1c1c', page:'reports' },
   { id:'users',   name:'Users & AWBs',    short:'Users & AWBs', sub:'access · dockets',       ic:'&#128101;', bg:'#b08a3c,#7a5c1e', url:'boxup-labels/#open=qaUsers' },
   { id:'dcc',     name:'Dispatch Control',short:'Dispatch',     sub:'daily dispatch tasks',   ic:'&#128203;', bg:'#3b6ea8,#244a78', url:'boxup-labels/dispatch/' },
-  { id:'gatedash',name:'Gate dashboard',  short:'Gate dash',    sub:'gate counts',            ic:'&#128200;', bg:'#8a6a2f,#5c4519', url:'boxup-gate/dashboard.html' },
+  { id:'dash',    name:'Logistics Dashboard', short:'Dashboard', sub:'all status · couriers', ic:'&#128202;', bg:'#1e7b3c,#0f4a24', url:'boxup-labels/logistics/dashboard/' },
+  { id:'gatedash',name:'Security Dashboard', short:'Gate dash', sub:'what left · what is inside', ic:'&#128737;', bg:'#8a6a2f,#5c4519', url:'boxup-labels/logistics/dashboard/#gate' },
   { id:'sheet',   name:'Log Sheet',       short:'Log Sheet',    sub:'Google Sheet',           ic:'&#128209;', bg:'#2fae6a,#188038', ext:SHEET },
   { id:'settings',name:'Settings',        short:'Settings',     sub:'app · data',             ic:'&#9881;',   bg:'#8a8f8a,#5b605b', page:'settings' }
 ];
