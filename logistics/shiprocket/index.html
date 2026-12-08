@@ -66,7 +66,7 @@ dialog::backdrop{background:rgba(10,12,18,.5)}
 <header><div><h1>Shiprocket booking</h1><p id="tplInfo">Default template: Sample_Shiprocket (saved) | Pickup: warehouse 35938924</p></div><div class="hb"><button id="openDef" type="button">Template defaults</button></div></header>
 
 <section class="card"><h2><span class="n">1</span>Upload dispatch sheet</h2>
-<input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
+<input type="file" id="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,text/comma-separated-values" hidden>
 <div class="drop" id="drop" tabindex="0" role="button"><b>Choose or drop the dispatch sheet</b><br>.xlsx, .xls or .csv with name, mobile, address, city, state and pincode</div>
 <div id="pinInfo" class="note" style="color:var(--ok)"></div><div id="sheetPick"></div>
 <div class="map" id="map"></div>
