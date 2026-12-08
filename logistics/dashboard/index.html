@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dashboard · BoxUp Logistics</title><link rel="icon" href="../favicon.png">
+<title>Logistics Dashboard · BoxUp</title><link rel="icon" href="../favicon.png">
 <style>
 :root{--g:#1e4a2c;--g2:#122e1b;--bg:#f4f1e8;--ln:#e3e0d6;--mu:#6b716c;--ink:#16211a;--bl:#1d5c96;--rd:#b3261e;--am:#8a5a00;--gr:#1e7b3c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 Inter,system-ui,"Segoe UI",Roboto,sans-serif}
@@ -35,7 +35,7 @@ th:first-child,td:first-child{text-align:left}td{padding:7px;border-bottom:1px s
 svg text{font:11px Inter,sans-serif;fill:#6b716c}
 </style></head><body>
 <div class="top"><img src="../logo-green.png" alt="BoxUp"><div><h1 id="ttl">Logistics Dashboard</h1><div class="sub" id="sub">All orders, all couriers · Label Log, Shiprocket and courier tracking</div></div>
-<div class="vt"><button data-v="log" class="on">Logistics</button><button data-v="gate">Security gate</button></div><div class="sp"></div>
+<div class="sp"></div>
 <span id="filters"><button class="chip" data-p="today">Today</button> <button class="chip on" data-p="7">7 days</button> <button class="chip" data-p="month">This month</button> <button class="chip" data-p="all">All</button>
 <select class="chip" id="fCo"><option value="">Company: All</option></select> <select class="chip" id="fCou"><option value="">Courier: All</option></select></span>
 <span class="live" id="live">Loading…</span></div>
@@ -46,7 +46,7 @@ const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<
 const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
 function pd(s){const m=/(\d{1,2})-([A-Za-z]{3})-(\d{4})(?:\s+(\d{1,2}):(\d{2})\s*(AM|PM)?)?/i.exec(String(s||''));if(!m)return 0;let h=+(m[4]||0);if(m[6]){h%=12;if(/pm/i.test(m[6]))h+=12}return new Date(+m[3],MON[m[2].toLowerCase()],+m[1],h,+(m[5]||0)).getTime()}
 const DAY=864e5,day0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
-let O=[],GATE=[],VIEW=location.hash==='#gate'?'gate':'log',PER='7',AT=0,TAB='all',LOADING=false;
+let O=[],GATE=[],VIEW='log',PER='7',AT=0,TAB='all',LOADING=false;
 const K={at:'Logged at',src:'Source',id:'Order ID',name:'Name',co:'Company',sc:'Sender Company',city:'City',pin:'Pincode',cou:'Courier',awb:'Tracking ID',box:'Total Boxes',ds:'Dispatch Status',dd:'Dispatch Date',dt:'Dispatch Time',cat:'Category',os:'Order Status',pr:'Problem',dv:'Delivered Date',cs:'Courier Status',pod:'POD',ps:'Partner Status',su:'Status Updated'};
 async function load(){if(LOADING)return;LOADING=true;$('live').className='live';$('live').textContent='Updating…';
 try{const [s,g]=await Promise.all([fetch(API+'?action=sales&t='+Date.now()).then(r=>r.json()),fetch(API+'?action=gatetoday&t='+Date.now()).then(r=>r.json()).catch(()=>({list:[]}))]);
@@ -125,8 +125,8 @@ $('main').innerHTML=`<div class="kpis">${kpi('To leave today',inB+outB,'boxes: i
 <h3 style="margin-top:12px">↩ RTO coming back <span>last 30 days</span></h3>${rto.map(o=>`<div class="al"><div class="ic" style="background:#f1eee6">↩</div><div><b>${esc(o.id)} · ${esc(o.cou)}</b><small>${esc(o.client)} · ${esc(o.ps)}</small></div></div>`).join('')||'<div class="empty">None</div>'}</div></div>
 <div class="card" style="margin-top:12px"><h3>Live scan log <span>${GATE.length} scans today</span></h3><div class="scroll"><table class="tl"><tr><th>Time</th><th>Order ID</th><th>Name</th><th>Courier</th><th>Box</th><th>Guard</th><th>Result</th></tr>${LOG||'<tr><td colspan=7 class=empty>No boxes scanned today yet</td></tr>'}</table></div></div>`;
 LISTS.gready=ready;document.querySelectorAll('[data-k="gready"]').forEach(e=>e.onclick=()=>showList('gready'))}
-document.querySelectorAll('.vt button').forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;history.replaceState(null,'',VIEW==='gate'?'#gate':'#');draw()});
+
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{PER=b.dataset.p;document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b));draw()});
-$('fCo').onchange=draw;$('fCou').onchange=draw;window.addEventListener('hashchange',()=>{VIEW=location.hash==='#gate'?'gate':'log';draw()});
+$('fCo').onchange=draw;$('fCou').onchange=draw;
 load();setInterval(()=>{if(VIEW==='gate'||Date.now()-AT>5*60e3)load()},60e3);
 </script></body></html>
