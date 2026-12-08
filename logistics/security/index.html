@@ -2,131 +2,108 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Security Gate Dashboard · BoxUp</title><link rel="icon" href="../favicon.png">
 <style>
-:root{--g:#1e4a2c;--g2:#122e1b;--bg:#f4f1e8;--ln:#e3e0d6;--mu:#6b716c;--ink:#16211a;--bl:#1d5c96;--rd:#b3261e;--am:#8a5a00;--gr:#1e7b3c}
+:root{--g:#1e4a2c;--g2:#122e1b;--bg:#f4f1e8;--ln:#e3e0d6;--mu:#6b716c;--ink:#16211a;--bl:#1d5c96;--rd:#b3261e;--am:#b7791f;--gr:#1e7b3c;--pu:#6d3fb8}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 Inter,system-ui,"Segoe UI",Roboto,sans-serif}
-.top{display:flex;align-items:center;gap:10px;background:#fff;border-bottom:1px solid var(--ln);padding:10px 18px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
-.top img{height:32px}.top h1{font:600 20px Georgia,serif;margin:0;color:var(--g2)}.top .sub{color:var(--mu);font-size:12px}.sp{flex:1}
-.vt{display:flex;background:#f1eee6;border-radius:10px;padding:3px}.vt button{border:0;background:none;padding:7px 12px;border-radius:8px;font-weight:700;cursor:pointer;color:var(--mu)}.vt button.on{background:var(--g);color:#fff}
-.chip{border:1px solid var(--ln);background:#fff;border-radius:9px;padding:6px 11px;font-weight:600;font-size:12.5px;cursor:pointer}.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
-select.chip{padding:6px 8px}.live{color:var(--gr);font-weight:600;font-size:12px;white-space:nowrap}.live:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fa65a;margin-right:6px}.live.off{color:var(--rd)}.live.off:before{background:var(--rd)}
-.wrap{padding:14px 18px}.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
-.k{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:11px 13px;position:relative;cursor:pointer}.k:hover{border-color:#bcb6a5}
-.k small{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);font-weight:700}.k b{display:block;font-size:27px;font-weight:700;margin-top:2px}.k i{font-style:normal;font-size:11.5px;color:var(--mu)}
-.k:after{content:"";position:absolute;left:13px;right:13px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--c,#cfcabb)}
-.k.bl b{color:var(--bl)}.k.gr b{color:var(--gr)}.k.rd b{color:var(--rd)}.k.am b{color:var(--am)}
-.card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:13px 15px;min-width:0}.card h3{margin:0 0 10px;font:600 15px Inter,sans-serif;display:flex;align-items:center;gap:8px}.card h3 span{margin-left:auto;font-weight:500;color:var(--mu);font-size:12px}
-.g2{display:grid;grid-template-columns:1.55fr 1fr;gap:12px;margin-top:12px}.g3{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:12px;margin-top:12px}
-@media(max-width:1000px){.g2,.g3{grid-template-columns:1fr}}
-table{width:100%;border-collapse:collapse}th{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);text-align:right;padding:6px 7px;border-bottom:1px solid var(--ln);white-space:nowrap}
-th:first-child,td:first-child{text-align:left}td{padding:7px;border-bottom:1px solid #f0ede5;text-align:right}.tl td,.tl th{text-align:left}
-.pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}.p-g{background:#e3f4e8;color:var(--gr)}.p-b{background:#e2eefa;color:var(--bl)}.p-r{background:#fbe4e2;color:var(--rd)}.p-a{background:#fff3d6;color:var(--am)}.p-n{background:#eee;color:#555}
-.pipe{display:flex;height:32px;border-radius:9px;overflow:hidden;margin:4px 0 8px;background:#eee}.pipe div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;cursor:pointer;min-width:4px}
-.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mu)}.lg b{color:var(--ink)}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.al{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #f0ede5}.al .ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}.al div{flex:1;min-width:0}.al b{font-size:13px}.al small{display:block;color:var(--mu);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tabs2{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}.tabs2 button{border:0;padding:4px 10px;border-radius:20px;background:#f1eee6;font-size:11.5px;font-weight:700;cursor:pointer}.tabs2 button.on{background:var(--g);color:#fff}
-.bar{height:8px;border-radius:5px;background:#eeebe2;overflow:hidden;display:flex}.bar i{display:block;height:100%}
-.co{display:grid;grid-template-columns:150px 1fr 74px;gap:10px;align-items:center;padding:5px 0;font-size:12.5px}.co b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.co em{font-style:normal;color:var(--mu);text-align:right}
-.scroll{max-height:420px;overflow:auto}.empty{color:var(--mu);text-align:center;padding:18px}
-.cb{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.cr{border:1px solid var(--ln);border-radius:12px;padding:11px}.cr h4{margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:6px}
-.cr .n{display:flex;gap:16px;margin:7px 0}.cr .n small{display:block;font-size:10.5px;color:var(--mu);text-transform:uppercase;font-weight:700}.cr .n b{font-size:21px}.cr .who{font-size:12px;color:var(--mu);margin-top:7px}
-.scanbar{display:flex;gap:10px;align-items:center;background:var(--g2);color:#fff;border-radius:14px;padding:12px 16px;margin-top:12px;flex-wrap:wrap}.scanbar a{background:#2fa65a;color:#fff;border-radius:10px;padding:11px 16px;font-weight:700;text-decoration:none}
-#ov{position:fixed;inset:0;background:rgba(10,20,14,.5);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}#ov .box{background:#fff;border-radius:14px;width:min(980px,100%);max-height:88vh;display:flex;flex-direction:column}
-#ov .hd{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--ln)}#ov .hd h3{margin:0;font-size:16px}#ov .hd button{margin-left:auto;border:0;background:#f1eee6;border-radius:9px;width:34px;height:34px;cursor:pointer}#ov .bd{overflow:auto;padding:4px 16px 14px}
-svg text{font:11px Inter,sans-serif;fill:#6b716c}
+.top{display:flex;align-items:center;gap:12px;padding:12px 18px 6px}.top .sh{width:38px;height:38px;border-radius:10px;background:var(--g2);display:grid;place-items:center;color:#fff;font-size:20px}
+.top h1{margin:0;font:700 21px Inter,sans-serif}.top .sub{color:var(--mu);font-size:12px}.sp{flex:1}
+.live{color:var(--gr);font-weight:600;font-size:12px}.live:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fa65a;margin-right:6px}.live.off{color:var(--rd)}.live.off:before{background:var(--rd)}
+.rf{border:0;background:none;font-size:18px;cursor:pointer;color:var(--ink)}
+.wrap{padding:6px 18px 18px}.kpis{display:grid;gap:10px;grid-template-columns:repeat(6,1fr)}@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
+.k{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:flex-start;border-bottom:3px solid var(--c);cursor:pointer}
+.k .ic{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-size:18px;flex:none;background:var(--cb);color:var(--c)}
+.k small{display:block;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:800}.k b{display:block;font-size:26px;line-height:1.1;margin-top:3px}.k i{font-style:normal;font-size:11px;color:var(--mu)}
+.k.warn{background:#fff7f6;border-color:#f3c9c4}
+.g2{display:grid;grid-template-columns:1fr 360px;gap:12px;margin-top:12px;align-items:start}@media(max-width:1100px){.g2{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:12px 14px;min-width:0}.card h3{margin:0 0 10px;font:700 16px Inter,sans-serif;display:flex;align-items:center;gap:8px}.card h3 span.r{margin-left:auto;font-weight:600;color:var(--gr);font-size:12px}
+.fb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.fb .sep{width:1px;height:22px;background:var(--ln);margin:0 2px}
+.chip{border:1px solid var(--ln);background:#fff;border-radius:8px;padding:6px 10px;font-weight:600;font-size:12.5px;cursor:pointer;color:var(--ink);font-family:inherit}.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+.chip.od{border-color:#f3c9c4;color:var(--rd);background:#fff7f6}.chip.od.on{background:var(--rd);color:#fff;border-color:var(--rd)}
+input.chip[type=date]{padding:5px 8px}select.chip{padding:6px 8px}
+.srch{width:100%;border:1px solid var(--ln);border-radius:9px;padding:9px 12px;font:inherit;margin-bottom:8px}
+table{width:100%;border-collapse:collapse}th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink);font-weight:800;text-align:left;padding:8px 8px;background:#eef3ee;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid #eeebe3}.n{text-align:right}th.n{text-align:right}
+.ct tr.row{cursor:pointer}.ct tr.row:hover td{background:#f7f9f6}.ct tr.sel td{background:#eef6f0}.ct tr.tot td{background:#eef3ee;font-weight:800}
+.bar{height:7px;border-radius:5px;background:#e6efe6;overflow:hidden;width:110px;display:inline-block;vertical-align:middle;margin-right:8px}.bar i{display:block;height:100%;background:var(--gr)}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:600;white-space:nowrap}.p-g{background:#e3f4e8;color:var(--gr)}.p-b{background:#e2eefa;color:var(--bl)}.p-r{background:#fbe4e2;color:var(--rd)}.p-a{background:#fff1d6;color:#8a5a00}.p-n{background:#eeeeec;color:#444}
+.od-tag{color:var(--rd);font-weight:700;font-size:11px;margin-left:6px}
+.dh{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-weight:800;font-size:14px}.dh span{margin-left:auto;font-weight:500;color:var(--mu);font-size:12px}
+.dt td{font-size:12.5px}.dt tr.old td{background:#fdecea}.dt tr.old td:first-child{box-shadow:inset 3px 0 var(--rd)}
+.al{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #eeebe3}.al .ic{width:32px;height:32px;border-radius:50%;background:#eef3ee;display:grid;place-items:center;flex:none}.al b{font-size:13.5px}.al small{display:block;color:var(--mu);font-size:11.5px}
+.empty{color:var(--mu);text-align:center;padding:16px}
 </style></head><body>
-<div class="top"><img src="../logo-green.png" alt="BoxUp"><div><h1 id="ttl">Logistics Dashboard</h1><div class="sub" id="sub">All orders, all couriers · Label Log, Shiprocket and courier tracking</div></div>
-<div class="sp"></div>
-<span id="filters"><button class="chip" data-p="today">Today</button> <button class="chip on" data-p="7">7 days</button> <button class="chip" data-p="month">This month</button> <button class="chip" data-p="all">All</button>
-<select class="chip" id="fCo"><option value="">Company: All</option></select> <select class="chip" id="fCou"><option value="">Courier: All</option></select></span>
-<span class="live" id="live">Loading…</span></div>
-<div class="wrap" id="main"><div class="empty">Loading orders…</div></div>
+<div class="top"><div class="sh">🛡</div><div><h1>Security Gate Dashboard</h1><div class="sub">Monitor gate activity and courier pickups in real time</div></div><div class="sp"></div><span class="live" id="live">Loading…</span><button class="rf" id="rf" title="Refresh">⟳</button></div>
+<div class="wrap"><div class="kpis" id="kpis"></div>
+<div class="g2"><div class="card"><h3>🚚 Courier pickups</h3>
+<div class="fb" id="fDate"><button class="chip on" data-d="today">Today</button><button class="chip" data-d="yday">Yesterday</button><button class="chip" data-d="7">Last 7 days</button><input type="date" class="chip" id="fDay" title="Pick date"><span class="sep"></span>
+<select class="chip" id="fCou"><option value="">Courier: All</option></select><select class="chip" id="fCo"><option value="">Company: All</option></select><span class="sep"></span>
+<span id="fSt"><button class="chip on" data-s="all">All</button> <button class="chip" data-s="in">Inside</button> <button class="chip" data-s="part">Partly out</button> <button class="chip" data-s="out">Out</button> <button class="chip od" data-s="od">⚠ Overdue (0)</button></span></div>
+<input class="srch" id="q" placeholder="🔍 Search order ID, AWB or name">
+<div id="ct"></div><div id="det"></div></div>
+<div class="card"><h3>↩ RTO coming back <span class="pill p-r" id="rtoN">0</span><select class="chip" id="rtoP" style="margin-left:auto"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></h3><div class="fb" id="rtoC"></div><div id="rtoL" style="max-height:560px;overflow:auto"></div></div></div>
+<div class="card" style="margin-top:12px"><h3>▥ Live scan log <span class="r" id="logN"></span></h3><div id="log" style="max-height:460px;overflow:auto"></div></div></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbxkWlpzmubWJwgFQF7cCDAegDHDFpst-j2AnoLVrk3rVnZL9CuOukEIC_GR43gUlL7e/exec';
 const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
 function pd(s){const m=/(\d{1,2})-([A-Za-z]{3})-(\d{4})(?:\s+(\d{1,2}):(\d{2})\s*(AM|PM)?)?/i.exec(String(s||''));if(!m)return 0;let h=+(m[4]||0);if(m[6]){h%=12;if(/pm/i.test(m[6]))h+=12}return new Date(+m[3],MON[m[2].toLowerCase()],+m[1],h,+(m[5]||0)).getTime()}
-const DAY=864e5,day0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
-let O=[],GATE=[],VIEW='gate',PER='7',AT=0,TAB='all',LOADING=false;
-const K={at:'Logged at',src:'Source',id:'Order ID',name:'Name',co:'Company',sc:'Sender Company',city:'City',pin:'Pincode',cou:'Courier',awb:'Tracking ID',box:'Total Boxes',ds:'Dispatch Status',dd:'Dispatch Date',dt:'Dispatch Time',cat:'Category',os:'Order Status',pr:'Problem',dv:'Delivered Date',cs:'Courier Status',pod:'POD',ps:'Partner Status',su:'Status Updated'};
+const DAY=864e5,d0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const fdt=t=>t?new Date(t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'numeric',minute:'2-digit'}):'';
+let O=[],GATE=[],DSEL='today',DAYV='',ST='all',SEL='',LOADING=false;
+const K={at:'Logged at',id:'Order ID',name:'Name',co:'Company',sc:'Sender Company',city:'City',cou:'Courier',awb:'Tracking ID',box:'Total Boxes',ds:'Dispatch Status',dd:'Dispatch Date',dt:'Dispatch Time',cat:'Category',os:'Order Status',pr:'Problem',ps:'Partner Status',veh:'Partner Vehicle',su:'Status Updated'};
 async function load(){if(LOADING)return;LOADING=true;$('live').className='live';$('live').textContent='Updating…';
 try{const [s,g]=await Promise.all([fetch(API+'?action=sales&t='+Date.now()).then(r=>r.json()),fetch(API+'?action=gatetoday&t='+Date.now()).then(r=>r.json()).catch(()=>({list:[]}))]);
 const h=s.headers||[],ix={};Object.keys(K).forEach(k=>ix[k]=h.indexOf(K[k]));const seen={};O=[];
 (s.rows||[]).forEach(r=>{const o={};Object.keys(ix).forEach(k=>o[k]=ix[k]>=0?String(r[ix[k]]==null?'':r[ix[k]]).trim():'');if(!o.id||seen[o.id.toLowerCase()])return;seen[o.id.toLowerCase()]=1;
-o.t=pd(o.at);o.tD=pd(o.dd);o.tV=pd(o.dv);o.boxes=parseInt(o.box,10)||1;o.client=o.sc||o.co||(/b2c/i.test(o.cat)?'B2C website':'');o.st=stOf(o);O.push(o)});
-GATE=(g&&g.list)||[];AT=Date.now();fillSel();draw();$('live').textContent='Live · updated '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}
-catch(e){$('live').className='live off';$('live').textContent='Could not load · retrying';}LOADING=false}
-function stOf(o){const os=o.os.toLowerCase();if(/rto/i.test(o.pr)||/rto/i.test(o.ps))return'rto';if(os==='delivered'||o.tV||/^delivered/i.test(o.ps))return'del';if(os==='out for delivery')return'ofd';
-if(/in transit|at destination|dispatched/.test(os)||/^dispatched|partly/i.test(o.ds))return'tr';if(/ready/i.test(o.ds)||os==='active'||os==='ready'||!os)return o.tD?'tr':'ready';return'tr'}
-function since(){const n=Date.now();return PER==='today'?day0(n):PER==='7'?day0(n)-6*DAY:PER==='month'?new Date(new Date().getFullYear(),new Date().getMonth(),1).getTime():0}
-function fil(list){const c=$('fCo').value,u=$('fCou').value;return list.filter(o=>(!c||o.client===c)&&(!u||o.cou===u))}
+o.t=pd(o.at);o.tD=pd(o.dd&&o.dt?o.dd+' '+o.dt:o.dd);o.hasT=!!(o.dd&&o.dt);o.boxes=parseInt(o.box,10)||1;o.client=o.sc||o.co||(/b2c/i.test(o.cat)?'B2C website':'');
+const pm=/partly out \((\d+) of (\d+)\)/i.exec(o.ds);o.outB=pm?+pm[1]:/^dispatched/i.test(o.ds)?o.boxes:0;o.gs=pm?'part':/^dispatched/i.test(o.ds)?'out':/ready/i.test(o.ds)?'in':(o.tD?'out':'in');
+o.rto=/rto/i.test(o.pr)||/rto/i.test(o.ps);o.del=/delivered/i.test(o.os)||/^delivered/i.test(o.ps);O.push(o)});
+GATE=(g&&g.list)||[];fillSel();draw();$('live').textContent='Live · Updated '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}
+catch(e){$('live').className='live off';$('live').textContent='Could not load · retrying'}LOADING=false}
+function range(){const t=d0(Date.now());if(DAYV){const x=new Date(DAYV+'T00:00').getTime();return[x,x+DAY]}return DSEL==='yday'?[t-DAY,t]:DSEL==='7'?[t-6*DAY,t+DAY]:[t,t+DAY]}
+const isToday=()=>!DAYV&&DSEL==='today';
+/* orders that belong to the gate for the chosen days: still inside (ready, recent) + those that went out in the range */
+function gateSet(){const [a,b]=range(),now=Date.now(),c=$('fCou').value,co=$('fCo').value;
+return O.filter(o=>!o.del&&!o.rto||o.tD>=a).filter(o=>{if(c&&(o.cou||'No courier yet')!==c)return false;if(co&&o.client!==co)return false;
+if(o.gs==='in'||o.gs==='part'){if(!o.t||o.t<now-21*DAY)return false;return isToday()?o.t<b:(o.t>=a&&o.t<b)}return o.tD>=a&&o.tD<b})}
+const overdue=o=>(o.gs==='in'||o.gs==='part')&&o.t&&o.t<d0(Date.now());
 function fillSel(){const keep=(id,vals,lab)=>{const v=$(id).value;$(id).innerHTML=`<option value="">${lab}: All</option>`+vals.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')};
-const cnt=k=>{const c={};O.filter(o=>o.t>Date.now()-90*DAY).forEach(o=>{if(o[k])c[o[k]]=(c[o[k]]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])};keep('fCo',cnt('client').slice(0,60),'Company');keep('fCou',cnt('cou'),'Courier')}
-const fmt=t=>t?new Date(t).toLocaleDateString('en-IN',{day:'2-digit',month:'short'}):'';
-const days=(a,b)=>Math.max(0,Math.round((day0(b)-day0(a))/DAY));
-function attention(L){const n=Date.now(),out=[];L.forEach(o=>{
-if(o.st==='rto')out.push({o,k:'rto',ic:'↩',bg:'#fbe4e2',t:'RTO · '+(o.cs||o.ps||'returning').slice(0,70)});
-else if(/escalated/i.test(o.pr))out.push({o,k:'esc',ic:'🚩',bg:'#fbe4e2',t:'Escalated'});
-else if(/rescheduled/i.test(o.pr))out.push({o,k:'res',ic:'🔁',bg:'#e2eefa',t:'Rescheduled · '+(o.cs||'').slice(0,60)});
-else if((o.st==='tr'||o.st==='ofd')&&o.tD&&days(o.tD,n)>=6)out.push({o,k:'late',ic:'⏰',bg:'#fbe4e2',t:'In transit '+days(o.tD,n)+' days (dispatched '+fmt(o.tD)+')'});
-else if(o.st==='ready'&&o.t&&days(o.t,n)>=3)out.push({o,k:'stuck',ic:'📦',bg:'#fff3d6',t:'Label printed '+days(o.t,n)+' days ago, not dispatched'});});return out}
-function draw(){$('filters').style.display=VIEW==='gate'?'none':'';$('ttl').textContent=VIEW==='gate'?'Security Gate Dashboard':'Logistics Dashboard';
-$('sub').textContent=VIEW==='gate'?'Main gate · what must leave today and what has left':'All orders, all couriers · Label Log, Shiprocket and courier tracking';
-document.querySelectorAll('.vt button').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW));VIEW==='gate'?drawGate():drawLog()}
-function kpi(lbl,val,sub,cls,col,key){return`<div class="k ${cls||''}" style="--c:${col}" data-k="${key||''}"><small>${lbl}</small><b>${val}</b><i>${sub||''}</i></div>`}
-let LISTS={};
-function drawLog(){const S=since(),now=Date.now(),A=fil(O),inP=o=>!S||o.t>=S,P=A.filter(inP);
-const act=A.filter(o=>o.st!=='del'&&o.st!=='rto'&&o.t>now-60*DAY),ready=A.filter(o=>o.st==='ready'&&o.t>now-60*DAY),tr=act.filter(o=>o.st==='tr'),ofd=act.filter(o=>o.st==='ofd');
-const dispT=A.filter(o=>o.tD&&o.tD>=day0(now)),delP=A.filter(o=>o.st==='del'&&o.tV&&o.tV>=(S||0)),rtoP=A.filter(o=>o.st==='rto'&&(o.t>=(S||0)));
-const ont=delP.filter(o=>o.tD&&days(o.tD,o.tV)<=4).length,delD=delP.filter(o=>o.tD);const att=attention(A.filter(o=>o.t>now-60*DAY));
-const podP=delP.filter(o=>!o.pod&&/anjani|maruthi|porter|in-house|professional/i.test(o.cou));
-LISTS={act,ready,disp:dispT,tr,ofd,del:delP,rto:rtoP,att:att.map(x=>x.o),pod:podP};
-const PL=[['ready','Ready','#c99a2e',ready.length],['tr','In transit','#1d5c96',tr.length],['ofd','Out for dlv','#5b9bd5',ofd.length],['del','Delivered','#1e7b3c',delP.length],['rto','RTO','#b3261e',rtoP.length]];const tot=PL.reduce((a,x)=>a+x[3],0)||1;
-const cour={};P.concat(act.filter(o=>!inP(o))).forEach(o=>{const c=o.cou||'(none)';const x=cour[c]=cour[c]||{n:0,tr:0,ofd:0,del:0,rto:0,late:0,ds:0,dn:0,ot:0};x.n++;if(o.st==='tr')x.tr++;if(o.st==='ofd')x.ofd++;if(o.st==='del'){x.del++;if(o.tD&&o.tV){x.ds+=days(o.tD,o.tV);x.dn++;if(days(o.tD,o.tV)<=4)x.ot++}}if(o.st==='rto')x.rto++;if((o.st==='tr'||o.st==='ofd')&&o.tD&&days(o.tD,now)>=6)x.late++});
-const cRows=Object.keys(cour).sort((a,b)=>cour[b].n-cour[a].n).slice(0,12).map(c=>{const x=cour[c];const pc=x.dn?Math.round(x.ot/x.dn*100):null;return`<tr><td><b>${esc(c)}</b></td><td>${x.n}</td><td>${x.tr}</td><td>${x.ofd}</td><td>${x.del}</td><td>${x.rto}</td><td><span class="pill ${x.late?'p-a':'p-n'}">${x.late}</span></td><td>${x.dn?(x.ds/x.dn).toFixed(1):'–'}</td><td>${pc==null?'–':`<span class="pill ${pc>=90?'p-g':pc>=75?'p-a':'p-r'}">${pc}%</span>`}</td></tr>`}).join('');
-const tabs=[['all','All'],['late','In transit 6+ days'],['stuck','Not dispatched'],['rto','RTO'],['res','Rescheduled'],['esc','Escalated']];const AL=att.filter(x=>TAB==='all'||x.k===TAB);
-const tr14=[];for(let i=13;i>=0;i--){const d=day0(now)-i*DAY;tr14.push({d,a:A.filter(o=>o.tD&&day0(o.tD)===d).length,b:A.filter(o=>o.tV&&day0(o.tV)===d).length})}
-const mx=Math.max(5,...tr14.map(x=>Math.max(x.a,x.b))),X=i=>35+i*27.5,Y=v=>140-v/mx*120;
-const cos={};P.forEach(o=>{const c=o.client||'(no company)';const x=cos[c]=cos[c]||{n:0,d:0,t:0,r:0};x.n++;if(o.st==='del')x.d++;else if(o.st==='rto')x.r++;else if(o.st!=='ready')x.t++});
-const coR=Object.keys(cos).sort((a,b)=>cos[b].n-cos[a].n).slice(0,8).map(c=>{const x=cos[c],p=v=>v/x.n*100;return`<div class="co"><b title="${esc(c)}">${esc(c)}</b><div class="bar"><i style="width:${p(x.d)}%;background:#1e7b3c"></i><i style="width:${p(x.t)}%;background:#1d5c96"></i><i style="width:${p(x.r)}%;background:#b3261e"></i></div><em>${x.n} · ${Math.round(p(x.d))}%</em></div>`}).join('')||'<div class="empty">No orders in this period</div>';
-const td={};A.forEach(o=>{const c=o.cou||'(none)';const x=td[c]=td[c]||{b:0,l:0,w:0};if(o.t>=day0(now))x.b++;if(o.tD>=day0(now))x.l++;if(o.st==='ready'&&o.t>now-60*DAY)x.w++});
-const tdR=Object.keys(td).filter(c=>td[c].b||td[c].l||td[c].w).sort((a,b)=>(td[b].b+td[b].w)-(td[a].b+td[a].w)).slice(0,8).map(c=>`<tr><td>${esc(c)}</td><td>${td[c].b}</td><td>${td[c].l}</td><td><span class="pill ${td[c].w?'p-a':'p-n'}">${td[c].w}</span></td></tr>`).join('')||'<tr><td colspan=4 class=empty>Nothing booked or waiting today</td></tr>';
-const pl=PER==='today'?'today':PER==='7'?'last 7 days':PER==='month'?'this month':'all time';
-$('main').innerHTML=`<div class="kpis">${kpi('Active orders',act.length,'not delivered yet','','#16211a','act')}${kpi('Ready for dispatch',ready.length,'labels printed, at warehouse','am','#e0b14a','ready')}${kpi('Dispatched today',dispT.length,'left the gate','','#16211a','disp')}${kpi('In transit',tr.length,'with couriers','bl','#1d5c96','tr')}${kpi('Out for delivery',ofd.length,'now','bl','#5b9bd5','ofd')}${kpi('Delivered',delP.length,pl+(delD.length?' · '+Math.round(ont/delD.length*100)+'% in 4 days':''),'gr','#1e7b3c','del')}${kpi('RTO',rtoP.length,pl,'rd','#b3261e','rto')}${kpi('Need attention',att.length,'late · stuck · RTO','rd','#e07b72','att')}${kpi('POD pending',podP.length,'delivered, no proof','am','#e0b14a','pod')}</div>
-<div class="g2"><div class="card"><h3>Where every order is <span>active orders + ${pl} delivered/RTO · click to see orders</span></h3><div class="pipe">${PL.filter(x=>x[3]).map(x=>`<div data-k="${x[0]}" style="width:${x[3]/tot*100}%;background:${x[2]}" title="${x[1]} ${x[3]}">${x[3]/tot>.07?x[3]+' '+x[1]:x[3]}</div>`).join('')}</div>
-<div class="lg">${PL.map(x=>`<span><i style="background:${x[2]}"></i>${x[1]} <b>${x[3]}</b></span>`).join('')}</div>
-<h3 style="margin-top:14px">Courier performance <span>${pl} + active · days from dispatch to delivery</span></h3><div class="scroll" style="max-height:330px"><table><tr><th>Courier</th><th>Orders</th><th>In transit</th><th>Out for dlv</th><th>Delivered</th><th>RTO</th><th>6+ days</th><th>Avg days</th><th>In 4 days</th></tr>${cRows||'<tr><td colspan=9 class=empty>No orders</td></tr>'}</table></div></div>
-<div class="card"><h3>⚠ Needs attention <span>${att.length} orders</span></h3><div class="tabs2">${tabs.map(([k,t])=>`<button data-tab="${k}" class="${TAB===k?'on':''}">${t} ${k==='all'?att.length:att.filter(x=>x.k===k).length}</button>`).join('')}</div>
-<div class="scroll">${AL.slice(0,80).map(x=>`<div class="al"><div class="ic" style="background:${x.bg}">${x.ic}</div><div><b>${esc(x.o.id)} · ${esc(x.o.cou||'no courier')}</b><small>${esc([x.o.client,x.o.city].filter(Boolean).join(' · '))} · ${esc(x.t)}</small></div></div>`).join('')||'<div class="empty">Nothing needs attention 🎉</div>'}</div></div></div>
-<div class="g3"><div class="card"><h3>Dispatched vs delivered <span>last 14 days</span></h3><svg width="100%" viewBox="0 0 420 170">${[0,.5,1].map(f=>`<line x1="30" x2="415" y1="${140-f*120}" y2="${140-f*120}" stroke="#eeebe2"/><text x="2" y="${144-f*120}">${Math.round(mx*f)}</text>`).join('')}
-<polyline fill="none" stroke="#2c3a30" stroke-width="2.5" points="${tr14.map((x,i)=>X(i)+','+Y(x.a)).join(' ')}"/><polyline fill="none" stroke="#1e7b3c" stroke-width="2.5" points="${tr14.map((x,i)=>X(i)+','+Y(x.b)).join(' ')}"/>
-<text x="30" y="162">${fmt(tr14[0].d)}</text><text x="200" y="162">${fmt(tr14[7].d)}</text><text x="370" y="162">${fmt(tr14[13].d)}</text></svg><div class="lg"><span><i style="background:#2c3a30"></i>Dispatched</span><span><i style="background:#1e7b3c"></i>Delivered</span></div></div>
-<div class="card"><h3>By company <span>${pl} · delivered %</span></h3>${coR}</div>
-<div class="card"><h3>Today at a glance</h3><table><tr><th>Courier</th><th>Booked</th><th>Left gate</th><th>Waiting</th></tr>${tdR}</table><div style="margin-top:8px;font-size:12px;color:var(--mu)">🔄 Refreshes every 5 minutes · statuses update from courier tracking</div></div></div>`;
-document.querySelectorAll('[data-k]').forEach(e=>{if(LISTS[e.dataset.k])e.onclick=()=>showList(e.dataset.k)});document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;drawLog()})}
-const STN={ready:'Ready',tr:'In transit',ofd:'Out for delivery',del:'Delivered',rto:'RTO'},STC={ready:'p-a',tr:'p-b',ofd:'p-b',del:'p-g',rto:'p-r'};
-function showList(k){const L=(LISTS[k]||[]).slice().sort((a,b)=>b.t-a.t);const names={act:'Active orders',ready:'Ready for dispatch',disp:'Dispatched today',tr:'In transit',ofd:'Out for delivery',del:'Delivered',rto:'RTO',att:'Need attention',pod:'POD pending',gready:'Ready, still inside'};
-let ov=$('ov');if(!ov){ov=document.createElement('div');ov.id='ov';document.body.appendChild(ov);ov.onclick=e=>{if(e.target===ov)ov.remove()}}
-ov.innerHTML=`<div class="box"><div class="hd"><h3>${names[k]||k} · ${L.length}</h3><button onclick="document.getElementById('ov').remove()">✕</button></div><div class="bd"><table class="tl"><tr><th>Order</th><th>Name</th><th>Company</th><th>City</th><th>Courier · AWB</th><th>Printed</th><th>Dispatched</th><th>Status</th></tr>${L.slice(0,500).map(o=>`<tr><td><b>${esc(o.id)}</b></td><td>${esc(o.name)}</td><td>${esc(o.client)}</td><td>${esc(o.city)}</td><td>${esc(o.cou)} ${esc(o.awb.split(/[,\s]+/)[0])}</td><td>${fmt(o.t)}</td><td>${fmt(o.tD)}</td><td><span class="pill ${STC[o.st]}">${STN[o.st]}</span></td></tr>`).join('')}</table>${L.length>500?'<div class="empty">First 500 shown</div>':''}</div></div>`}
-function drawGate(){const now=Date.now(),t0=day0(now),A=O;
-const outOk=GATE.filter(r=>r.status==='DISPATCHED'||r.status==='PARTIAL'),bad=GATE.filter(r=>/NOT FOUND|ALREADY OUT|MISMATCH/.test(r.status)),part=GATE.filter(r=>r.status==='PARTIAL');
-const ready=A.filter(o=>o.st==='ready'&&o.t>now-14*DAY),dispT=A.filter(o=>o.tD>=t0);const inB=ready.reduce((a,o)=>a+o.boxes,0),outB=outOk.length||dispT.reduce((a,o)=>a+o.boxes,0);
-const C={};ready.forEach(o=>{const c=o.cou||'No courier yet';(C[c]=C[c]||{exp:0,out:0,ins:0,last:'',by:''}).ins+=o.boxes});
-dispT.forEach(o=>{const c=o.cou||'No courier yet';(C[c]=C[c]||{exp:0,out:0,ins:0,last:'',by:''}).out+=o.boxes});
-outOk.forEach(r=>{const c=r.courier||'No courier yet';const x=C[c]=C[c]||{exp:0,out:0,ins:0,last:'',by:''};if(!x.last||String(r.at)>x.last)x.last=String(r.at||'');if(r.by)x.by=r.by});
-Object.values(C).forEach(x=>x.exp=x.out+x.ins);const came=Object.values(C).filter(x=>x.out).length;
-const cards=Object.keys(C).sort((a,b)=>C[b].exp-C[a].exp).map(c=>{const x=C[c],p=x.exp?x.out/x.exp*100:0;const st=!x.out?'<span class="pill p-n">Not came</span>':x.ins?'<span class="pill p-a">Loading / partly out</span>':'<span class="pill p-g">All out'+(x.last?' '+esc(x.last):'')+'</span>';
-return`<div class="cr"><h4>${esc(c)} ${st}</h4><div class="n"><div><small>Expected</small><b>${x.exp}</b></div><div><small>Out</small><b style="color:var(--gr)">${x.out}</b></div><div><small>Inside</small><b style="color:${x.ins?'var(--rd)':'inherit'}">${x.ins}</b></div></div><div class="bar"><i style="width:${p}%;background:#1e7b3c"></i></div><div class="who">${x.by?'Last scan by '+esc(x.by):x.out?'Out today':'Waiting for pickup'}</div></div>`}).join('')||'<div class="empty">Nothing to leave today</div>';
-const rto=A.filter(o=>o.st==='rto'&&/rto/i.test(o.ps)&&o.t>now-30*DAY).slice(0,8);
-const LOG=GATE.slice(0,100).map(r=>{const cls={DISPATCHED:'p-g',PARTIAL:'p-b','ALREADY OUT':'p-n','NOT FOUND':'p-a',MISMATCH:'p-r'}[r.status]||'p-n';return`<tr><td>${esc(r.at)}</td><td><b>${esc(r.orderid)}</b></td><td>${esc(r.name)}</td><td>${esc(r.courier)}</td><td>${r.total>1?esc(r.box+'/'+r.total):''}</td><td>${esc(r.by)}</td><td><span class="pill ${cls}">${esc(r.status==='PARTIAL'?'Box '+r.box+'/'+r.total:r.status==='DISPATCHED'?'Out ✓':r.status)}</span></td></tr>`}).join('');
-$('main').innerHTML=`<div class="kpis">${kpi('To leave today',inB+outB,'boxes: inside + already out','am','#e0b14a','gready')}${kpi('Scanned out',outB,inB+outB?Math.round(outB/(inB+outB)*100)+'% done':'today','gr','#1e7b3c','')}${kpi('Still inside',inB,'ready, waiting for pickup','rd','#b3261e','gready')}${kpi('Courier pickups',came+' / '+Object.keys(C).length,'couriers that came','bl','#1d5c96','')}${kpi('Scan problems',bad.length,'not found · already out · mismatch','rd','#e07b72','')}</div>
-<div class="scanbar"><span style="font-size:20px">📷</span><b style="flex:1">Scanning boxes out happens in the Gate scanner. This page updates by itself every minute.</b><a href="../../../boxup-gate/" target="_top">Open Gate scanner</a></div>
-<div class="g2"><div class="card"><h3>Courier pickups today <span>boxes out vs expected</span></h3><div class="cb">${cards}</div></div>
-<div class="card"><h3>⛔ Problems at the gate <span>${bad.length+part.length}</span></h3>${bad.concat(part).slice(0,30).map(r=>`<div class="al"><div class="ic" style="background:${r.status==='PARTIAL'?'#e2eefa':'#fbe4e2'}">${r.status==='PARTIAL'?'📦':r.status==='NOT FOUND'?'❓':'⛔'}</div><div><b>${esc(r.orderid||r.code||'?')}${r.status==='PARTIAL'?' · box '+esc(r.box)+' of '+esc(r.total):''}</b><small>${esc(r.status)} · ${esc(r.at)}${r.by?' · '+esc(r.by):''}</small></div></div>`).join('')||'<div class="empty">No problems today</div>'}
-<h3 style="margin-top:12px">↩ RTO coming back <span>last 30 days</span></h3>${rto.map(o=>`<div class="al"><div class="ic" style="background:#f1eee6">↩</div><div><b>${esc(o.id)} · ${esc(o.cou)}</b><small>${esc(o.client)} · ${esc(o.ps)}</small></div></div>`).join('')||'<div class="empty">None</div>'}</div></div>
-<div class="card" style="margin-top:12px"><h3>Live scan log <span>${GATE.length} scans today</span></h3><div class="scroll"><table class="tl"><tr><th>Time</th><th>Order ID</th><th>Name</th><th>Courier</th><th>Box</th><th>Guard</th><th>Result</th></tr>${LOG||'<tr><td colspan=7 class=empty>No boxes scanned today yet</td></tr>'}</table></div></div>`;
-LISTS.gready=ready;document.querySelectorAll('[data-k="gready"]').forEach(e=>e.onclick=()=>showList('gready'))}
-
-document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{PER=b.dataset.p;document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b));draw()});
-$('fCo').onchange=draw;$('fCou').onchange=draw;
-load();setInterval(()=>{if(VIEW==='gate'||Date.now()-AT>5*60e3)load()},60e3);
+const cnt=k=>{const c={};O.filter(o=>o.t>Date.now()-30*DAY).forEach(o=>{const v=k==='cou'?(o.cou||'No courier yet'):o[k];if(v)c[v]=(c[v]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])};keep('fCou',cnt('cou'),'Courier');keep('fCo',cnt('client').slice(0,60),'Company')}
+function stMatch(o){return ST==='all'||(ST==='od'?overdue(o):o.gs===ST)}
+function qMatch(o){const q=$('q').value.trim().toLowerCase();return !q||[o.id,o.awb,o.name,o.client].join(' ').toLowerCase().includes(q)}
+function kpi(ic,lbl,val,sub,c,cb,cls,act){return`<div class="k ${cls||''}" style="--c:${c};--cb:${cb}" data-act="${act||''}"><div class="ic">${ic}</div><div><small style="color:${c}">${lbl}</small><b>${val}</b><i>${sub}</i></div></div>`}
+function draw(){const S=gateSet(),now=Date.now();
+const inB=S.filter(o=>o.gs!=='out').reduce((a,o)=>a+o.boxes-o.outB,0),outB=S.reduce((a,o)=>a+o.outB,0),tot=inB+outB,od=S.filter(overdue);
+const C={};S.forEach(o=>{const c=o.cou||'No courier yet';const x=C[c]=C[c]||{exp:0,out:0,ins:0,od:0,last:0};x.exp+=o.boxes;x.out+=o.outB;x.ins+=o.boxes-o.outB;if(overdue(o))x.od++;if(o.outB&&o.tD>x.last){x.last=o.tD;x.lastT=o.hasT}});
+const came=Object.values(C).filter(x=>x.out).length;
+const rD=+$('rtoP').value,R=O.filter(o=>o.rto&&o.t>now-rD*DAY);
+$('kpis').innerHTML=kpi('▣','Total boxes',tot,isToday()?'All boxes today':'In the chosen days','#1e7b3c','#e3f4e8')+kpi('✔','Scanned out',outB,(tot?Math.round(outB/tot*100):0)+'% of total','#1e7b3c','#e3f4e8')
++kpi('◫','Still inside',inB,'Waiting for pickup','#b7791f','#fff1d6','','in')+kpi('⚠','Overdue / not out',od.length,'Printed earlier, still inside','#b3261e','#fbe4e2','warn','od')
++kpi('🚚','Courier pickups',came+' / '+Object.keys(C).length,'Couriers that came','#1d5c96','#e2eefa')+kpi('↩','RTO coming back',R.length,'Last '+rD+' days','#6d3fb8','#efe7fb');
+document.querySelectorAll('.k[data-act]').forEach(k=>{if(k.dataset.act)k.onclick=()=>{ST=k.dataset.act;syncSt();draw()}});
+document.querySelector('[data-s="od"]').textContent='⚠ Overdue ('+od.length+')';
+const keys=Object.keys(C).sort((a,b)=>C[b].od-C[a].od||C[b].ins-C[a].ins||C[b].exp-C[a].exp);
+const stat=x=>!x.out?(x.ins?'<span class="pill p-n">Not arrived</span>':''):x.ins?'<span class="pill p-a">Partly out</span>':'<span class="pill p-g">All out</span>';
+const T=keys.reduce((a,c)=>{a.e+=C[c].exp;a.o+=C[c].out;a.i+=C[c].ins;return a},{e:0,o:0,i:0});
+$('ct').innerHTML=keys.length?`<table class="ct"><tr><th>Courier</th><th class=n>Expected</th><th class=n>Out</th><th class=n>Inside</th><th>Progress</th><th>Last scan</th><th>Status</th></tr>${keys.map(c=>{const x=C[c],p=x.exp?Math.round(x.out/x.exp*100):0;return`<tr class="row ${SEL===c?'sel':''}" data-c="${esc(c)}"><td><b>${SEL===c?'▾':'▸'} ${esc(c)}</b>${x.od?`<span class="od-tag">⚠ ${x.od} overdue</span>`:''}</td><td class=n>${x.exp}</td><td class=n style="color:var(--gr);font-weight:700">${x.out}</td><td class=n style="color:${x.ins?'var(--rd)':'inherit'};font-weight:700">${x.ins}</td><td><span class=bar><i style="width:${p}%"></i></span>${p}%</td><td>${x.last?(x.lastT?new Date(x.last).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):(isToday()?'Today':new Date(x.last).toLocaleDateString('en-IN',{day:'2-digit',month:'short'}))):'–'}</td><td>${stat(x)}</td></tr>`}).join('')}
+<tr class="tot"><td>TOTAL</td><td class=n>${T.e}</td><td class=n style="color:var(--gr)">${T.o}</td><td class=n style="color:var(--rd)">${T.i}</td><td><span class=bar><i style="width:${T.e?T.o/T.e*100:0}%"></i></span>${T.e?Math.round(T.o/T.e*100):0}%</td><td></td><td></td></tr></table>`:'<div class="empty">Nothing for the chosen days</div>';
+document.querySelectorAll('.ct tr.row').forEach(r=>r.onclick=()=>{SEL=SEL===r.dataset.c?'':r.dataset.c;draw()});
+/* details: the chosen courier, or every order when a status chip / search is used */
+const q=$('q').value.trim();let L=S.filter(o=>(SEL?(o.cou||'No courier yet')===SEL:(ST!=='all'||q))&&stMatch(o)&&qMatch(o));
+L.sort((a,b)=>(overdue(b)-overdue(a))||(a.t-b.t));
+const gs=o=>o.gs==='out'?`<span class="pill p-g">✓ Out ${o.tD?(o.hasT?new Date(o.tD).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):new Date(o.tD).toLocaleDateString('en-IN',{day:'2-digit',month:'short'})):''}</span>`:o.gs==='part'?`<span class="pill p-b">Box ${o.outB}/${o.boxes}</span>`:`<span class="pill p-r">Inside ${o.boxes}</span>`;
+$('det').innerHTML=(SEL||ST!=='all'||q)?`<div class="dh">▾ Orders — ${esc(SEL||({in:'Inside',part:'Partly out',out:'Out',od:'Overdue / not out'}[ST]||'Search'))} <span>${L.length} orders${L.some(overdue)?' · overdue on top':''}</span></div>
+${L.length?`<table class="dt"><tr><th>Order ID</th><th>Name</th><th>Company</th><th>City</th><th class=n>Boxes</th><th>AWB / Vehicle</th><th>Label printed</th><th>Gate status</th></tr>${L.slice(0,300).map(o=>`<tr class="${overdue(o)?'old':''}"><td><b>${esc(o.id)}</b>${overdue(o)?`<span class="od-tag">⚠ ${Math.max(1,Math.round((d0(Date.now())-d0(o.t))/DAY))} day${Math.round((d0(Date.now())-d0(o.t))/DAY)>1?'s':''}</span>`:''}</td><td>${esc(o.name)}</td><td>${esc(o.client)}</td><td>${esc(o.city)}</td><td class=n>${o.boxes}</td><td>${esc(o.veh||String(o.awb).split(/[,\s]+/)[0]||'–')}</td><td style="${overdue(o)?'color:var(--rd);font-weight:700':''}">${fdt(o.t)}</td><td>${gs(o)}</td></tr>`).join('')}</table>`:'<div class="empty">No orders</div>'}`:'<div class="empty" style="padding:10px">Press a courier to see its orders</div>';
+/* RTO */const rc={};R.forEach(o=>{const c=o.cou||'Other';rc[c]=(rc[c]||0)+1});$('rtoN').textContent=R.length;
+const RF=RTOC&&rc[RTOC]?RTOC:'';$('rtoC').innerHTML=Object.keys(rc).sort((a,b)=>rc[b]-rc[a]).map(c=>`<button class="chip ${RF===c?'on':''}" data-rc="${esc(c)}">${esc(c)} <b>${rc[c]}</b></button>`).join('');
+document.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{RTOC=RTOC===b.dataset.rc?'':b.dataset.rc;draw()});
+$('rtoL').innerHTML=R.filter(o=>!RF||(o.cou||'Other')===RF).sort((a,b)=>b.t-a.t).slice(0,60).map(o=>`<div class="al"><div class="ic">↩</div><div><b>${esc(o.id)} · ${esc(o.cou||'Other')}</b><small>${esc(o.client||o.name)} · RTO${o.city?' · '+esc(o.city):''}</small></div></div>`).join('')||'<div class="empty">No RTO</div>';
+/* scan log */$('logN').textContent=GATE.length+' scans today';
+$('log').innerHTML=GATE.length?`<table><tr><th>Time</th><th>Order ID</th><th>Name</th><th>Courier</th><th>Box</th><th>Guard</th><th>Result</th></tr>${GATE.slice(0,150).map(r=>{const cls={DISPATCHED:'p-g',PARTIAL:'p-b','ALREADY OUT':'p-n','NOT FOUND':'p-a',MISMATCH:'p-r'}[r.status]||'p-n';return`<tr><td>${esc(r.at)}</td><td><b>${esc(r.orderid)}</b></td><td>${esc(r.name)}</td><td>${esc(r.courier)}</td><td>${r.total?esc(r.box+'/'+r.total):''}</td><td>${esc(r.by)}</td><td><span class="pill ${cls}">${esc(r.status==='DISPATCHED'?'✓ Out':r.status==='PARTIAL'?'Box '+r.box+'/'+r.total:r.status)}</span></td></tr>`}).join('')}</table>`:'<div class="empty">No boxes scanned today yet</div>'}
+let RTOC='';
+function syncSt(){document.querySelectorAll('#fSt [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===ST))}
+document.querySelectorAll('#fDate [data-d]').forEach(b=>b.onclick=()=>{DSEL=b.dataset.d;DAYV='';$('fDay').value='';document.querySelectorAll('#fDate [data-d]').forEach(x=>x.classList.toggle('on',x===b));draw()});
+$('fDay').onchange=()=>{DAYV=$('fDay').value;document.querySelectorAll('#fDate [data-d]').forEach(x=>x.classList.toggle('on',!DAYV&&x.dataset.d===DSEL));draw()};
+document.querySelectorAll('#fSt [data-s]').forEach(b=>b.onclick=()=>{ST=b.dataset.s;syncSt();draw()});
+['fCou','fCo','rtoP'].forEach(id=>$(id).onchange=draw);$('q').oninput=()=>{clearTimeout(window._qt);window._qt=setTimeout(draw,200)};$('rf').onclick=load;
+load();setInterval(load,60e3);
 </script></body></html>
