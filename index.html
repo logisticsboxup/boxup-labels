@@ -234,6 +234,10 @@
   .porter-in{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px;}
   .ppay{grid-column:1 / -1}.ppay-seg{display:flex;border:1.5px solid #1E3A2E;border-radius:7px;overflow:hidden;margin-top:3px}.ppay-seg button{flex:1;border:0;background:#fff;color:#1E3A2E;font:700 14px Inter,Arial,sans-serif;padding:9px 6px;cursor:pointer}.ppay-seg button+button{border-left:1.5px solid #1E3A2E}.ppay-seg button.on{background:#1E3A2E;color:#fff}
   .rv-ppay select{width:100%}
+  .label .pt-care{margin-top:2.5mm;border:1mm solid #000;border-radius:2mm;padding:2mm 3mm;display:flex;align-items:center;justify-content:center;gap:3mm;text-align:center;font-family:'Inter',Arial,sans-serif;flex:none}
+  .label .pt-care b{display:block;font-family:'Arial Black','Inter',Arial,sans-serif;font-weight:900;font-size:20px;letter-spacing:.04em;line-height:1.1;white-space:nowrap}
+  .label .pt-care small{display:block;font-weight:800;font-size:8px;letter-spacing:.16em;margin-top:.6mm}
+  .label .pt-care .ic{width:7mm;height:9mm;flex:none}
   .label .pt-pay{align-self:center;margin-top:2.5mm;background:#000;color:#fff;border-radius:2mm;padding:1.2mm 8mm 1.5mm;text-align:center;font-family:'Inter',Arial,sans-serif;flex:none}
   .label .pt-pay b{display:block;font-family:'Arial Black','Inter',Arial,sans-serif;font-weight:900;font-size:21px;letter-spacing:.14em;line-height:1.15}
   .label .pt-pay small{display:block;font-weight:800;font-size:7.5px;letter-spacing:.2em}
@@ -277,6 +281,8 @@
   .label .pt-dt .blank{display:block;border-bottom:1.5px dashed #000;height:5mm;}
   .label .pt-k2{display:grid;grid-template-columns:1.25fr 1fr;flex:0 0 auto;border-bottom:2px solid #111;font-family:'Inter',Arial,sans-serif;}
   .label .pt-k2>div{padding:1.4mm 3mm;min-width:0;}.label .pt-k2>div+div{border-left:2px solid #111;}
+  .label .pt-from{border-bottom:2px solid #111;padding:1.2mm 3mm;text-align:center;font-family:'Inter',Arial,sans-serif;font-size:9px;line-height:1.35;flex:none}.label .pt-from b{font-weight:900}
+  .label .pt-k2.ih{grid-template-columns:1fr;text-align:center}.label .pt-k2.ih{border-bottom:none}.label .pt-k2.ih .oid{font-size:18px;letter-spacing:.08em}.label .pt-k2.ih svg{width:86%;height:14mm;margin:1mm auto 1mm}
   .label .pt-k2 .oid{font-weight:900;font-size:13px;word-break:break-all;}
   .label .pt-k2 svg{display:block;width:100%;height:11mm;margin-top:.5mm;}
   .label .pt-veh{border-bottom:1.5px dashed #000;height:9mm;font-weight:900;font-size:15px;display:flex;align-items:flex-end;padding-bottom:1mm;}
@@ -1851,13 +1857,13 @@ function buildPorterLabelHTML(v, boxIndex){
       <div class="pt-call"><small>CALL ON<br>ARRIVAL</small><b>${phone ? esc(phone) : dash}</b></div>
       ${v.alt ? `<div class="pt-alt">Alt contact: ${esc(v.alt)}</div>` : ''}
       <div class="pt-box">BOX <span class="n">${boxIndex}</span> OF <span class="n">${total}</span></div>
-      ${v.pPay === 'topay' ? '<div class="pt-pay"><b>TO PAY</b><small>FREIGHT TO BE PAID BY RECEIVER</small></div>' : '<div class="pt-pay"><b>PRE-PAID</b><small>DO NOT COLLECT ANY MONEY</small></div>'}
+      ${ih ? '<div class="pt-care"><svg class="ic" viewBox="0 0 24 32"><path d="M4 2h16l-1 9a7 7 0 0 1-14 0z" fill="#000"/><rect x="11" y="17" width="2" height="10" fill="#000"/><rect x="6" y="27" width="12" height="2.5" rx="1" fill="#000"/><path d="M9 5l2 5-3 1" stroke="#fff" stroke-width="1.6" fill="none"/></svg><div><b>HANDLE WITH CARE</b><small>FRAGILE · KEEP UPRIGHT · DO NOT DROP</small></div><svg class="ic" viewBox="0 0 28 32"><path d="M7 2l6 8H9v14H5V10H1z" fill="#000"/><path d="M21 2l6 8h-4v14h-4V10h-4z" fill="#000"/><rect x="0" y="28" width="28" height="3" fill="#000"/></svg></div>' : v.pPay === 'topay' ? '<div class="pt-pay"><b>TO PAY</b><small>FREIGHT TO BE PAID BY RECEIVER</small></div>' : '<div class="pt-pay"><b>PRE-PAID</b><small>DO NOT COLLECT ANY MONEY</small></div>'}
     </div>
-    <div class="pt-dt"><div><span class="pt-k">DISPATCH DATE</span><b>${esc(date)}</b></div>
-      <div><span class="pt-k">DISPATCH TIME</span>${time ? `<b>${esc(time)}</b>` : '<span class="blank"></span>'}</div></div>
-    <div class="pt-k2"><div><span class="pt-k">ORDER #</span><div class="oid">${esc(orderId)}</div><svg class="pt-bc" data-code="${esc(orderId)}"></svg></div>
-      <div><span class="pt-k">VEHICLE NUMBER</span><div class="pt-veh">${v.pVeh ? esc(v.pVeh) : ''}</div>${v.pVeh ? '' : '<div class="pt-hint">write here if needed</div>'}</div></div>
-    <div class="pt-foot">HANDLE WITH CARE · DELIVER SAME DAY</div>`;
+    ${ih ? `<div class="pt-from"><b>From: BoxUp Luxury Gifting</b> · 4th Floor, No. 19/3, off Kanakapura Main Road, Yelachenahalli, Bengaluru 560062 · &#9742; 96639 93971</div>` : `<div class="pt-dt"><div><span class="pt-k">DISPATCH DATE</span><b>${esc(date)}</b></div>
+      <div><span class="pt-k">DISPATCH TIME</span>${time ? `<b>${esc(time)}</b>` : '<span class="blank"></span>'}</div></div>`}
+    ${ih ? `<div class="pt-k2 ih"><div><div class="oid">${esc(orderId)}</div><svg class="pt-bc" data-code="${esc(orderId)}"></svg></div></div>` : `<div class="pt-k2"><div><span class="pt-k">ORDER #</span><div class="oid">${esc(orderId)}</div><svg class="pt-bc" data-code="${esc(orderId)}"></svg></div>
+      <div><span class="pt-k">VEHICLE NUMBER</span><div class="pt-veh">${v.pVeh ? esc(v.pVeh) : ''}</div>${v.pVeh ? '' : '<div class="pt-hint">write here if needed</div>'}</div></div>`}
+    ${ih ? '' : '<div class="pt-foot">HANDLE WITH CARE · DELIVER SAME DAY</div>'}`;
 }
 /* shrink the Deliver To text until it fits, and draw the order barcode */
 function fitPorterLabel(labelEl){
@@ -1867,8 +1873,8 @@ function fitPorterLabel(labelEl){
     if(svg.getAttribute('data-done') || typeof JsBarcode === 'undefined') return;
     try{ JsBarcode(svg, svg.getAttribute('data-code') || 'ORDER', { format:'CODE128', displayValue:false, height:60, margin:0, width:2 }); svg.setAttribute('data-done','1'); svg.setAttribute('preserveAspectRatio','none'); }catch(e){}
   });
-  const parts = [['.pt-nm',24],['.pt-co',15],['.pt-ad',14.5],['.pt-call b',23],['.pt-box',24],['.pt-box .n',26]];
-  let k = 1.5;   // start bigger and shrink until it fits, so the label has no empty gap
+  const parts = [['.pt-nm',24],['.pt-co',15],['.pt-ad',14.5],['.pt-call b',23],['.pt-box',24],['.pt-box .n',26],['.pt-care b',16],['.pt-care small',6.5]];
+  let k = to.querySelector('.pt-care') ? 2.2 : 1.5;   // start bigger and shrink until it fits, so the label has no empty gap
   while(k > 0.5){
     parts.forEach(([sel,max])=> to.querySelectorAll(sel).forEach(el=>{ el.style.fontSize = (max*k)+'px'; }));
     if(to.scrollHeight <= to.clientHeight + 1) break;
