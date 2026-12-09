@@ -1911,7 +1911,25 @@ function buildSrLabelHTML(v, boxIndex){
     <div class="r srl-box">${hub ? `<span class="h">${esc(hub)}</span>` : ''}<b>Box</b><span class="n">${boxIndex}</span><b>of</b><span class="n">${total}</span></div>
   </div>`;
 }
+/* Store Pickup label: barcode = ORDERID/boxno so scanners know which box; text shows the Order ID */
+function buildSpLabelHTML(v, boxIndex){
+  const S = v.sp || {}, total = v.totalpkg || 1, bx = boxIndex || 1, d = x => x ? porterDateText(x) : '—', oid = v.orderid || 'ORDER';
+  const per = (S.per || [])[bx - 1], jobs = (S.jobs || []);
+  return `
+    <div class="pt-hd"><div class="pt-logo"><img src="${LOGO_DARK || LOGO_SRC}" alt="BoxUp"></div>
+      <div class="pt-port spl-port"><div class="a">FOR</div><div class="p">STORE<br>PICKUP</div></div></div>
+    <div class="spl-kv"><div><span class="spl-k">ESTIMATE / INVOICE</span><b class="big">${esc(S.est || '—')}</b></div>
+      <div><span class="spl-k">JOB CARD${jobs.length > 1 ? 'S (' + jobs.length + ')' : ''}</span><b class="${jobs.length > 2 ? 'wrap' : 'big'}">${jobs.length ? jobs.map(j => '<span style="white-space:nowrap">' + esc(j) + '</span>').join(', ') : '—'}</b></div></div>
+    <div class="spl-co"><span class="spl-k" style="font-family:Inter,Arial,sans-serif">COMPANY</span><div class="nm">${esc(v.company || '—')}</div>${S.contact || v.name ? `<div class="ct">Contact: ${esc(S.contact || v.name)}</div>` : ''}</div>
+    <div class="spl-kv"><div><span class="spl-k">PICKUP FROM</span><b>${esc(d(S.from))}</b></div><div><span class="spl-k">PICKUP TO</span><b>${esc(d(S.to))}</b></div>
+      <div><span class="spl-k">DEAL</span><b class="wrap">${esc(S.deal || '—')}</b></div><div><span class="spl-k">PROJECT HEAD</span><b>${esc(S.head || '—')}</b></div>
+      <div><span class="spl-k">PRODUCTION DONE</span><b>${esc(d(S.prod))}</b></div><div><span class="spl-k">TOTAL QUANTITY</span><b>${S.qty ? S.qty + ' pcs' : '—'}</b></div></div>
+    <div class="spl-box"><div class="in">BOX <span class="n">${bx}</span> OF <span class="n">${total}</span>${per ? `<span class="q"><small>IN THIS BOX</small><b>${per} pcs</b></span>` : ''}</div></div>
+    <div class="spl-sig">RECEIVED BY (NAME &amp; SIGN) · DATE / TIME<div></div></div>
+    <div class="spl-bc"><span class="spl-k">ORDER ID</span><b>${esc(oid)}</b><svg class="trk-bc" data-code="${esc(oid + '/' + bx)}"></svg></div>`;
+}
 function buildLabelHTML(v, boxIndex, cat){
+  if(v && v.sp) return buildSpLabelHTML(v, boxIndex);
   if(v && v.intl) return buildIntlLabelHTML(v, boxIndex);
   if(v && v.sr) return buildSrLabelHTML(v, boxIndex);
   if(v && isPorter(v.courier)) return buildPorterLabelHTML(v, boxIndex);
@@ -3615,7 +3633,7 @@ function newBatchId(){ return 'B-' + Date.now().toString(36) + Math.random().toS
 /* the order exactly as printed, saved in the log so the PDF can be rebuilt later */
 function labelSnapshot(v){
   const keep = ['sender','name','company','phone','phoneDial','alt','address','landmark','pincode','city','state','shiptype','courier',
-    'trackid','trkAllLabels','mode','orderid','totalpkg','hubcode','hubManual','shipDate','awbSeries','trackPer','intl','country','countryIso','phoneText','pDate','pTime','pVeh','pPay','pMap','pQR','sr','pOrder','pDriver','pDPhone','box'];
+    'trackid','trkAllLabels','mode','orderid','totalpkg','hubcode','hubManual','shipDate','awbSeries','trackPer','intl','country','countryIso','phoneText','pDate','pTime','pVeh','pPay','pMap','pQR','sr','pOrder','pDriver','pDPhone','box','sp'];
   const o = {}; keep.forEach(k=>{ if(v[k] !== undefined && v[k] !== '' && v[k] !== null) o[k] = v[k]; });
   return o;
 }
@@ -3632,6 +3650,7 @@ function sheetPayload(orders, source, fileName, batchId){
       trackid: v.trackPer ? v.trackPer.map(t=>typeof t === 'object' ? t.id : t).filter(Boolean).join(', ') : (v.trackid||''),
       tracklink: (/shiprocket\.co\/tracking/i.test(v.tracklink || '') || (v.linkTyped && !isPool(v.courier))) ? v.tracklink : '',
       porterId: v.pOrder || '', pDriver: v.pDriver || '', pDPhone: v.pDPhone || '', pVeh: v.pVeh || '',
+      ...(v.sp ? { sp: v.sp } : {}),
       boxes: v.totalpkg||1,
       auto: !!v.trackAuto,
       series: !!(v.awbSeries && isPool(v.courier) && (v.totalpkg||1) > 1),
@@ -6852,5 +6871,144 @@ function noAwbAsk(){
   });
 }
 </script>
+<style>
+  .btn-sp{border:2px solid #6d3fb8;color:#6d3fb8;background:#f4effc;border-radius:12px;padding:12px 22px;font:800 15px Inter,sans-serif;cursor:pointer;flex:0 0 auto;margin-right:10px}
+  .btn-sp:hover{background:#ebe1fa}
+  #spModal{position:fixed;inset:0;z-index:400;background:rgba(15,25,18,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px;font-family:Inter,sans-serif}
+  #spModal[hidden]{display:none}
+  #spModal .box{background:#fbf9f3;border-radius:18px;max-width:1240px;width:100%;display:grid;grid-template-columns:1fr 410px;gap:22px;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  #spModal h3{margin:0;color:#6d3fb8;font-size:21px}#spModal .sub{color:#5d6b62;font-size:13px;margin:3px 0 12px}
+  #spModal .g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  #spModal label{display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;color:#1d2a22}#spModal label i{font-weight:400;color:#7b857e}
+  #spModal input{width:100%;box-sizing:border-box;border:1px solid #d6d0c2;background:#fff;border-radius:8px;padding:9px 11px;font:14px Inter,sans-serif}
+  #spModal input:focus{outline:2px solid #b9a0e6;border-color:#6d3fb8}
+  #spModal .jc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid #d6d0c2;background:#fff;border-radius:8px;padding:5px 7px;min-height:40px;box-sizing:border-box}
+  #spModal .jc input{border:0;padding:4px;width:90px;flex:1;min-width:70px;outline:0}
+  #spModal .chip{background:#efe7fb;color:#4a2a99;border-radius:14px;padding:3px 9px;font-size:13px;font-weight:700;cursor:pointer}
+  #spModal .dates{display:flex;gap:6px;align-items:center}#spModal .dates span{color:#7b857e}
+  #spModal .pbx{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:4px}
+  #spModal .pbx div{width:72px}#spModal .pbx small{display:block;text-align:center;font-size:11px;font-weight:700;color:#5d6b62;margin-bottom:3px}#spModal .pbx input{text-align:center;font-weight:800}
+  #spModal .even{border:1px solid #d6d0c2;background:#fff;border-radius:20px;padding:7px 12px;font:700 13px Inter,sans-serif;cursor:pointer}
+  #spModal .sum{margin-left:auto;border-radius:8px;padding:8px 13px;font-weight:800;font-size:14px}#spModal .sum.ok{background:#e3f1e6;color:#17321f}#spModal .sum.bad{background:#fde2e1;color:#b3261e}
+  #spModal .acts{display:flex;gap:12px;margin-top:18px;align-items:center}
+  #spModal .go{background:#6d3fb8;color:#fff;border:0;border-radius:10px;padding:13px 24px;font:800 15px Inter,sans-serif;cursor:pointer}#spModal .go:disabled{opacity:.6}
+  #spModal .back{background:#fff;border:1px solid #9b2c2c;color:#9b2c2c;border-radius:10px;padding:12px 20px;font:700 15px Inter,sans-serif;cursor:pointer}
+  #spModal .err{color:#b3261e;font-size:13px;font-weight:600;margin-top:8px;min-height:16px}
+  #spModal .pv{position:sticky;top:0}#spModal .pv .cap{font-size:12px;font-weight:800;color:#c99a2e;letter-spacing:.06em;margin-bottom:8px}
+  #spModal .pvw{width:378px;height:567px;overflow:hidden}#spModal .pvw .label{transform-origin:0 0}
+  @media (max-width:980px){#spModal .box{grid-template-columns:1fr}#spModal .g{grid-template-columns:1fr 1fr}}
+  .label .spl-port .p{font-size:25px;letter-spacing:1px;line-height:1.02}
+  .label .spl-kv{display:grid;grid-template-columns:1fr 1fr;border-bottom:2px solid #111;flex:0 0 auto;font-family:Inter,Arial,sans-serif}
+  .label .spl-kv>div{padding:1mm 2.6mm;border-right:2px solid #111;min-width:0}.label .spl-kv>div:nth-child(2n){border-right:0}.label .spl-kv>div:nth-child(n+3){border-top:2px solid #111}
+  .label .spl-k{display:block;font-size:7.5px;font-weight:900;letter-spacing:.14em}
+  .label .spl-kv b{display:block;font-size:12.5px;font-weight:900;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .label .spl-kv b.big{font-size:15px}.label .spl-kv b.wrap{white-space:normal;font-size:11.5px}
+  .label .spl-co{padding:1.6mm 3mm;border-bottom:2px solid #111;flex:0 0 auto}
+  .label .spl-co .nm{font-family:'EB Garamond',Georgia,serif;font-weight:700;font-size:20px;line-height:1.1}.label .spl-co .ct{font-family:'EB Garamond',Georgia,serif;font-weight:700;font-size:14px;margin-top:.5mm}
+  .label .spl-box{padding:1.8mm 3mm;border-bottom:2px solid #111;flex:0 0 auto}
+  .label .spl-box .in{border:2px solid #111;border-radius:2mm;display:flex;align-items:center;justify-content:center;gap:2mm;padding:1.4mm 2mm;font-family:'Arial Black',Inter,Arial,sans-serif;font-weight:900;font-size:22px}
+  .label .spl-box .n{border:2px solid #8b0000;color:#8b0000;border-radius:1.4mm;padding:0 2.2mm;min-width:6mm;text-align:center}
+  .label .spl-box .q{border-left:2px solid #111;margin-left:2mm;padding-left:3mm;text-align:center;font-family:Inter,Arial,sans-serif;line-height:1.05}.label .spl-box .q small{display:block;font-size:8px;font-weight:900;letter-spacing:.08em}.label .spl-box .q b{font-size:19px;font-weight:900}
+  .label .spl-sig{flex:1 1 auto;padding:1.6mm 3mm;border-bottom:2px solid #111;font-family:Inter,Arial,sans-serif;font-size:7.5px;font-weight:900;letter-spacing:.12em;min-height:9mm}
+  .label .spl-sig div{border-bottom:1.5px dashed #111;height:5mm}
+  .label .spl-bc{flex:0 0 auto;text-align:center;padding:1.2mm 0 2mm;font-family:Inter,Arial,sans-serif}.label .spl-bc b{display:block;font-size:15px;font-weight:900;letter-spacing:.08em}
+  .label .spl-bc svg{width:86%;height:13mm;display:block;margin:.8mm auto 0}
+</style>
+<div id="spModal" hidden><div class="box">
+  <div>
+    <h3>&#127980; Store Pickup</h3><div class="sub">The client collects the order from the BoxUp warehouse. No courier, no address.</div>
+    <div class="g">
+      <div><label>Related Deal Name</label><input id="sp_deal" autocomplete="off"></div>
+      <div><label>Project Head</label><input id="sp_head" autocomplete="off"></div>
+      <div><label>Order ID *</label><input id="sp_oid" autocomplete="off" placeholder="e.g. 4891-01H-09"></div>
+      <div><label>Estimate / Invoice Number</label><input id="sp_est" autocomplete="off" placeholder="e.g. EST-004891"></div>
+      <div><label>Job Card No <i>(4-digit, one or more)</i></label><div class="jc" id="sp_jcBox"><input id="sp_jc" inputmode="numeric" maxlength="4" placeholder="type, Enter" autocomplete="off"></div></div>
+      <div><label>Company Name *</label><input id="sp_co" autocomplete="off" list="senderList"></div>
+      <div><label>Contact Name *</label><input id="sp_ct" autocomplete="off"></div>
+      <div><label>Quantity <i>(items)</i></label><input id="sp_qty" type="number" min="1" inputmode="numeric"></div>
+      <div><label>Production complete date</label><input id="sp_prod" type="date"></div>
+      <div><label>Store Pickup date (from – to)</label><div class="dates"><input id="sp_from" type="date"><span>–</span><input id="sp_to" type="date"></div></div>
+      <div><label>Total boxes <i>(one label per box)</i></label><input id="sp_boxes" type="number" min="1" max="500" value="1" inputmode="numeric"></div>
+      <div></div>
+    </div>
+    <div style="margin-top:14px"><label>Qty per box <i>(starts as an even split, change any box)</i></label>
+      <div class="pbx" id="sp_pbx"></div></div>
+    <div class="err" id="sp_err"></div>
+    <div class="acts"><button type="button" class="go" id="sp_go">Download Store Pickup labels</button><button type="button" class="back" id="sp_back">&#10005; Back to courier label</button><span id="sp_st" style="font-size:13px;color:#5d6b62"></span></div>
+  </div>
+  <div class="pv"><div class="cap">LABEL PREVIEW · BOX <span id="sp_pvn">1</span> (10 × 15 cm)</div><div class="pvw"><div class="label" id="spLive"></div></div></div>
+</div></div>
+<script>
+/* ================= STORE PICKUP: client collects from the warehouse ================= */
+(function(){
+  const $s = id => document.getElementById(id);
+  let JC = [], PB = [], pbTouched = false, pvBox = 1;
+  const nBoxes = () => Math.max(1, Math.min(500, parseInt($s('sp_boxes').value, 10) || 1));
+  const qtyNum = () => Math.max(0, parseInt($s('sp_qty').value, 10) || 0);
+  function evenSplit(){ const n = nBoxes(), q = qtyNum(); if(!q){ PB = new Array(n).fill(''); return; } const base = Math.floor(q / n), extra = q % n; PB = Array.from({ length:n }, (_, i) => base + (i < extra ? 1 : 0)); }
+  function drawJc(){ const box = $s('sp_jcBox'), inp = $s('sp_jc'); box.querySelectorAll('.chip').forEach(c => c.remove()); JC.forEach((j, i) => { const c = document.createElement('span'); c.className = 'chip'; c.textContent = j + ' ✕'; c.title = 'Remove'; c.onclick = () => { JC.splice(i, 1); drawJc(); upd(); }; box.insertBefore(c, inp); }); }
+  function addJc(){ const inp = $s('sp_jc'), t = inp.value.replace(/\D/g, ''); if(!t) return true; if(t.length !== 4){ $s('sp_err').textContent = 'Job card numbers are 4 digits.'; return false; } if(!JC.includes(t)) JC.push(t); inp.value = ''; $s('sp_err').textContent = ''; drawJc(); upd(); return true; }
+  function drawPb(){
+    const n = nBoxes(); if(!pbTouched || PB.length !== n) { if(PB.length !== n && pbTouched){ PB = PB.slice(0, n); while(PB.length < n) PB.push(''); } else evenSplit(); }
+    const q = qtyNum(), even = q && n ? (q % n ? Math.floor(q / n) + '–' + Math.ceil(q / n) : q / n) : '';
+    const sum = PB.reduce((a, x) => a + (parseInt(x, 10) || 0), 0);
+    $s('sp_pbx').innerHTML = PB.map((x, i) => `<div><small>Box ${i + 1}</small><input data-i="${i}" type="number" min="0" inputmode="numeric" value="${x === '' ? '' : x}"></div>`).join('') +
+      `<button type="button" class="even" id="sp_even">Even split${even ? ' (' + even + ' each)' : ''}</button>` + (q ? `<span class="sum ${sum === q ? 'ok' : 'bad'}">${sum} of ${q} pcs ${sum === q ? '✓' : '✗'}</span>` : '');
+    $s('sp_pbx').querySelectorAll('input').forEach(inp => { inp.oninput = () => { PB[+inp.dataset.i] = inp.value; pbTouched = true; pvBox = +inp.dataset.i + 1; upd(true); }; inp.onfocus = () => { pvBox = +inp.dataset.i + 1; preview(); }; });
+    $s('sp_even').onclick = () => { pbTouched = false; evenSplit(); drawPb(); preview(); };
+  }
+  function val(){
+    const n = nBoxes();
+    return { orderid: $s('sp_oid').value.trim(), name: $s('sp_ct').value.trim(), company: $s('sp_co').value.trim(), sender: $s('sp_co').value.trim(),
+      courier: 'Store Pickup', totalpkg: n, phone: '', phoneDial: '91', address: '', pincode: '', city: '', state: '', shiptype: 'Forward', mode: '',
+      sp: { deal: $s('sp_deal').value.trim(), head: $s('sp_head').value.trim(), est: $s('sp_est').value.trim(), jobs: JC.slice(), qty: qtyNum(),
+        per: PB.map(x => parseInt(x, 10) || 0), prod: $s('sp_prod').value, from: $s('sp_from').value, to: $s('sp_to').value, contact: $s('sp_ct').value.trim() } };
+  }
+  function preview(){ const v = val(); if(pvBox > v.totalpkg) pvBox = 1; $s('sp_pvn').textContent = pvBox + ' of ' + v.totalpkg; const el = $s('spLive'); el.innerHTML = buildSpLabelHTML(v, pvBox); renderCodesWithin(el); }
+  function upd(keepPb){ if(!keepPb) drawPb(); else { const q = qtyNum(), sum = PB.reduce((a, x) => a + (parseInt(x, 10) || 0), 0), s = $s('sp_pbx').querySelector('.sum'); if(s && q){ s.className = 'sum ' + (sum === q ? 'ok' : 'bad'); s.textContent = `${sum} of ${q} pcs ${sum === q ? '✓' : '✗'}`; } } preview(); }
+  function open(){ const p = $s('qaPanel'); if(p) p.hidden = true; const b = $s('qaBtn'); if(b) b.setAttribute('aria-expanded', 'false');
+    if(!$s('sp_from').value) $s('sp_from').value = todayISO(); $s('spModal').hidden = false; document.body.style.overflow = 'hidden'; drawPb(); preview(); setTimeout(() => $s('sp_deal').focus(), 50); }
+  function close(){ $s('spModal').hidden = true; document.body.style.overflow = ''; }
+  window.openStorePickup = open;
+  ['sp_deal','sp_head','sp_oid','sp_est','sp_co','sp_ct','sp_prod','sp_from','sp_to'].forEach(id => $s(id).addEventListener('input', () => preview()));
+  $s('sp_qty').addEventListener('input', () => { if(!pbTouched) evenSplit(); upd(); });
+  $s('sp_boxes').addEventListener('input', () => { upd(); });
+  $s('sp_jc').addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ',' || e.key === ' '){ e.preventDefault(); addJc(); } else if(e.key === 'Backspace' && !$s('sp_jc').value && JC.length){ JC.pop(); drawJc(); upd(); } });
+  $s('sp_jc').addEventListener('input', () => { const t = $s('sp_jc').value.replace(/\D/g, ''); if($s('sp_jc').value !== t) $s('sp_jc').value = t; if(t.length === 4) addJc(); });
+  $s('sp_jc').addEventListener('blur', () => addJc());
+  $s('sp_back').onclick = close;
+  $s('spModal').addEventListener('mousedown', e => { if(e.target === $s('spModal')) close(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$s('spModal').hidden) close(); });
+  $s('sp_go').onclick = async () => {
+    addJc(); const v = val(), err = [];
+    if(!v.orderid) err.push('Order ID'); if(!v.company) err.push('Company Name'); if(!v.name) err.push('Contact Name');
+    if(v.sp.from && v.sp.to && v.sp.to < v.sp.from) err.push('pickup "to" date is before "from"');
+    if(err.length){ $s('sp_err').textContent = 'Please fill: ' + err.join(', ') + '.'; return; }
+    const sum = v.sp.per.reduce((a, x) => a + x, 0);
+    if(v.sp.qty && sum !== v.sp.qty && !confirm(`The boxes add up to ${sum} pcs but the quantity is ${v.sp.qty}.\n\nPrint anyway?`)) return;
+    if(!pdfToolsReady()) return;
+    const btn = $s('sp_go'), t0 = btn.textContent; btn.disabled = true; $s('sp_err').textContent = '';
+    try{
+      v.shipDate = todayLabelDate();
+      const fileName = `${v.orderid.replace(/[^a-zA-Z0-9-_]/g, '')} Store Pickup ${v.company.replace(/[^a-zA-Z0-9 '\-]/g, '').trim()}.pdf`, batchId = newBatchId();
+      const pdf = await buildLabelsPdf(labelEntries(v), (n, t) => { btn.textContent = `Building PDF… (${n}/${t})`; });
+      pdf.save(fileName); lastLabelPdf = pdf;
+      try{ rememberSenders([v.company]); fillSenderList(); }catch(e){}
+      await logToSheet([v], 'Store Pickup', fileName, batchId);
+      $s('sp_st').innerHTML = '✓ ' + v.totalpkg + ' label' + (v.totalpkg > 1 ? 's' : '') + ' downloaded · saved to the Label Log as Store Pickup';
+    }catch(e){ console.error(e); $s('sp_err').textContent = 'Could not make the PDF: ' + (e.message || e); }
+    finally{ btn.disabled = false; btn.textContent = t0; }
+  };
+  // button beside "Download label PDF" + tile in Quick access
+  const pb = $s('printBtn');
+  if(pb){ const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-sp'; b.id = 'spBtn'; b.innerHTML = '&#127980; Store Pickup'; b.onclick = open; pb.parentNode.insertBefore(b, pb); }
+  const grid = document.querySelector('#qaPanel .qa-grid');
+  if(grid){ const t = document.createElement('button'); t.type = 'button'; t.className = 'qa-tile'; t.id = 'qaStore';
+    t.innerHTML = '<span class="qa-ic" style="background:linear-gradient(145deg,#8a5be0,#5f33ad)"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v7h14v-7"/><path d="M10 20v-4h4v4"/></svg></span><span class="qa-tx">Store Pickup</span>';
+    t.onclick = open; grid.appendChild(t);
+    const hd = document.querySelector('#qaPanel .qa-hd span'); const cnt = () => { if(hd) hd.textContent = grid.querySelectorAll('.qa-tile').length + ' apps'; }; cnt(); new MutationObserver(cnt).observe(grid, { childList:true }); }
+})();
+</script>
+
 </body>
 </html>
