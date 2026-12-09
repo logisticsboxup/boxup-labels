@@ -1478,6 +1478,7 @@
       </div>
     </div>
     <div class="rv-done" id="rvDone" hidden><span id="rvDoneMsg"></span><button type="button" id="rvUndo">Undo</button></div>
+    <div class="rv-dupw" id="rvDupW" hidden></div>
     <div class="rv-body" id="rvBody"></div>
     <div class="rv-foot">
       <div class="rv-sum" id="rvSum"></div>
@@ -1926,7 +1927,7 @@ function buildSpLabelHTML(v, boxIndex){
       <div><span class="spl-k">PRODUCTION DONE</span><b>${esc(d(S.prod))}</b></div><div><span class="spl-k">TOTAL QUANTITY</span><b>${S.qty ? S.qty + ' pcs' : '—'}</b></div></div>
     <div class="spl-box"><div class="in">BOX <span class="n">${bx}</span> OF <span class="n">${total}</span>${per ? `<span class="q"><small>IN THIS BOX</small><b>${per} pcs</b></span>` : ''}</div></div>
     <div class="spl-note"><div class="ic">i</div><div class="tx"><b>HANDOVER NOTE</b><span>Please connect with our Project Head and Logistics team before handover.</span>
-      <div class="ct">${S.head ? `<em>Project Head: <b>${esc(S.head)}</b></em>` : ''}<em>Logistics: <b>96639 93971</b></em></div></div></div>
+      <div class="ct">${S.head ? `<em>Project Head: <b>${esc(S.head)}</b></em>` : ''}<em>Logistics: <b>93640 85209</b></em></div></div></div>
     <div class="spl-bc"><span class="spl-k">ORDER ID</span><b>${esc(oid)}</b><svg class="trk-bc" data-code="${esc(oid + '/' + bx)}"></svg></div>`;
 }
 function buildLabelHTML(v, boxIndex, cat){
@@ -2276,10 +2277,58 @@ async function buildLabelsPdf(entries, onProgress){
   return pdf;
 }
 
+
+/* ================= ONE ORDER ID = ONE PERSON ================= */
+const nameKey = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+async function idCheck(ids){
+  ids = [...new Set((ids || []).map(x => String(x || '').trim()).filter(Boolean))];
+  if(!logOn() || !ids.length) return null;
+  try{ const r = await fetch(LOG_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ action:'idcheck', ids }) }); const d = await r.json(); return d && d.ok ? d : null; }catch(e){ return null; }
+}
+function idClash(d, id, name){
+  const L = (d && d.used && d.used[String(id || '').trim().toUpperCase()]) || [], k = nameKey(name);
+  const other = L.filter(x => nameKey(x.name) && nameKey(x.name) !== k), same = L.filter(x => nameKey(x.name) === k);
+  return { other: other[other.length - 1] || null, same: same[same.length - 1] || null, n: L.length };
+}
+function nextFreeIds(id, d, extra, n){
+  const base = String(id || '').trim(), U = base.toUpperCase();
+  const taken = new Set([].concat((d && d.taken && d.taken[U]) || [], Object.keys((d && d.used) || {}), extra || []).map(x => String(x).toUpperCase()));
+  const out = []; for(let i = 1; i < 100 && out.length < (n || 2); i++){ const c = base + '-' + String(i).padStart(2, '0'); if(!taken.has(c.toUpperCase())) out.push(c); }
+  return out;
+}
+const clashTxt = c => `${c.name}${c.pin ? ' (' + c.pin + ')' : ''}${c.courier ? ' · ' + c.courier + (c.awb ? ' ' + String(c.awb).split(/[,\s]+/)[0] : '') : ''}${c.at ? ' · ' + String(c.at).split(' ')[0] : ''}`;
+/* single label: message under the Order ID box + a check before printing */
+let OIDCHK = { key:'', d:null };
+function oidBox(){ let b = $('oidDup'); if(!b){ b = document.createElement('div'); b.id = 'oidDup'; b.className = 'oid-dup'; const f = $('f_orderid'); f.parentNode.appendChild(b); } return b; }
+function oidShow(id, name, d){
+  const b = oidBox(), f = $('f_orderid'), c = idClash(d, id, name);
+  f.classList.toggle('oid-bad', !!c.other); f.classList.toggle('oid-re', !c.other && !!c.same);
+  if(c.other){
+    const sug = nextFreeIds(id, d, [], 2);
+    b.className = 'oid-dup bad';
+    b.innerHTML = `<b>&#10005; ${esc(id)} is already used</b> for <b>${esc(c.other.name)}</b> (${esc([c.other.pin, c.other.courier ? c.other.courier + (c.other.awb ? ' ' + String(c.other.awb).split(/[,\s]+/)[0] : '') : '', c.other.at ? String(c.other.at).split(' ')[0] : ''].filter(Boolean).join(' · '))}).<br>One Order ID = one person. Use a new Order ID${name ? ' for ' + esc(name) : ''}:<div class="oid-sug">${sug.map(x => `<button type="button" data-oid="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+    b.querySelectorAll('[data-oid]').forEach(x => x.onclick = () => { f.value = x.dataset.oid; f.dispatchEvent(new Event('input', { bubbles:true })); });
+  } else if(c.same){ b.className = 'oid-dup re'; b.innerHTML = `&#8635; <b>Reprint</b> of ${esc(id)} · ${esc(clashTxt(c.same))}`; }
+  else { b.className = 'oid-dup'; b.innerHTML = ''; }
+  return c;
+}
+let oidT = null;
+function oidLater(){ clearTimeout(oidT); const id = $('f_orderid').value.trim(), name = $('f_name') ? $('f_name').value.trim() : '';
+  if(!id){ oidShow('', '', null); return; }
+  oidT = setTimeout(async () => { const d = (OIDCHK.key === id.toUpperCase() && OIDCHK.d) || await idCheck([id]); OIDCHK = { key: id.toUpperCase(), d, at: Date.now() }; if($('f_orderid').value.trim() === id) oidShow(id, $('f_name') ? $('f_name').value.trim() : name, d); }, 600); }
+async function oidGate(v, quiet){
+  if(!v.orderid || !logOn()) return true;
+  const d = await idCheck([v.orderid]); if(!d) return true;      // sheet not reachable: the sheet itself refuses a duplicate later
+  OIDCHK = { key: v.orderid.toUpperCase(), d };
+  const c = quiet ? idClash(d, v.orderid, v.name) : oidShow(v.orderid, v.name, d);
+  if(c.other){ alert(`Order ID ${v.orderid} is already used for ${c.other.name}.\n\nOne Order ID = one person. Use a new Order ID (e.g. ${nextFreeIds(v.orderid, d, [], 1)[0]}).\n\nNothing was printed.`); if(!quiet) $('f_orderid').focus(); return false; }
+  return true;
+}
 async function downloadLabelPdf(){
   const btn = $('printBtn');
   const v = collect();
   if(!validate(v)){ alert('Please fill all required fields (Name, Phone, Address, Pincode) before downloading.'); return; }
+  if(!(await oidGate(v))) return;
   // Shree Anjani with none of your own AWBs left: ask logistics, or print now and logistics adds the AWB later
   if(isSA(v.courier) && logOn() && !String(v.trackid || '').trim() && Array.isArray(saFree) && !saFree.length){
     const ch = await noAwbAsk(); if(ch !== 'noawb') return; v.noAwb = true;
@@ -2819,6 +2868,14 @@ async function handleBulkFile(file){
     // Review pop-up: edit anything, tick the orders to print
     setBulkBusy(true, 'Reviewing…');
     status.textContent = 'Review the orders in the pop-up, then click Print.';
+    setBulkBusy(true, 'Checking Order IDs…'); status.textContent = 'Checking the Order IDs with the Label Log…'; RVDUP = await idCheck(all.map(v => v.orderid));
+    { const seen = {}, hits = [];
+      all.forEach(v => { const id = String(v.orderid || '').trim(), U = id.toUpperCase(); if(!id) return;
+        const c = RVDUP ? idClash(RVDUP, id, v.name) : {}; if(c.other) hits.push(`Row ${v._row}: ${id} is already used for ${c.other.name}`);
+        else if(seen[U] && nameKey(seen[U].name) !== nameKey(v.name)) hits.push(`Row ${v._row}: ${id} is also on row ${seen[U]._row} for ${seen[U].name}`);
+        if(!seen[U]) seen[U] = v; });
+      if(hits.length){ status.innerHTML = `<span class="bad">&#9888; ${hits.length} duplicate Order ID${hits.length > 1 ? 's' : ''} in this sheet. One Order ID = one person.</span><ul>${hits.slice(0, 10).map(h => '<li>' + esc(h) + '</li>').join('')}${hits.length > 10 ? '<li>… and ' + (hits.length - 10) + ' more</li>' : ''}</ul>Fix them in the review (Auto-fix gives new IDs).`;
+        alert(`${hits.length} duplicate Order ID${hits.length > 1 ? 's' : ''} in ${file.name}:\n\n${hits.slice(0, 12).join('\n')}${hits.length > 12 ? '\n… and ' + (hits.length - 12) + ' more' : ''}\n\nOne Order ID = one person. These orders are marked red in the review and are not printed until you give them new Order IDs (Auto-fix can do it).`); } }
     const good = await openReview(all, file.name);
     if(!good){ status.textContent = 'Cancelled. Nothing was printed.'; return; }
     const bad = [];
@@ -3237,12 +3294,18 @@ function rvCheck(o, dupIds){
   const bad = rowProblems(v);
   const warn = [];
   if(!v.city || !v.state) warn.push(`City / State empty${/^\d{6}$/.test(v.pincode) ? ' for PIN ' + v.pincode : ''}. You can type them or print as is.`);
-  if(v.orderid && dupIds && dupIds.has(v.orderid)) warn.push(`Order ID ${v.orderid} is used on more than one selected order.`);
+  if(v.orderid && dupIds && dupIds.has(v.orderid)){
+    const first = rvOrders.find(x => x.sel && String(x.v.orderid || '').trim() === v.orderid);
+    if(first && first !== o && nameKey(first.v.name) !== nameKey(v.name)) bad.push(`Same Order ID as row ${first.v._row || '?'} (${first.v.name || ''}): one Order ID = one person`);
+    else if(first !== o) warn.push(`Order ID ${v.orderid} is on more than one selected row for the same person.`);
+  }
+  if(v.orderid && RVDUP){ const c = idClash(RVDUP, v.orderid, v.name); if(c.other) bad.push(`Order ID ${v.orderid} is already used for ${clashTxt(c.other)}`); }
   if(isSA(v.courier) && !logOn()) warn.push('Shree Anjani AWBs need the Google Sheet link, which is not set.');
   if(o.sel && o.v.trkAuto && o.v.autoShort) warn.push('Not enough free Shree Anjani AWBs for this order. Add more AWBs to the Shree Anjani tab before printing.');
   return { v, bad, warn };
 }
 
+var RVDUP = null;
 function rvDupIds(){
   const seen = {}, dup = new Set();
   rvOrders.forEach(o=>{ if(!o.sel) return; const id = String(o.v.orderid||'').trim(); if(!id) return; if(seen[id]) dup.add(id); seen[id] = 1; });
@@ -3362,11 +3425,33 @@ function rvRefresh(){
     (mxN ? ` · ${mxN} Mark Express (AWBs from stock${$('f_mxBook').checked ? ', <b style="color:#b3261e">booked with Mark Express after printing</b>' : ', booking is OFF'})` : '') +
     (noCour ? ` · courier not set on ${noCour}` : '') +
     (bad ? ` · <span style="color:var(--danger);font-weight:600">fix ${bad} selected order${bad>1?'s':''} to print</span>` : '') +
+    (rvDupBad().length ? `<button type="button" class="rv-fixdup" id="rvFixDup">Auto-fix ${rvDupBad().length} Order ID${rvDupBad().length > 1 ? 's' : ''} (add -01, -02 …)</button>` : '') +
     (off ? ` · ${off} not selected` : '');
+  rvDupWarn();
   $('rvPrint').disabled = sel === 0 || bad > 0;
   $('rvPrint').textContent = sel ? `Print ${sel} selected order${sel>1?'s':''}` : 'Print';
 }
 
+/* warning at the top of the review: Order IDs used before for someone else, or twice in this sheet */
+function rvDupWarn(){
+  const w = $('rvDupW'); if(!w) return;
+  const dup = rvDupIds(), rows = [];
+  rvOrders.forEach(o => { if(!o.sel) return; const b = rvCheck(o, dup).bad.filter(x => /one Order ID = one person|is already used for/.test(x)); if(b.length) rows.push({ o, why: b[0] }); });
+  if(!rows.length){ w.hidden = true; w.innerHTML = ''; return; }
+  w.hidden = false;
+  w.innerHTML = `<div class="h">&#9888; ${rows.length} order${rows.length > 1 ? 's have an Order ID' : ' has an Order ID'} that is already used · one Order ID = one person</div>
+    <ul>${rows.slice(0, 8).map(r => `<li><b>Row ${esc(String(r.o.v._row || '?'))} · ${esc(r.o.v.orderid || '')}</b> · ${esc(r.o.v.name || '')}: ${esc(r.why.replace(/^Order ID \S+ is /, 'is '))}</li>`).join('')}${rows.length > 8 ? `<li>… and ${rows.length - 8} more (marked red below)</li>` : ''}</ul>
+    <div class="a"><button type="button" class="rv-fixdup" id="rvFixDup2">Auto-fix: give them new Order IDs (-01, -02 …)</button><span>or change the Order ID on the red orders, or untick them. They are not printed until fixed.</span></div>`;
+}
+document.addEventListener('click', e => { if(e.target && e.target.id === 'rvFixDup2') rvFixDups(); });
+function rvDupBad(){ return rvOrders.filter(o => o.sel && rvCheck(o, rvDupIds()).bad.some(b => /one Order ID = one person|is already used for/.test(b))); }
+function rvFixDups(){
+  const fix = rvDupBad(); if(!fix.length) return;
+  const all = rvOrders.map(o => String(o.v.orderid || '').trim());
+  fix.forEach(o => { const id = String(o.v.orderid || '').trim(); const nx = nextFreeIds(id, RVDUP, all, 1)[0]; if(nx){ o.v.orderid = nx; all.push(nx); } });
+  $('rvBody').innerHTML = rvOrders.map((o,i)=>rvCardHTML(o,i)).join(''); rvRefresh();
+}
+document.addEventListener('click', e => { if(e.target && e.target.id === 'rvFixDup') rvFixDups(); });
 function openReview(list, fileName){
   rvOrders = list.map(v=>{
     const o = { v: Object.assign({}, v), sel: true };
@@ -6994,6 +7079,7 @@ function noAwbAsk(){
     if(err.length){ $s('sp_err').textContent = 'Please fill: ' + err.join(', ') + '.'; return; }
     const sum = v.sp.per.reduce((a, x) => a + x, 0);
     if(v.sp.qty && sum !== v.sp.qty && !confirm(`The boxes add up to ${sum} pcs but the quantity is ${v.sp.qty}.\n\nPrint anyway?`)) return;
+    if(!(await oidGate(v, true))) { $s('sp_err').textContent = 'This Order ID is already used for another order. Use a new Order ID.'; return; }
     if(!pdfToolsReady()) return;
     const btn = $s('sp_go'), t0 = btn.textContent; btn.disabled = true; $s('sp_err').textContent = '';
     try{
@@ -7018,5 +7104,17 @@ function noAwbAsk(){
 })();
 </script>
 
+<script>
+(function(){ ['f_orderid','f_name'].forEach(id => { const e = document.getElementById(id); if(e) e.addEventListener('input', oidLater); }); })();
+</script>
+<style>
+  .oid-dup{font-size:13px;line-height:1.45;margin-top:6px;border-radius:9px}.oid-dup:empty{display:none}
+  .oid-dup.bad{background:#fde2e1;color:#7a1c16;padding:9px 11px}.oid-dup.bad b{color:#b3261e}.oid-dup.re{background:#fff6dc;color:#7a5a00;padding:7px 10px}
+  .oid-sug{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.oid-sug button{background:#fff;border:1.5px solid #16311F;color:#16311F;border-radius:16px;padding:4px 11px;font:800 12.5px Inter,sans-serif;cursor:pointer}
+  input.oid-bad{border-color:#b3261e !important;background:#fff8f7 !important}input.oid-re{border-color:#c99a2e !important}
+  .rv-dupw{margin:10px 18px 0;background:#fde2e1;border:1.5px solid #e9a7a2;border-radius:12px;padding:11px 14px;font:13px Inter,sans-serif;color:#7a1c16}
+  .rv-dupw .h{font-weight:800;color:#b3261e;font-size:14px}.rv-dupw ul{margin:6px 0 8px 18px;padding:0}.rv-dupw li{margin:2px 0}.rv-dupw .a{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.rv-dupw .a span{color:#7a1c16}
+  .rv-fixdup{margin-left:8px;background:#fff;border:1.5px solid #16311F;color:#16311F;border-radius:14px;padding:3px 10px;font:800 12px Inter,sans-serif;cursor:pointer}
+</style>
 </body>
 </html>
