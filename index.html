@@ -274,6 +274,8 @@
   .label .pt-alt{font-family:'Inter',Arial,sans-serif;font-weight:800;font-size:10px;margin-top:1.3mm;}
   .label .pt-box{display:flex;align-items:center;justify-content:center;gap:3mm;margin-top:3mm;border:2px solid #000;border-radius:2mm;padding:1mm 0;font-family:'Arial Black','Inter',Arial,sans-serif;font-weight:900;font-size:24px;white-space:nowrap;}
   .label .pt-box .n{border:2.5px solid #8b0000;color:#8b0000;border-radius:1.5mm;padding:0 3mm;font-size:26px;}
+  .label .pt-box.one{flex-wrap:wrap;row-gap:0;line-height:1.05;padding:1.2mm 0 1.4mm}.label .pt-box.one .b{font-size:34px}.label .pt-box.one small{flex-basis:100%;text-align:center;font:900 9px Inter,Arial,sans-serif;letter-spacing:.12em;margin-top:.6mm}
+  .label .pt-note{flex:none;margin-top:2mm;border:1.5px solid #111;border-radius:2mm;padding:1.2mm 2.6mm;font-family:Inter,Arial,sans-serif}.label .pt-note b{display:block;font-size:7.5px;font-weight:900;letter-spacing:.16em}.label .pt-note span{display:block;font-size:11px;font-weight:600;line-height:1.3}
   .label .pt-dt{display:grid;grid-template-columns:1fr 1fr;border-bottom:2px solid #111;flex:0 0 auto;font-family:'Inter',Arial,sans-serif;}
   .label .pt-dt>div{padding:1.4mm 3.5mm;}.label .pt-dt>div+div{border-left:2px solid #111;}
   .label .pt-k{display:block;font-weight:900;font-size:7px;letter-spacing:.22em;}
@@ -1156,7 +1158,10 @@
               <span><b>AWB series: one per box</b><small id="seriesHint">Each box gets its own free AWB</small></span></label>
           </div></div>
         <div class="field"><label>Total boxes </label>
-          <input type="number" id="f_totalpkg" min="1" max="5000" step="1" value="1" autocomplete="off"></div>
+          <input type="number" id="f_totalpkg" min="1" max="5000" step="1" value="1" autocomplete="off">
+          <div class="ol-box" id="olBox" hidden><div class="t" id="olT">How many labels?</div>
+            <label><input type="radio" name="olm" id="ol_one" checked> <span><b>One label</b> for all boxes</span></label>
+            <label><input type="radio" name="olm" id="ol_multi"> <span><b>Multiple labels</b> · one per box</span></label></div></div>
         <div class="field s2"><label>Sender Company <span class="opt">(for your reference, not printed)</span></label>
           <input type="text" id="f_sender" list="senderList" placeholder="Your client, e.g. Two Point One" autocomplete="off">
           <datalist id="senderList"></datalist></div>
@@ -1837,6 +1842,9 @@ function drawQR(el){
   if(typeof qrcode === 'undefined'){ el.textContent = 'QR'; return; }
   try{ const q = qrcode(0, 'M'); q.addData(txt); q.make(); el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); el.setAttribute('data-done', txt); }catch(e){ el.textContent = 'QR'; }
 }
+/* more than 5 boxes for Porter / In-house / Store Pickup: one label for all boxes (oneLabel) or one label per box */
+function oneLbl(v){ return !!(v && v.oneLabel === true && (v.totalpkg || 1) > 5 && (v.sp || isPorter(v.courier))); }
+const NOTE_LOGI = '93640 85209';
 function buildPorterLabelHTML(v, boxIndex){
   const ih = isInHouse(v.courier);
   const total = v.totalpkg || 1, dash = '<span class="empty-dash">—</span>';
@@ -1857,8 +1865,9 @@ function buildPorterLabelHTML(v, boxIndex){
       ${v.landmark ? `<div class="pt-lm">LANDMARK: <b>${esc(v.landmark)}</b></div>` : ''}
       <div class="pt-call"><small>CALL ON<br>ARRIVAL</small><b>${phone ? esc(phone) : dash}</b></div>
       ${v.alt ? `<div class="pt-alt">Alt contact: ${esc(v.alt)}</div>` : ''}
-      <div class="pt-box">BOX <span class="n">${boxIndex}</span> OF <span class="n">${total}</span></div>
+      ${oneLbl(v) ? `<div class="pt-box one"><span class="b">${total}</span> BOXES<small>ONE LABEL FOR ALL BOXES</small></div>` : `<div class="pt-box">BOX <span class="n">${boxIndex}</span> OF <span class="n">${total}</span></div>`}
       ${ih ? '<div class="pt-care"><svg class="ic" viewBox="0 0 24 32"><path d="M4 2h16l-1 9a7 7 0 0 1-14 0z" fill="#000"/><rect x="11" y="17" width="2" height="10" fill="#000"/><rect x="6" y="27" width="12" height="2.5" rx="1" fill="#000"/><path d="M9 5l2 5-3 1" stroke="#fff" stroke-width="1.6" fill="none"/></svg><div><b>HANDLE WITH CARE</b><small>FRAGILE · KEEP UPRIGHT · DO NOT DROP</small></div><svg class="ic" viewBox="0 0 28 32"><path d="M7 2l6 8H9v14H5V10H1z" fill="#000"/><path d="M21 2l6 8h-4v14h-4V10h-4z" fill="#000"/><rect x="0" y="28" width="28" height="3" fill="#000"/></svg></div>' : v.pPay === 'topay' ? '<div class="pt-pay"><b>TO PAY</b><small>FREIGHT TO BE PAID BY RECEIVER</small></div>' : '<div class="pt-pay"><b>PRE-PAID</b><small>DO NOT COLLECT ANY MONEY</small></div>'}
+      <div class="pt-note"><b>NOTE</b><span>Kindly connect with BoxUp Logistics (${NOTE_LOGI}) for handover.</span></div>
     </div>
     ${ih ? `<div class="pt-from"><b>From: BoxUp Luxury Gifting</b> · 4th Floor, No. 19/3, off Kanakapura Main Road, Yelachenahalli, Bengaluru 560062 · &#9742; 96639 93971</div>` : `<div class="pt-dt"><div><span class="pt-k">DISPATCH DATE</span><b>${esc(date)}</b></div>
       <div><span class="pt-k">DISPATCH TIME</span>${time ? `<b>${esc(time)}</b>` : '<span class="blank"></span>'}</div></div>`}
@@ -1874,7 +1883,7 @@ function fitPorterLabel(labelEl){
     if(svg.getAttribute('data-done') || typeof JsBarcode === 'undefined') return;
     try{ JsBarcode(svg, svg.getAttribute('data-code') || 'ORDER', { format:'CODE128', displayValue:false, height:60, margin:0, width:2 }); svg.setAttribute('data-done','1'); svg.setAttribute('preserveAspectRatio','none'); }catch(e){}
   });
-  const parts = [['.pt-nm',24],['.pt-co',15],['.pt-ad',14.5],['.pt-call b',23],['.pt-box',24],['.pt-box .n',26],['.pt-care b',16],['.pt-care small',6.5]];
+  const parts = [['.pt-nm',24],['.pt-co',15],['.pt-ad',14.5],['.pt-call b',23],['.pt-box',24],['.pt-box .n',26],['.pt-box.one .b',34],['.pt-note span',11],['.pt-care b',16],['.pt-care small',6.5]];
   let k = to.querySelector('.pt-care') ? 2.2 : 1.5;   // start bigger and shrink until it fits, so the label has no empty gap
   while(k > 0.5){
     parts.forEach(([sel,max])=> to.querySelectorAll(sel).forEach(el=>{ el.style.fontSize = (max*k)+'px'; }));
@@ -1913,6 +1922,8 @@ function buildSrLabelHTML(v, boxIndex){
   </div>`;
 }
 /* Store Pickup label: barcode = ORDERID/boxno so scanners know which box; text shows the Order ID */
+function spRanges(per){ per = (per || []).map(x => parseInt(x, 10) || 0); if(!per.some(Boolean)) return ''; const g = []; per.forEach((q, i) => { const l = g[g.length - 1]; if(l && l.q === q) l.b = i + 1; else g.push({ a: i + 1, b: i + 1, q }); });
+  return g.map(x => `<b>Box ${x.a === x.b ? x.a : x.a + '–' + x.b}:</b> ${x.q} pcs${x.a === x.b ? '' : ' each'}`).join(' · '); }
 function buildSpLabelHTML(v, boxIndex){
   const S = v.sp || {}, total = v.totalpkg || 1, bx = boxIndex || 1, d = x => x ? porterDateText(x) : '—', oid = v.orderid || 'ORDER';
   const per = (S.per || [])[bx - 1], jobs = (S.jobs || []);
@@ -1925,10 +1936,10 @@ function buildSpLabelHTML(v, boxIndex){
     <div class="spl-kv"><div><span class="spl-k">PICKUP FROM</span><b>${esc(d(S.from))}</b></div><div><span class="spl-k">PICKUP TO</span><b>${esc(d(S.to))}</b></div>
       <div><span class="spl-k">DEAL</span><b class="wrap">${esc(S.deal || '—')}</b></div><div><span class="spl-k">PROJECT HEAD</span><b>${esc(S.head || '—')}</b></div>
       <div><span class="spl-k">PRODUCTION DONE</span><b>${esc(d(S.prod))}</b></div><div><span class="spl-k">TOTAL QUANTITY</span><b>${S.qty ? S.qty + ' pcs' : '—'}</b></div></div>
-    <div class="spl-box"><div class="in">BOX <span class="n">${bx}</span> OF <span class="n">${total}</span>${per ? `<span class="q"><small>IN THIS BOX</small><b>${per} pcs</b></span>` : ''}</div></div>
+    ${oneLbl(v) ? `<div class="spl-box"><div class="in one"><span class="b">${total}</span> BOXES<small>ONE LABEL FOR ALL BOXES</small></div>${spRanges(S.per) ? `<div class="spl-rng">${spRanges(S.per)}</div>` : ''}</div>` : `<div class="spl-box"><div class="in">BOX <span class="n">${bx}</span> OF <span class="n">${total}</span>${per ? `<span class="q"><small>IN THIS BOX</small><b>${per} pcs</b></span>` : ''}</div></div>`}
     <div class="spl-note"><div class="ic">i</div><div class="tx"><b>HANDOVER NOTE</b><span>Please connect with our Project Head and Logistics team before handover.</span>
       <div class="ct">${S.head ? `<em>Project Head: <b>${esc(S.head)}</b></em>` : ''}<em>Logistics: <b>93640 85209</b></em></div></div></div>
-    <div class="spl-bc"><span class="spl-k">ORDER ID</span><b>${esc(oid)}</b><svg class="trk-bc" data-code="${esc(oid + '/' + bx)}"></svg></div>`;
+    <div class="spl-bc"><span class="spl-k">ORDER ID</span><b>${esc(oid)}</b><svg class="trk-bc" data-code="${esc(oneLbl(v) ? oid : oid + '/' + bx)}"></svg></div>`;
 }
 function buildLabelHTML(v, boxIndex, cat){
   if(v && v.sp) return buildSpLabelHTML(v, boxIndex);
@@ -2146,6 +2157,7 @@ function collect(){
     mode: $('f_mode').value,
     orderid: $('f_orderid').value.trim(),
     totalpkg: Math.min(5000, Math.max(1, parseInt($('f_totalpkg').value||'1',10) || 1)),
+    oneLabel: !!(courierIsPorter() && (parseInt($('f_totalpkg').value||'1',10) || 1) > 5 && !($('ol_multi') && $('ol_multi').checked)),
     hubcode: hubManual ? $('f_hub').value.trim().toUpperCase() : '',
     hubManual,
     ...(courierIsSR() && window.SRB && SRB.pick ? { sr: { svc: SRB.pick.name, kg: SRB.kg, box: srBoxName(SRB.box), dims: srDimTxt(), air: !!SRB.pick.air, srOrder: (SRB.last && SRB.last.order) || '', routing: (SRB.last && SRB.last.routing) || '' } } : {}),
@@ -2184,6 +2196,7 @@ function scaleStage(){
 /* Every label to print for one order: plain 1..N, or A 1..8 then B 1..2 */
 function labelEntries(v){
   const out = [];
+  if(oneLbl(v)) return [{ v, box:1, one:true }];
   if(false && v.cats && v.cats.length){
     const letters = v.cats.map(c=>c.letter).join(', ');
     let n = 0;
@@ -2699,6 +2712,7 @@ const HEADER_ALIASES = {
   pqr:      ['qr','qrcode','addressqr','printqr'],
   pmap:     ['maplink','map','maps','googlemap','googlemaps','googlemaplink','location','locationlink','pinlocation','mappin'],
   boxtype:  ['boxtype','box','boxsize'],
+  lblmode:  ['labels','labeltype','labelmode','onelabel','labelsperorder'],
   bl:       ['l','lcm','length'],
   bb:       ['b','bcm','breadth','width'],
   bh:       ['h','hcm','height'],
@@ -2783,6 +2797,7 @@ function rowToLabelData(row){
     hubcode: cellText(r.hub).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4),
     hubManual: !!cellText(r.hub),
     totalpkg: (isNaN(boxes) || boxes < 1) ? 1 : Math.min(boxes, 5000),
+    oneLabel: isPorter(cellText(r.courier)) && boxes > 5 && !/mult|per|each|all box/i.test(cellText(r.lblmode)),
     ...(()=>{
       if(r._catCols && r._catCols.length){
         const cats = r._catCols.sort((a,b)=>a.letter.localeCompare(b.letter));
@@ -3719,7 +3734,7 @@ function newBatchId(){ return 'B-' + Date.now().toString(36) + Math.random().toS
 /* the order exactly as printed, saved in the log so the PDF can be rebuilt later */
 function labelSnapshot(v){
   const keep = ['sender','name','company','phone','phoneDial','alt','address','landmark','pincode','city','state','shiptype','courier',
-    'trackid','trkAllLabels','mode','orderid','totalpkg','hubcode','hubManual','shipDate','awbSeries','trackPer','intl','country','countryIso','phoneText','pDate','pTime','pVeh','pPay','pMap','pQR','sr','pOrder','pDriver','pDPhone','box','sp'];
+    'trackid','trkAllLabels','mode','orderid','totalpkg','hubcode','hubManual','shipDate','awbSeries','trackPer','intl','country','countryIso','phoneText','pDate','pTime','pVeh','pPay','pMap','pQR','sr','pOrder','pDriver','pDPhone','box','sp','oneLabel'];
   const o = {}; keep.forEach(k=>{ if(v[k] !== undefined && v[k] !== '' && v[k] !== null) o[k] = v[k]; });
   return o;
 }
@@ -6993,6 +7008,8 @@ function noAwbAsk(){
   .label .spl-co .nm{font-family:'EB Garamond',Georgia,serif;font-weight:700;font-size:20px;line-height:1.1}.label .spl-co .ct{font-family:'EB Garamond',Georgia,serif;font-weight:700;font-size:14px;margin-top:.5mm}
   .label .spl-box{padding:1.8mm 3mm;border-bottom:2px solid #111;flex:0 0 auto}
   .label .spl-box .in{border:2px solid #111;border-radius:2mm;display:flex;align-items:center;justify-content:center;gap:2mm;padding:1.4mm 2mm;font-family:'Arial Black',Inter,Arial,sans-serif;font-weight:900;font-size:22px}
+  .label .spl-box .in.one{flex-wrap:wrap;row-gap:0;line-height:1.05;font-size:20px}.label .spl-box .in.one .b{font-size:32px}.label .spl-box .in.one small{flex-basis:100%;text-align:center;font:900 8.5px Inter,Arial,sans-serif;letter-spacing:.12em;margin-top:.5mm}
+  .label .spl-rng{margin-top:1.4mm;border:1px dashed #111;border-radius:1.5mm;padding:1mm 2mm;font:500 10.5px/1.4 Inter,Arial,sans-serif}.label .spl-rng b{font-weight:900}
   .label .spl-box .n{border:2px solid #8b0000;color:#8b0000;border-radius:1.4mm;padding:0 2.2mm;min-width:6mm;text-align:center}
   .label .spl-box .q{border-left:2px solid #111;margin-left:2mm;padding-left:3mm;text-align:center;font-family:Inter,Arial,sans-serif;line-height:1.05}.label .spl-box .q small{display:block;font-size:8px;font-weight:900;letter-spacing:.08em}.label .spl-box .q b{font-size:19px;font-weight:900}
   .label .spl-sig{flex:1 1 auto;padding:1.6mm 3mm;border-bottom:2px solid #111;font-family:Inter,Arial,sans-serif;font-size:7.5px;font-weight:900;letter-spacing:.12em;min-height:9mm}
@@ -7021,7 +7038,10 @@ function noAwbAsk(){
       <div><label>Quantity <i>(items)</i></label><input id="sp_qty" type="number" min="1" inputmode="numeric"></div>
       <div><label>Production complete date</label><input id="sp_prod" type="date"></div>
       <div><label>Store Pickup date (from – to)</label><div class="dates"><input id="sp_from" type="date"><span>–</span><input id="sp_to" type="date"></div></div>
-      <div><label>Total boxes <i>(one label per box)</i></label><input id="sp_boxes" type="number" min="1" max="500" value="1" inputmode="numeric"></div>
+      <div><label>Total boxes</label><input id="sp_boxes" type="number" min="1" max="500" value="1" inputmode="numeric">
+        <div class="ol-box" id="spOlBox" hidden><div class="t" id="spOlT">How many labels?</div>
+          <label><input type="radio" name="spolm" id="spol_one" checked> <span><b>One label</b> for all boxes</span></label>
+          <label><input type="radio" name="spolm" id="spol_multi"> <span><b>Multiple labels</b> · one per box</span></label></div></div>
       <div></div>
     </div>
     <div style="margin-top:14px"><label>Qty per box <i>(starts as an even split, change any box)</i></label>
@@ -7053,11 +7073,12 @@ function noAwbAsk(){
   function val(){
     const n = nBoxes();
     return { orderid: $s('sp_oid').value.trim(), name: $s('sp_ct').value.trim(), company: $s('sp_co').value.trim(), sender: $s('sp_co').value.trim(),
-      courier: 'Store Pickup', totalpkg: n, phone: '', phoneDial: '91', address: '', pincode: '', city: '', state: '', shiptype: 'Forward', mode: '',
+      courier: 'Store Pickup', totalpkg: n, oneLabel: n > 5 && !$s('spol_multi').checked, phone: '', phoneDial: '91', address: '', pincode: '', city: '', state: '', shiptype: 'Forward', mode: '',
       sp: { deal: $s('sp_deal').value.trim(), head: $s('sp_head').value.trim(), est: $s('sp_est').value.trim(), jobs: JC.slice(), qty: qtyNum(),
-        per: PB.map(x => parseInt(x, 10) || 0), prod: $s('sp_prod').value, from: $s('sp_from').value, to: $s('sp_to').value, contact: $s('sp_ct').value.trim() } };
+        per: PB.map(x => parseInt(x, 10) || 0), one: n > 5 && !$s('spol_multi').checked, prod: $s('sp_prod').value, from: $s('sp_from').value, to: $s('sp_to').value, contact: $s('sp_ct').value.trim() } };
   }
-  function preview(){ const v = val(); if(pvBox > v.totalpkg) pvBox = 1; $s('sp_pvn').textContent = pvBox + ' of ' + v.totalpkg; const el = $s('spLive'); el.innerHTML = buildSpLabelHTML(v, pvBox); renderCodesWithin(el); }
+  function olUi(){ const n = nBoxes(); $s('spOlBox').hidden = n <= 5; $s('spOlT').textContent = n + ' boxes · how many labels?'; const b = $s('sp_go'); if(b && !b.disabled) b.textContent = 'Download Store Pickup label' + (n > 5 && !$s('spol_multi').checked ? ' (1 for ' + n + ' boxes)' : 's (' + n + ')'); }
+  function preview(){ olUi(); const v = val(); if(pvBox > v.totalpkg) pvBox = 1; $s('sp_pvn').textContent = pvBox + ' of ' + v.totalpkg; const el = $s('spLive'); el.innerHTML = buildSpLabelHTML(v, pvBox); renderCodesWithin(el); }
   function upd(keepPb){ if(!keepPb) drawPb(); else { const q = qtyNum(), sum = PB.reduce((a, x) => a + (parseInt(x, 10) || 0), 0), s = $s('sp_pbx').querySelector('.sum'); if(s && q){ s.className = 'sum ' + (sum === q ? 'ok' : 'bad'); s.textContent = `${sum} of ${q} pcs ${sum === q ? '✓' : '✗'}`; } } preview(); }
   function open(){ const p = $s('qaPanel'); if(p) p.hidden = true; const b = $s('qaBtn'); if(b) b.setAttribute('aria-expanded', 'false');
     if(!$s('sp_from').value) $s('sp_from').value = todayISO(); $s('spModal').hidden = false; document.body.style.overflow = 'hidden'; drawPb(); preview(); setTimeout(() => $s('sp_deal').focus(), 50); }
@@ -7066,6 +7087,7 @@ function noAwbAsk(){
   ['sp_deal','sp_head','sp_oid','sp_est','sp_co','sp_ct','sp_prod','sp_from','sp_to'].forEach(id => $s(id).addEventListener('input', () => preview()));
   $s('sp_qty').addEventListener('input', () => { if(!pbTouched) evenSplit(); upd(); });
   $s('sp_boxes').addEventListener('input', () => { upd(); });
+  ['spol_one','spol_multi'].forEach(id => $s(id).addEventListener('change', () => preview()));
   $s('sp_jc').addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ',' || e.key === ' '){ e.preventDefault(); addJc(); } else if(e.key === 'Backspace' && !$s('sp_jc').value && JC.length){ JC.pop(); drawJc(); upd(); } });
   $s('sp_jc').addEventListener('input', () => { const t = $s('sp_jc').value.replace(/\D/g, ''); if($s('sp_jc').value !== t) $s('sp_jc').value = t; if(t.length === 4) addJc(); });
   $s('sp_jc').addEventListener('blur', () => addJc());
@@ -7105,9 +7127,15 @@ function noAwbAsk(){
 </script>
 
 <script>
-(function(){ ['f_orderid','f_name'].forEach(id => { const e = document.getElementById(id); if(e) e.addEventListener('input', oidLater); }); })();
+(function(){ ['f_orderid','f_name'].forEach(id => { const e = document.getElementById(id); if(e) e.addEventListener('input', oidLater); });
+  const ol = () => { const n = parseInt(document.getElementById('f_totalpkg').value, 10) || 1, show = courierIsPorter() && n > 5; const b = document.getElementById('olBox'); b.hidden = !show; document.getElementById('olT').textContent = n + ' boxes · how many labels?'; };
+  ['f_totalpkg','f_courierSel'].forEach(id => { const e = document.getElementById(id); if(e){ e.addEventListener('input', ol); e.addEventListener('change', ol); } });
+  ['ol_one','ol_multi'].forEach(id => document.getElementById(id).addEventListener('change', () => { try{ render(); }catch(e){} }));
+  setTimeout(ol, 0); })();
 </script>
 <style>
+  .ol-box{margin-top:8px;border:2px solid #6d3fb8;background:#f7f2fd;border-radius:10px;padding:8px 10px;font:13px Inter,sans-serif}.ol-box .t{font-weight:800;color:#4a2a99;margin-bottom:4px}
+  .ol-box label{display:flex !important;gap:7px;align-items:center;margin:3px 0 !important;font-weight:500 !important;cursor:pointer}.ol-box input{width:auto !important;accent-color:#6d3fb8}
   .oid-dup{font-size:13px;line-height:1.45;margin-top:6px;border-radius:9px}.oid-dup:empty{display:none}
   .oid-dup.bad{background:#fde2e1;color:#7a1c16;padding:9px 11px}.oid-dup.bad b{color:#b3261e}.oid-dup.re{background:#fff6dc;color:#7a5a00;padding:7px 10px}
   .oid-sug{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.oid-sug button{background:#fff;border:1.5px solid #16311F;color:#16311F;border-radius:16px;padding:4px 11px;font:800 12.5px Inter,sans-serif;cursor:pointer}
