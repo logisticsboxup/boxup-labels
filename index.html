@@ -1921,7 +1921,7 @@ function buildSrLabelHTML(v, boxIndex){
     <div class="r srl-box">${hub ? `<span class="h">${esc(hub)}</span>` : ''}<b>Box</b><span class="n">${boxIndex}</span><b>of</b><span class="n">${total}</span></div>
   </div>`;
 }
-/* Store Pickup label: barcode = ORDERID/boxno so scanners know which box; text shows the Order ID */
+/* Store Pickup label: barcode = Order ID (same as every other label, so every scanner and search finds it) */
 function spRanges(per){ per = (per || []).map(x => parseInt(x, 10) || 0); if(!per.some(Boolean)) return ''; const g = []; per.forEach((q, i) => { const l = g[g.length - 1]; if(l && l.q === q) l.b = i + 1; else g.push({ a: i + 1, b: i + 1, q }); });
   return g.map(x => `<b>Box ${x.a === x.b ? x.a : x.a + '–' + x.b}:</b> ${x.q} pcs${x.a === x.b ? '' : ' each'}`).join(' · '); }
 function buildSpLabelHTML(v, boxIndex){
@@ -1939,7 +1939,7 @@ function buildSpLabelHTML(v, boxIndex){
     ${oneLbl(v) ? `<div class="spl-box"><div class="in one"><span class="b">${total}</span> BOXES<small>ONE LABEL FOR ALL BOXES</small></div>${spRanges(S.per) ? `<div class="spl-rng">${spRanges(S.per)}</div>` : ''}</div>` : `<div class="spl-box"><div class="in">BOX <span class="n">${bx}</span> OF <span class="n">${total}</span>${per ? `<span class="q"><small>IN THIS BOX</small><b>${per} pcs</b></span>` : ''}</div></div>`}
     <div class="spl-note"><div class="ic">i</div><div class="tx"><b>HANDOVER NOTE</b><span>Please connect with our Project Head and Logistics team before handover.</span>
       <div class="ct">${S.head ? `<em>Project Head: <b>${esc(S.head)}</b></em>` : ''}<em>Logistics: <b>93640 85209</b></em></div></div></div>
-    <div class="spl-bc"><span class="spl-k">ORDER ID</span><b>${esc(oid)}</b><svg class="trk-bc" data-code="${esc(oneLbl(v) ? oid : oid + '/' + bx)}"></svg></div>`;
+    <div class="spl-bc"><span class="spl-k">ORDER ID</span><b>${esc(oid)}</b><svg class="trk-bc" data-code="${esc(oid)}"></svg></div>`;
 }
 function buildLabelHTML(v, boxIndex, cat){
   if(v && v.sp) return buildSpLabelHTML(v, boxIndex);
