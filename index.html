@@ -1925,7 +1925,8 @@ function buildSpLabelHTML(v, boxIndex){
       <div><span class="spl-k">DEAL</span><b class="wrap">${esc(S.deal || '—')}</b></div><div><span class="spl-k">PROJECT HEAD</span><b>${esc(S.head || '—')}</b></div>
       <div><span class="spl-k">PRODUCTION DONE</span><b>${esc(d(S.prod))}</b></div><div><span class="spl-k">TOTAL QUANTITY</span><b>${S.qty ? S.qty + ' pcs' : '—'}</b></div></div>
     <div class="spl-box"><div class="in">BOX <span class="n">${bx}</span> OF <span class="n">${total}</span>${per ? `<span class="q"><small>IN THIS BOX</small><b>${per} pcs</b></span>` : ''}</div></div>
-    <div class="spl-sig">RECEIVED BY (NAME &amp; SIGN) · DATE / TIME<div></div></div>
+    <div class="spl-note"><div class="ic">i</div><div class="tx"><b>HANDOVER NOTE</b><span>Please connect with our Project Head and Logistics team before handover.</span>
+      <div class="ct">${S.head ? `<em>Project Head: <b>${esc(S.head)}</b></em>` : ''}<em>Logistics: <b>96639 93971</b></em></div></div></div>
     <div class="spl-bc"><span class="spl-k">ORDER ID</span><b>${esc(oid)}</b><svg class="trk-bc" data-code="${esc(oid + '/' + bx)}"></svg></div>`;
 }
 function buildLabelHTML(v, boxIndex, cat){
@@ -6911,6 +6912,13 @@ function noAwbAsk(){
   .label .spl-box .q{border-left:2px solid #111;margin-left:2mm;padding-left:3mm;text-align:center;font-family:Inter,Arial,sans-serif;line-height:1.05}.label .spl-box .q small{display:block;font-size:8px;font-weight:900;letter-spacing:.08em}.label .spl-box .q b{font-size:19px;font-weight:900}
   .label .spl-sig{flex:1 1 auto;padding:1.6mm 3mm;border-bottom:2px solid #111;font-family:Inter,Arial,sans-serif;font-size:7.5px;font-weight:900;letter-spacing:.12em;min-height:9mm}
   .label .spl-sig div{border-bottom:1.5px dashed #111;height:5mm}
+  .label .spl-note{flex:0 0 auto;margin:auto 3mm;border:1.5px solid #111;border-radius:2.5mm;padding:2mm 3mm;display:flex;gap:2.6mm;align-items:flex-start;font-family:Inter,Arial,sans-serif}
+  .label .spl-note .ic{flex:none;width:6mm;height:6mm;border-radius:50%;background:#111;color:#fff;font:italic 900 13px Georgia,serif;display:flex;align-items:center;justify-content:center;margin-top:.3mm}
+  .label .spl-note .tx>b{display:block;font-size:9px;font-weight:900;letter-spacing:.16em}
+  .label .spl-note .tx>span{display:block;font-size:12.5px;font-weight:600;line-height:1.35;margin-top:.6mm}
+  .label .spl-note .ct{display:flex;flex-wrap:wrap;gap:.5mm 4mm;margin-top:1.2mm;padding-top:1.2mm;border-top:1px dashed #111}
+  .label .spl-note .ct em{font-style:normal;font-size:11px;font-weight:500}.label .spl-note .ct em b{font-weight:900}
+  .label .spl-box{border-bottom:0}.label .spl-bc{border-top:2px solid #111}
   .label .spl-bc{flex:0 0 auto;text-align:center;padding:1.2mm 0 2mm;font-family:Inter,Arial,sans-serif}.label .spl-bc b{display:block;font-size:15px;font-weight:900;letter-spacing:.08em}
   .label .spl-bc svg{width:86%;height:13mm;display:block;margin:.8mm auto 0}
 </style>
