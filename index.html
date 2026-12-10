@@ -696,6 +696,7 @@
   .bx-st{display:inline-flex;align-items:center;border:1px solid #cfc7b5;border-radius:8px;overflow:hidden;background:#fff}.bx-st button{border:0;background:#f1ede3;padding:7px 11px;font-weight:800;cursor:pointer;font-size:15px}.bx-st input{width:44px;border:0;text-align:center;font:800 15px Inter,Arial;-moz-appearance:textfield}
   .bx-q{width:62px;border:1.5px solid #6d3fb8;border-radius:8px;padding:7px 8px;text-align:center;font:800 15px Inter,Arial}
   .bx-x{border:0;background:none;color:#b3261e;font-size:17px;font-weight:800;cursor:pointer}
+  .bx-split{display:block;margin:5px auto 0;border:0;background:none;color:#2f6b45;font:700 11.5px Inter,Arial;text-decoration:underline;cursor:pointer;padding:0}
   .bx-st input::-webkit-inner-spin-button,.bx-st input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
   .bx-empty{padding:12px 4px;color:#7b857e;font-size:13px}
   .bx-add{margin:12px 0;position:relative;display:flex;gap:8px;flex-wrap:wrap}.bx-addbtn,.bx-cust{border:1.5px dashed #17321f;background:#fff;border-radius:9px;padding:8px 14px;font-weight:700;color:#17321f;cursor:pointer;font-size:13.5px}.bx-addbtn{background:#17321f;color:#fff;border-style:solid}
@@ -7317,7 +7318,7 @@ function bxDrawRows(){
       ? `<div class="bx-cz">L <input data-k="l" inputmode="decimal" value="${esc(String(r.l))}" class="${r.l > 0 ? '' : 'bad'}"> × B <input data-k="b" inputmode="decimal" value="${esc(String(r.b))}" class="${r.b > 0 ? '' : 'bad'}"> × H <input data-k="h" inputmode="decimal" value="${esc(String(r.h))}" class="${r.h > 0 ? '' : 'bad'}"> cm</div>`
       : `<small class="bx-dm">${r.l} × ${r.b} × ${r.h} cm</small>`}</td>
     <td class="c"><span class="bx-st"><button type="button" data-a="-">&minus;</button><input data-k="n" inputmode="numeric" value="${r.n}"><button type="button" data-a="+">+</button></span></td>
-    <td class="c"><input class="bx-q" data-k="q" inputmode="numeric" placeholder="–" value="${r.q || ''}"></td>
+    <td class="c"><input class="bx-q" data-k="q" inputmode="numeric" placeholder="–" value="${r.q || ''}">${r.n > 1 && r.n <= 50 ? '<button type="button" class="bx-split" data-a="split" title="Make one row per box, so each box can have its own qty">Different qty per box?</button>' : ''}</td>
     <td class="c"><button type="button" class="bx-x" data-a="x" title="Remove">&#10005;</button></td></tr>`).join('');
   $('bxEmpty').hidden = BX.rows.length > 0;
 }
@@ -7362,6 +7363,7 @@ document.addEventListener('click', e => { if(!$('bxPick').hidden && !e.target.cl
 $('bxRows').addEventListener('click', e => {
   const b = e.target.closest('button[data-a]'); if(!b) return; const i = +b.closest('tr').getAttribute('data-i'), r = BX.rows[i]; if(!r) return;
   const a = b.getAttribute('data-a');
+  if(a === 'split'){ const one = Object.assign({}, r, { n: 1 }); BX.rows.splice(i, 1, ...Array.from({ length: r.n }, () => Object.assign({}, one))); bxDrawRows(); bxSync(); setTimeout(() => { const q = document.querySelectorAll('#bxRows .bx-q')[i + r.n - 1]; if(q){ q.focus(); q.select(); } }, 30); return; }
   if(a === 'x') BX.rows.splice(i, 1); else if(a === '+') r.n = Math.min(5000, r.n + 1); else if(a === '-'){ if(r.n > 1) r.n--; else return; }
   bxDrawRows(); bxSync();
 });
