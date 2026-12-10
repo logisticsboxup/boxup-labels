@@ -716,6 +716,17 @@
   .pvm-dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:560px}.pvm-dots button{border:1.5px solid #6f8a76;border-radius:8px;padding:3px 9px;font-weight:800;font-size:12.5px;background:transparent;color:#dfe8e1;cursor:pointer}.pvm-dots button.on{background:#f4f1e6;color:#17321f;border-color:#f4f1e6}
   .pvm-ft{display:flex;gap:10px}.pvm-ft button{border-radius:10px;padding:9px 18px;font-weight:800;font-size:14px;cursor:pointer}.pvm-c{border:1.5px solid #f4f1e6;background:transparent;color:#f4f1e6}.pvm-d{border:1.5px solid #c99a2e;background:#c99a2e;color:#17321f}
   @media (max-width:760px){.bx-pkg{grid-template-columns:1fr 1fr}.bx-tb select{min-width:0;font-size:13px;padding:7px 6px}.bx-card{padding:10px}.bx-tb td{padding:7px 3px}.bx-st input{width:28px}.bx-st button{padding:6px 7px}.bx-q{width:44px}.preview-panel.bx-mode{padding:18px 12px}.pvm-arr{width:36px;height:36px;font-size:20px}}
+  /* Porter / In-house label: sans name + address, rounded boxes, big phone */
+  .label .pt-nm{font-family:'Inter',Arial,sans-serif;font-weight:800;letter-spacing:-.01em}
+  .label .pt-co{font-family:'Inter',Arial,sans-serif;font-weight:700}
+  .label .pt-ad{font-family:'Inter',Arial,sans-serif;font-weight:500;line-height:1.3}
+  .label .pt-call{border-width:2px;border-radius:3mm}
+  .label .pt-call b{border-left:2px solid #000;padding-left:3mm}
+  .label .pt-box,.label .pt-qty,.label .pt-note,.label .pt-care{border-radius:3mm}
+  .label .pt-qty{justify-content:center}
+  .label .pt-pay{align-self:stretch;border-radius:3mm}
+  .label .pt-call b{letter-spacing:.5px}
+  .label .pt-call{padding:1mm 3mm 1mm 1.2mm}
   /* quantity printed on labels */
   .label .qline{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;font-family:Inter,Arial,sans-serif;white-space:nowrap;width:100%}.label .qline b{font-size:15px;font-weight:900}.label .qline .s{font-size:10px;font-weight:800;color:#444;border-left:1.5px solid #bbb;padding-left:8px}
   .label .pt-qty{display:flex;align-items:center;justify-content:center;gap:.7em;border:2px solid #111;border-radius:2mm;padding:.35em .8em;margin-top:2mm;font-family:Inter,Arial,sans-serif;white-space:nowrap;font-size:13px}.label .pt-qty .t{font-size:.7em;font-weight:800;letter-spacing:.14em;background:#111;color:#fff;border-radius:1mm;padding:.35em .6em}.label .pt-qty .n{font-size:1.7em;font-weight:900}.label .pt-qty .s{font-size:.85em;font-weight:800;color:#444;border-left:2px solid #ccc;padding-left:.8em}
@@ -1948,7 +1959,7 @@ function fitPorterLabel(labelEl){
     if(svg.getAttribute('data-done') || typeof JsBarcode === 'undefined') return;
     try{ JsBarcode(svg, svg.getAttribute('data-code') || 'ORDER', { format:'CODE128', displayValue:false, height:60, margin:0, width:2 }); svg.setAttribute('data-done','1'); svg.setAttribute('preserveAspectRatio','none'); }catch(e){}
   });
-  const parts = [['.pt-nm',24],['.pt-co',15],['.pt-ad',14.5],['.pt-call b',23],['.pt-box',24],['.pt-box .n',26],['.pt-box.one .b',34],['.pt-note span',11],['.pt-qty',13],['.pt-care b',16],['.pt-care small',6.5]];
+  const parts = [['.pt-nm',26],['.pt-co',15],['.pt-ad',14.5],['.pt-call b',31],['.pt-box',24],['.pt-box .n',26],['.pt-box.one .b',34],['.pt-note span',11],['.pt-qty',15],['.pt-care b',16],['.pt-care small',6.5]];
   let k = to.querySelector('.pt-care') ? 2.2 : 1.5;   // start bigger and shrink until it fits, so the label has no empty gap
   while(k > 0.5){
     parts.forEach(([sel,max])=> to.querySelectorAll(sel).forEach(el=>{ el.style.fontSize = (max*k)+'px'; }));
