@@ -2238,7 +2238,7 @@ function collect(){
     oneLabel: !!(courierIsPorter() && (parseInt($('f_totalpkg').value||'1',10) || 1) > 5 && !($('ol_multi') && $('ol_multi').checked)),
     hubcode: hubManual ? $('f_hub').value.trim().toUpperCase() : '',
     hubManual,
-    ...(courierIsSR() && window.SRB && SRB.pick ? { sr: { svc: SRB.pick.name, kg: SRB.kg, box: srBoxName(SRB.box), dims: srDimTxt(), air: !!SRB.pick.air, srOrder: (SRB.last && SRB.last.order) || '', routing: (SRB.last && SRB.last.routing) || '' } } : {}),
+    ...(courierIsSR() && window.SRB && SRB.pick ? { sr: { svc: SRB.pick.name, rate: Number(SRB.pick.rate) || 0, kg: SRB.kg, box: srBoxName(SRB.box), dims: srDimTxt(), air: !!SRB.pick.air, srOrder: (SRB.last && SRB.last.order) || '', routing: (SRB.last && SRB.last.routing) || '' } } : {}),
     ...(courierIsPorter() ? { pDate: $('f_pDate').value || todayISO(), pTime: $('f_pTime').value, pVeh: $('f_pVeh').value.trim(), pPay: $('f_pPay').value === 'topay' ? 'topay' : 'prepaid', pMap: $('f_pMap').value.trim(), pQR: $('f_pQR').checked } : {}),
   };
 }
