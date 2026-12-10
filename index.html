@@ -680,6 +680,45 @@
   .preview-head h2{font-family:'Playfair Display', serif;color:#f4f1e6;font-size:15px;font-weight:600;margin:0;}
   .preview-head .box-count{font-size:11.5px;color:#9fb3a3;}
   .stage{background:transparent;display:flex;justify-content:center;}
+  /* ---------- 03 BOXES (replaces the always-on live preview) ---------- */
+  .preview-panel.bx-mode{justify-content:flex-start;align-items:stretch;overflow-y:auto !important;padding:24px 28px;}
+  .bx-panel{color:#f4f1e6;font-family:Inter,Arial,sans-serif;width:100%;max-width:880px;margin:0 auto;}
+  .bx-hd{padding-right:52px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}.bx-hd .k{color:#c99a2e;font-weight:800;font-size:12px}.bx-hd h2{margin:0;font:600 24px 'Playfair Display',Georgia,serif;color:#f4f1e6}.bx-hd p{margin:4px 0 0;font-size:12.5px;color:#b9c7bc}
+  .bx-pvbtn{background:transparent;border:1.5px solid #c99a2e;color:#f1d58e;border-radius:10px;padding:8px 13px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}.bx-pvbtn:hover{background:rgba(201,154,46,.15)}
+  .bx-card{background:#fffdf7;color:#1d2a22;border-radius:14px;padding:14px 16px}
+  .bx-tb{border-collapse:collapse;width:100%}.bx-tb th{font-size:11px;text-align:left;color:#5d6b62;font-weight:800;padding:6px;border-bottom:1.5px solid #e6dfcf}.bx-tb th.c,.bx-tb td.c{text-align:center}
+  .bx-tb td{padding:8px 6px;border-bottom:1px solid #eee8da;font-size:14px;font-weight:700;vertical-align:middle}.bx-tb td.n{color:#5d6b62;width:18px}
+  .bx-tb select{border:1px solid #cfc7b5;border-radius:8px;padding:8px 10px;background:#fff;font:700 14px Inter,Arial,sans-serif;min-width:170px;width:100%;color:#1d2a22}
+  .bx-dm{display:block;color:#7b857e;font-size:11.5px;font-weight:600;margin-top:3px}
+  .bx-cz{margin-top:5px;font-size:12px;color:#5d6b62;font-weight:600;white-space:nowrap}.bx-cz input{width:52px;border:1px solid #cfc7b5;border-radius:6px;padding:3px 6px;font:800 13px Inter,Arial;margin:0 2px}.bx-cz input.bad{border-color:#b3261e;background:#fff3f2}
+  .bx-st{display:inline-flex;align-items:center;border:1px solid #cfc7b5;border-radius:8px;overflow:hidden;background:#fff}.bx-st button{border:0;background:#f1ede3;padding:7px 11px;font-weight:800;cursor:pointer;font-size:15px}.bx-st input{width:44px;border:0;text-align:center;font:800 15px Inter,Arial;-moz-appearance:textfield}
+  .bx-q{width:62px;border:1.5px solid #6d3fb8;border-radius:8px;padding:7px 8px;text-align:center;font:800 15px Inter,Arial}
+  .bx-x{border:0;background:none;color:#b3261e;font-size:17px;font-weight:800;cursor:pointer}
+  .bx-st input::-webkit-inner-spin-button,.bx-st input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  .bx-empty{padding:12px 4px;color:#7b857e;font-size:13px}
+  .bx-add{margin:12px 0;position:relative;display:flex;gap:8px;flex-wrap:wrap}.bx-addbtn,.bx-cust{border:1.5px dashed #17321f;background:#fff;border-radius:9px;padding:8px 14px;font-weight:700;color:#17321f;cursor:pointer;font-size:13.5px}.bx-addbtn{background:#17321f;color:#fff;border-style:solid}
+  .bx-pick{position:absolute;left:0;right:0;top:46px;background:#fff;border:1.5px solid #17321f;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.25);z-index:30;padding:12px 14px}
+  .bx-pkh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.bx-pkh span{font-weight:800;font-size:15px}.bx-pkh input{border:1px solid #cfc7b5;border-radius:8px;padding:7px 10px;width:170px;font-size:13px}
+  .bx-pkg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.bx-gh{font-size:11px;font-weight:800;color:#c99a2e;letter-spacing:.06em;margin-bottom:6px;text-transform:uppercase}
+  .bx-it{display:block;width:100%;text-align:left;border:1px solid #e6dfcf;border-radius:9px;padding:6px 10px;margin-bottom:6px;background:#fff;cursor:pointer;font-family:Inter,Arial}.bx-it b{font-size:14px;color:#1d2a22}.bx-it small{display:block;color:#7b857e;font-size:11.5px;font-weight:600}.bx-it:hover{background:#eef5ef;border-color:#2f6b45}
+  .bx-pkf{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:6px;border-top:1px solid #eee;padding-top:10px}.bx-lu{font-size:12.5px;color:#5d6b62}.bx-lu button{border:0;background:none;font-weight:800;color:#17321f;cursor:pointer;padding:0 3px;text-decoration:underline}
+  .bx-sum{display:flex;gap:18px;align-items:center;background:#f4efe2;border-radius:10px;padding:10px 12px;flex-wrap:wrap}.bx-sum small{display:block;font-size:11px;color:#5d6b62;font-weight:700}.bx-sum b{font-size:20px}.bx-sum i{display:block;font-style:normal;font-size:11px;color:#5d6b62;font-weight:600}.bx-sum .ok{color:#1e7b3c;font-weight:800;font-size:13px;margin-left:auto}.bx-sum .no{color:#b3261e;font-weight:800;font-size:13px;margin-left:auto}
+  .bx-mm{margin-top:10px;background:#fff3d6;color:#6b4700;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.7}.bx-mm button{border:1.5px solid #8a5a00;border-radius:8px;padding:2px 10px;font-weight:800;margin-left:8px;background:#fff;color:#6b4700;cursor:pointer}.bx-mm small{display:block;color:#8a5a00}
+  .bx-cap{font-size:11px;font-weight:800;color:#c99a2e;letter-spacing:.06em;margin:12px 0 6px}
+  #bxMap span{display:inline-block;background:#eef5ef;border-radius:8px;padding:5px 10px;font-size:12.5px;margin:0 6px 6px 0}
+  .bx-foot{margin-top:10px;font-size:12px;color:#b9c7bc}
+  #f_totalpkg.bx-auto{border-color:#2f6b45;background:#f3faf4}.bx-tag{display:inline-block;margin-left:8px;background:#e3f1e6;color:#1e7b3c;border-radius:10px;padding:1px 8px;font-size:10.5px;font-weight:800;vertical-align:1px}.bx-tag.man{background:#fff3d6;color:#8a5a00}
+  /* label preview popup */
+  .pvm{position:fixed;inset:0;background:rgba(10,20,14,.72);z-index:9000;display:flex;align-items:center;justify-content:center}.pvm[hidden]{display:none}
+  .pvm-box{background:var(--panel-bg);border-radius:16px;padding:14px 18px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.5);max-width:96vw;max-height:96vh}
+  .pvm-top{display:flex;width:100%;align-items:center;gap:16px}.pvm-top .preview-head{margin:0 !important;flex:1;max-width:none}.pvm-x{border:0;background:none;color:#f4f1e6;font-size:20px;cursor:pointer}
+  .pvm-row{display:flex;align-items:center;gap:14px}.pvm .stage{overflow:visible;position:relative}.pvm .scaler{flex:none;pointer-events:none}.pvm-arr{position:relative;z-index:2}.pvm-arr{width:46px;height:46px;border-radius:50%;border:2px solid #c99a2e;background:transparent;color:#f1d58e;font-size:26px;font-weight:800;cursor:pointer;line-height:1}.pvm-arr:disabled{opacity:.25;cursor:default}
+  .pvm-dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:560px}.pvm-dots button{border:1.5px solid #6f8a76;border-radius:8px;padding:3px 9px;font-weight:800;font-size:12.5px;background:transparent;color:#dfe8e1;cursor:pointer}.pvm-dots button.on{background:#f4f1e6;color:#17321f;border-color:#f4f1e6}
+  .pvm-ft{display:flex;gap:10px}.pvm-ft button{border-radius:10px;padding:9px 18px;font-weight:800;font-size:14px;cursor:pointer}.pvm-c{border:1.5px solid #f4f1e6;background:transparent;color:#f4f1e6}.pvm-d{border:1.5px solid #c99a2e;background:#c99a2e;color:#17321f}
+  @media (max-width:760px){.bx-pkg{grid-template-columns:1fr 1fr}.bx-tb select{min-width:0;font-size:13px;padding:7px 6px}.bx-card{padding:10px}.bx-tb td{padding:7px 3px}.bx-st input{width:28px}.bx-st button{padding:6px 7px}.bx-q{width:44px}.preview-panel.bx-mode{padding:18px 12px}.pvm-arr{width:36px;height:36px;font-size:20px}}
+  /* quantity printed on labels */
+  .label .qline{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;font-family:Inter,Arial,sans-serif;white-space:nowrap;width:100%}.label .qline b{font-size:15px;font-weight:900}.label .qline .s{font-size:10px;font-weight:800;color:#444;border-left:1.5px solid #bbb;padding-left:8px}
+  .label .pt-qty{display:flex;align-items:center;justify-content:center;gap:.7em;border:2px solid #111;border-radius:2mm;padding:.35em .8em;margin-top:2mm;font-family:Inter,Arial,sans-serif;white-space:nowrap;font-size:13px}.label .pt-qty .t{font-size:.7em;font-weight:800;letter-spacing:.14em;background:#111;color:#fff;border-radius:1mm;padding:.35em .6em}.label .pt-qty .n{font-size:1.7em;font-weight:900}.label .pt-qty .s{font-size:.85em;font-weight:800;color:#444;border-left:2px solid #ccc;padding-left:.8em}
   .label-shadow-wrap{box-shadow: 0 18px 40px -10px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.4);border-radius:2px;}
 
   /* ===== THE LABEL: fixed 10cm x 15cm, fixed-height blocks so nothing shrinks/overlaps ===== */
@@ -1186,17 +1225,35 @@
   </div>
 
   <!-- ============ PREVIEW PANEL ============ -->
-  <div class="preview-panel">
-    <div class="preview-head">
-      <h2>Live label preview</h2>
-      <div class="box-count" id="previewCountNote">10cm × 15cm · Box 1</div>
+  <div class="preview-panel bx-mode">
+    <div class="bx-panel">
+      <div class="bx-hd"><div><div class="k">03</div><h2>Boxes</h2><p>Add every box going in this shipment. Required to download the label.</p></div><button type="button" class="bx-pvbtn" id="bxPvBtn">&#128065; Preview label</button></div>
+      <div class="bx-card">
+        <table class="bx-tb"><thead><tr><th>#</th><th>Box type *</th><th class="c">No. of boxes *</th><th class="c">Qty per box (pcs)</th><th></th></tr></thead><tbody id="bxRows"></tbody></table>
+        <div class="bx-empty" id="bxEmpty">No box added yet. Click <b>+ Add box</b>.</div>
+        <div class="bx-add"><button type="button" class="bx-addbtn" id="bxAddBtn">+ Add box</button><button type="button" class="bx-cust" id="bxCustBtn">+ Custom size</button>
+          <div class="bx-pick" id="bxPick" hidden><div class="bx-pkh"><span>Pick a box to add</span><input type="text" id="bxSearch" placeholder="&#128269; Search box…" autocomplete="off"></div><div class="bx-pkg" id="bxPkg"></div><div class="bx-pkf"><button type="button" class="bx-cust" id="bxCustBtn2">+ Custom size (type L × B × H)</button><span class="bx-lu" id="bxLast"></span></div></div></div>
+        <div class="bx-sum" id="bxSum"></div>
+        <div class="bx-mm" id="bxMm" hidden></div>
+        <div class="bx-map" id="bxMapWrap" hidden><div class="bx-cap">WHICH BOX GETS WHICH LABEL</div><div id="bxMap"></div></div>
+      </div>
+      <div class="bx-foot">Qty per box is optional. When filled, each label prints its pieces (e.g. "10 PCS | OF 33").</div>
     </div>
-    <div class="stage">
-      <div class="scaler" id="scaler">
-        <div class="label-shadow-wrap">
-          <div class="label" id="liveLabel"></div>
+  </div>
+  <div class="pvm" id="pvModal" hidden>
+    <div class="pvm-box">
+      <div class="pvm-top"><div class="preview-head"><h2>Label preview</h2><div class="box-count" id="previewCountNote">10cm × 15cm · Box 1</div></div><button type="button" class="pvm-x" id="pvClose" aria-label="Close">&#10005;</button></div>
+      <div class="pvm-row"><button type="button" class="pvm-arr" id="pvPrev" aria-label="Previous box">&#8249;</button>
+      <div class="stage">
+        <div class="scaler" id="scaler">
+          <div class="label-shadow-wrap">
+            <div class="label" id="liveLabel"></div>
+          </div>
         </div>
       </div>
+      <button type="button" class="pvm-arr" id="pvNext" aria-label="Next box">&#8250;</button></div>
+      <div class="pvm-dots" id="pvDots"></div>
+      <div class="pvm-ft"><button type="button" class="pvm-c" id="pvClose2">Close</button><button type="button" class="pvm-d" id="pvDl">Download label PDF</button></div>
     </div>
   </div>
 
@@ -1845,6 +1902,13 @@ function drawQR(el){
 /* more than 5 boxes for Porter / In-house / Store Pickup: one label for all boxes (oneLabel) or one label per box */
 function oneLbl(v){ return !!(v && v.oneLabel === true && (v.totalpkg || 1) > 5 && (v.sp || isPorter(v.courier))); }
 const NOTE_LOGI = '93640 85209';
+/* 03 Boxes: which box (and how many pieces) goes on label i */
+function bxRowsOf(v){ return Array.isArray(v && v.boxes) ? v.boxes : []; }
+function bxAt(v, i){ let k = 0; for(const r of bxRowsOf(v)){ k += (r.n || 0); if(i <= k) return r; } return null; }
+function bxQtyTotal(v){ return bxRowsOf(v).reduce((s, r) => s + (r.q ? r.q * (r.n || 0) : 0), 0); }
+function bxQtyAt(v, i){ const r = bxAt(v, i); return r && r.q ? r.q : 0; }
+function qtyLineHTML(v, i){ const t = bxQtyTotal(v); if(!t) return ''; if(oneLbl(v)) return `<div class="qline"><b>${t} PCS</b><span class="s">TOTAL</span></div>`; const q = bxQtyAt(v, i); return q ? `<div class="qline"><b>${q} PCS</b><span class="s">OF ${t}</span></div>` : ''; }
+function ptQtyHTML(v, i){ const t = bxQtyTotal(v); if(!t) return ''; if(oneLbl(v)) return `<div class="pt-qty"><span class="t">TOTAL QTY</span><span class="n">${t} PCS</span></div>`; const q = bxQtyAt(v, i); return q ? `<div class="pt-qty"><span class="t">QTY IN BOX</span><span class="n">${q} PCS</span><span class="s">TOTAL ${t} PCS</span></div>` : ''; }
 function buildPorterLabelHTML(v, boxIndex){
   const ih = isInHouse(v.courier);
   const total = v.totalpkg || 1, dash = '<span class="empty-dash">—</span>';
@@ -1866,6 +1930,7 @@ function buildPorterLabelHTML(v, boxIndex){
       <div class="pt-call"><small>CALL ON<br>ARRIVAL</small><b>${phone ? esc(phone) : dash}</b></div>
       ${v.alt ? `<div class="pt-alt">Alt contact: ${esc(v.alt)}</div>` : ''}
       ${oneLbl(v) ? `<div class="pt-box one"><span class="b">${total}</span> BOXES<small>ONE LABEL FOR ALL BOXES</small></div>` : `<div class="pt-box">BOX <span class="n">${boxIndex}</span> OF <span class="n">${total}</span></div>`}
+      ${ptQtyHTML(v, boxIndex)}
       ${ih ? '<div class="pt-care"><svg class="ic" viewBox="0 0 24 32"><path d="M4 2h16l-1 9a7 7 0 0 1-14 0z" fill="#000"/><rect x="11" y="17" width="2" height="10" fill="#000"/><rect x="6" y="27" width="12" height="2.5" rx="1" fill="#000"/><path d="M9 5l2 5-3 1" stroke="#fff" stroke-width="1.6" fill="none"/></svg><div><b>HANDLE WITH CARE</b><small>FRAGILE · KEEP UPRIGHT · DO NOT DROP</small></div><svg class="ic" viewBox="0 0 28 32"><path d="M7 2l6 8H9v14H5V10H1z" fill="#000"/><path d="M21 2l6 8h-4v14h-4V10h-4z" fill="#000"/><rect x="0" y="28" width="28" height="3" fill="#000"/></svg></div>' : v.pPay === 'topay' ? '<div class="pt-pay"><b>TO PAY</b><small>FREIGHT TO BE PAID BY RECEIVER</small></div>' : '<div class="pt-pay"><b>PRE-PAID</b><small>DO NOT COLLECT ANY MONEY</small></div>'}
       <div class="pt-note"><b>NOTE</b><span>Kindly connect with BoxUp Logistics (${NOTE_LOGI}) for handover.</span></div>
     </div>
@@ -1883,7 +1948,7 @@ function fitPorterLabel(labelEl){
     if(svg.getAttribute('data-done') || typeof JsBarcode === 'undefined') return;
     try{ JsBarcode(svg, svg.getAttribute('data-code') || 'ORDER', { format:'CODE128', displayValue:false, height:60, margin:0, width:2 }); svg.setAttribute('data-done','1'); svg.setAttribute('preserveAspectRatio','none'); }catch(e){}
   });
-  const parts = [['.pt-nm',24],['.pt-co',15],['.pt-ad',14.5],['.pt-call b',23],['.pt-box',24],['.pt-box .n',26],['.pt-box.one .b',34],['.pt-note span',11],['.pt-care b',16],['.pt-care small',6.5]];
+  const parts = [['.pt-nm',24],['.pt-co',15],['.pt-ad',14.5],['.pt-call b',23],['.pt-box',24],['.pt-box .n',26],['.pt-box.one .b',34],['.pt-note span',11],['.pt-qty',13],['.pt-care b',16],['.pt-care small',6.5]];
   let k = to.querySelector('.pt-care') ? 2.2 : 1.5;   // start bigger and shrink until it fits, so the label has no empty gap
   while(k > 0.5){
     parts.forEach(([sel,max])=> to.querySelectorAll(sel).forEach(el=>{ el.style.fontSize = (max*k)+'px'; }));
@@ -1915,7 +1980,7 @@ function buildSrLabelHTML(v, boxIndex){
       <div class="srl-ct">${esc([v.city, v.state].filter(Boolean).join(', '))}</div><div class="srl-pin">PIN ${esc(v.pincode || '')}</div>
       <div class="srl-ph">&#128222; ${esc(phone)}${v.alt ? ' / ' + esc(v.alt) : ''}</div></div>
 </div>
-    <div class="r srl-det"><div class="c"><b>Weight</b> ${esc(S.kg || 2)} kg<br><b>Dims</b> ${esc(S.dims || '')} cm</div><div class="c"><b>Ship date</b><br>${esc(date)}</div><div class="c"><b>Contents</b><br>Gift Hamper</div></div>
+    <div class="r srl-det"><div class="c"><b>Weight</b> ${esc(S.kg || 2)} kg<br><b>Dims</b> ${esc(S.dims || '')} cm</div><div class="c"><b>Ship date</b><br>${esc(date)}</div><div class="c"><b>Contents</b><br>Gift Hamper${bxQtyAt(v, boxIndex) ? ` · <b style="font-size:1.2em">${bxQtyAt(v, boxIndex)} pcs</b> (of ${bxQtyTotal(v)})` : ''}</div></div>
     <div class="r"><div class="c srl-ret" style="flex:1"><div class="t">Return to (if undelivered)</div>BoxUp Luxury Gifting, 4th Floor, No. 19/3, off Kanakapura Main Road, Yelachenahalli, Bengaluru 560062 · 9663993971</div>
       <div class="c srl-ord"><div class="t">Order #</div><svg class="sr-bc" data-code="${esc(v.orderid || 'ORDER')}"></svg></div></div>
     <div class="r srl-box">${hub ? `<span class="h">${esc(hub)}</span>` : ''}<b>Box</b><span class="n">${boxIndex}</span><b>of</b><span class="n">${total}</span></div>
@@ -2012,6 +2077,7 @@ function buildLabelHTML(v, boxIndex, cat){
         <div class="mode-value${v.intl ? ' intl' : ''}">${esc(v.intl ? (v.country || 'International') : v.mode)}</div>
         <div class="orderid-box">Order #: <span>${esc(orderId)}</span></div>
         ${v.intl ? '' : `<div class="barcode-wrap"><svg class="gen-barcode" data-code="${esc(orderId)}"></svg></div>`}
+        ${v.intl ? '' : qtyLineHTML(v, boxIndex)}
       </div>
     </div>
 
@@ -2157,6 +2223,7 @@ function collect(){
     mode: $('f_mode').value,
     orderid: $('f_orderid').value.trim(),
     totalpkg: Math.min(5000, Math.max(1, parseInt($('f_totalpkg').value||'1',10) || 1)),
+    boxes: (window.BX && BX.rows.length) ? BX.rows.map(r => ({ t: r.t, l: +r.l || 0, b: +r.b || 0, h: +r.h || 0, n: r.n, q: +r.q || 0 })) : undefined,
     oneLabel: !!(courierIsPorter() && (parseInt($('f_totalpkg').value||'1',10) || 1) > 5 && !($('ol_multi') && $('ol_multi').checked)),
     hubcode: hubManual ? $('f_hub').value.trim().toUpperCase() : '',
     hubManual,
@@ -2183,14 +2250,14 @@ function validate(v){
 const CM_PX = 37.795275591; // 1cm at 96 CSS dpi
 
 function scaleStage(){
-  const panel = document.querySelector('.preview-panel');
-  const availW = panel.clientWidth - 48;
-  const head = document.querySelector('.preview-head');
-  const availH = panel.clientHeight - (head ? head.offsetHeight + 10 : 40) - 36;
+  if(!$('pvModal') || $('pvModal').hidden) return;
+  const availW = Math.min(window.innerWidth - 170, 520);
+  const availH = window.innerHeight - 220;
   const labelWpx = 10*CM_PX, labelHpx = 15*CM_PX;
   const scale = Math.min(availW/labelWpx, availH/labelHpx, 1.6);
   $('scaler').style.transform = `scale(${scale})`;
   document.querySelector('.stage').style.height = (labelHpx*scale)+'px';
+  document.querySelector('.stage').style.width = (labelWpx*scale)+'px';
 }
 
 /* Every label to print for one order: plain 1..N, or A 1..8 then B 1..2 */
@@ -2216,12 +2283,20 @@ function render(){
   updateHubField();
   const v = collect();
   validate(v);
-  const first = labelEntries(v)[0] || { box:1 };
-  $('liveLabel').innerHTML = buildLabelHTML(v, 1, first.cat);
+  if(typeof bxDraw === 'function') bxDraw();
+  if($('pvModal').hidden) return;   // the label is drawn only while the preview popup is open
+  const ents = labelEntries(v), n = ents.length || 1;
+  PV.i = Math.min(Math.max(1, PV.i || 1), n);
+  const ent = ents[PV.i - 1] || { box:1 };
+  $('liveLabel').innerHTML = buildLabelHTML(v, ent.box, ent.cat);
   renderCodesWithin($('liveLabel'));
   autoFitAllShipTo($('liveLabel'));
   autoFitAllBoxCount($('liveLabel'));
-  $('previewCountNote').textContent = `10cm × 15cm · ${hubFor(v) ? hubFor(v) + ' · ' : ''}Box 1 of ${v.totalpkg}`;
+  try{ fitPorterLabel($('liveLabel')); }catch(e){}
+  const bxr = bxAt(v, ent.box), q = bxQtyAt(v, ent.box);
+  $('previewCountNote').textContent = (ents.length === 1 && oneLbl(v) ? `One label for all ${v.totalpkg} boxes` : `Box ${ent.box} of ${v.totalpkg}`) + (bxr ? ` · ${bxr.t}${bxr.l ? ` (${bxr.l} × ${bxr.b} × ${bxr.h} cm)` : ''}` : '') + (q ? ` · ${q} pcs` : '');
+  $('pvPrev').disabled = PV.i <= 1; $('pvNext').disabled = PV.i >= n;
+  $('pvDots').innerHTML = n > 1 ? Array.from({ length: Math.min(n, 60) }, (_, k) => `<button type="button" data-i="${k + 1}" class="${k + 1 === PV.i ? 'on' : ''}">${k + 1}</button>`).join('') + (n > 60 ? ' …' : '') : '';
   scaleStage();
 }
 
@@ -2341,6 +2416,7 @@ async function downloadLabelPdf(){
   const btn = $('printBtn');
   const v = collect();
   if(!validate(v)){ alert('Please fill all required fields (Name, Phone, Address, Pincode) before downloading.'); return; }
+  { const bm = bxProblem(v); if(bm){ alert(bm); bxFlash(); return; } }
   if(!(await oidGate(v))) return;
   // Shree Anjani with none of your own AWBs left: ask logistics, or print now and logistics adds the AWB later
   if(isSA(v.courier) && logOn() && !String(v.trackid || '').trim() && Array.isArray(saFree) && !saFree.length){
@@ -3734,7 +3810,7 @@ function newBatchId(){ return 'B-' + Date.now().toString(36) + Math.random().toS
 /* the order exactly as printed, saved in the log so the PDF can be rebuilt later */
 function labelSnapshot(v){
   const keep = ['sender','name','company','phone','phoneDial','alt','address','landmark','pincode','city','state','shiptype','courier',
-    'trackid','trkAllLabels','mode','orderid','totalpkg','hubcode','hubManual','shipDate','awbSeries','trackPer','intl','country','countryIso','phoneText','pDate','pTime','pVeh','pPay','pMap','pQR','sr','pOrder','pDriver','pDPhone','box','sp','oneLabel'];
+    'trackid','trkAllLabels','mode','orderid','totalpkg','hubcode','hubManual','shipDate','awbSeries','trackPer','intl','country','countryIso','phoneText','pDate','pTime','pVeh','pPay','pMap','pQR','sr','pOrder','pDriver','pDPhone','box','sp','oneLabel','boxes'];
   const o = {}; keep.forEach(k=>{ if(v[k] !== undefined && v[k] !== '' && v[k] !== null) o[k] = v[k]; });
   return o;
 }
@@ -7144,5 +7220,131 @@ function noAwbAsk(){
   .rv-dupw .h{font-weight:800;color:#b3261e;font-size:14px}.rv-dupw ul{margin:6px 0 8px 18px;padding:0}.rv-dupw li{margin:2px 0}.rv-dupw .a{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.rv-dupw .a span{color:#7a1c16}
   .rv-fixdup{margin-left:8px;background:#fff;border:1.5px solid #16311F;color:#16311F;border-radius:14px;padding:3px 10px;font:800 12px Inter,sans-serif;cursor:pointer}
 </style>
+
+<script>
+/* ============ 03 BOXES: box type + count + qty per box, required for every label ============ */
+const BX_CAT = [
+  { g:'10×10 box', items:[['10×10 · 1',29.5,29,12.4],['10×10 · 2',29.5,29,24],['10×10 · 3',29.5,29,36],['10×10 · 5',33.5,32,61.5],['10×10 · 10',30.5,58,60]] },
+  { g:'7×7 box', items:[['7×7 · 1',22,22,12.5],['7×7 · 2',22,22,24],['7×7 · 5',22,22,57],['7×7 · 10',40.5,22,57.5]] },
+  { g:'12×12 box', items:[['12×12 · 1',34.2,35,14],['12×12 · 2',34,34,29],['12×12 · 8',68,37.5,51]] } ];
+const BX_ALL = BX_CAT.flatMap(g => g.items);
+window.BX = { rows: [], manual: false };
+const PV = { i: 1 };
+function bxFind(t){ return BX_ALL.find(x => x[0] === t); }
+function bxSum(){ return BX.rows.reduce((s, r) => s + (r.n || 0), 0); }
+function bxTotalField(){ return Math.max(1, parseInt($('f_totalpkg').value || '1', 10) || 1); }
+function bxProblem(v){
+  const rows = bxRowsOf(v);
+  if(!rows.length) return 'Add the boxes first (03 Boxes on the right): box type and number of boxes.\n\nThe label cannot be downloaded without the box.';
+  const bad = rows.find(r => r.t === 'Custom' && !(r.l > 0 && r.b > 0 && r.h > 0));
+  if(bad) return 'Custom size box: please type L × B × H (cm).';
+  const s = rows.reduce((a, r) => a + (r.n || 0), 0);
+  if(s !== (v.totalpkg || 1)) return `Total boxes is ${v.totalpkg || 1} but ${s} box${s === 1 ? '' : 'es'} added in 03 Boxes.\n\nAdd the missing box or click "Use ${s} instead".`;
+  return '';
+}
+function bxFlash(){ const c = document.querySelector('.bx-card'); if(!c) return; c.scrollIntoView({ behavior:'smooth', block:'center' }); c.style.outline = '3px solid #b3261e'; setTimeout(() => { c.style.outline = ''; }, 1600); }
+function bxLastUsed(){ try{ return JSON.parse(localStorage.getItem('boxup.bxLast') || '[]'); }catch(e){ return []; } }
+function bxRemember(t){ if(t === 'Custom') return; const a = [t].concat(bxLastUsed().filter(x => x !== t)).slice(0, 3); try{ localStorage.setItem('boxup.bxLast', JSON.stringify(a)); }catch(e){} }
+function bxSync(){   // Total boxes follows the Boxes section unless the user typed their own number
+  if(!BX.manual && BX.rows.length){ const s = bxSum(); if(String(s) !== $('f_totalpkg').value){ $('f_totalpkg').value = s; $('f_totalpkg').dispatchEvent(new Event('input', { bubbles:true })); return; } }
+  render();
+}
+function bxAdd(t){
+  const c = bxFind(t);
+  if(t !== 'Custom'){ const ex = BX.rows.find(r => r.t === t); if(ex){ ex.n++; bxRemember(t); bxDrawRows(); bxSync(); return; } }
+  BX.rows.push(c ? { t, l: c[1], b: c[2], h: c[3], n: 1, q: '' } : { t: 'Custom', l: '', b: '', h: '', n: 1, q: '' });
+  bxRemember(t); bxDrawRows(); bxSync();
+  if(t === 'Custom') setTimeout(() => { const ins = document.querySelectorAll('#bxRows tr:last-child .bx-cz input'); if(ins[0]) ins[0].focus(); }, 30);
+}
+function bxOpts(sel){ return BX_CAT.map(g => `<optgroup label="${g.g}">` + g.items.map(x => `<option${x[0] === sel ? ' selected' : ''}>${x[0]}</option>`).join('') + '</optgroup>').join('') + `<option value="Custom"${sel === 'Custom' ? ' selected' : ''}>Custom size</option>`; }
+function bxDrawRows(){
+  $('bxRows').innerHTML = BX.rows.map((r, i) => `<tr data-i="${i}"><td class="n">${i + 1}</td><td><select data-k="t">${bxOpts(r.t)}</select>${r.t === 'Custom'
+      ? `<div class="bx-cz">L <input data-k="l" inputmode="decimal" value="${esc(String(r.l))}" class="${r.l > 0 ? '' : 'bad'}"> × B <input data-k="b" inputmode="decimal" value="${esc(String(r.b))}" class="${r.b > 0 ? '' : 'bad'}"> × H <input data-k="h" inputmode="decimal" value="${esc(String(r.h))}" class="${r.h > 0 ? '' : 'bad'}"> cm</div>`
+      : `<small class="bx-dm">${r.l} × ${r.b} × ${r.h} cm</small>`}</td>
+    <td class="c"><span class="bx-st"><button type="button" data-a="-">&minus;</button><input data-k="n" inputmode="numeric" value="${r.n}"><button type="button" data-a="+">+</button></span></td>
+    <td class="c"><input class="bx-q" data-k="q" inputmode="numeric" placeholder="–" value="${r.q || ''}"></td>
+    <td class="c"><button type="button" class="bx-x" data-a="x" title="Remove">&#10005;</button></td></tr>`).join('');
+  $('bxEmpty').hidden = BX.rows.length > 0;
+}
+function bxDraw(){
+  if(!$('bxSum')) return;
+  const s = bxSum(), tot = bxTotalField(), qt = BX.rows.reduce((a, r) => a + ((+r.q || 0) * (r.n || 0)), 0);
+  const qtTxt = BX.rows.filter(r => +r.q).map(r => `${r.n}×${+r.q}`).join(' + ');
+  const ok = BX.rows.length && s === tot;
+  $('bxSum').innerHTML = `<div><small>Total boxes</small><b>${s}</b></div><div><small>Box types</small><b>${BX.rows.length}</b></div>${qt ? `<div><small>Total qty</small><b>${qt} pcs</b><i>${esc(qtTxt)}</i></div>` : ''}` +
+    (!BX.rows.length ? '<span class="no">&#9888; Add at least one box to download the label</span>' : ok ? `<span class="ok">&#10003; Total boxes = ${s}${BX.manual ? '' : ' (auto)'}</span>` : '<span class="no">&#9888; Does not match Total boxes</span>');
+  const mm = $('bxMm');
+  if(BX.rows.length && s !== tot){
+    const d = tot - s, last = BX.rows[BX.rows.length - 1];
+    mm.innerHTML = `<b>Total boxes is ${tot}:</b> ${s} box${s === 1 ? '' : 'es'} added here, ` + (d > 0 ? `${d} more needed.<button type="button" data-a="more">+ Add ${d} more ${esc(last.t === 'Custom' ? 'custom box' : last.t)}</button>` : `${-d} too many.`) + `<button type="button" data-a="use">Use ${s} instead</button><small>Download stays blocked until both match.</small>`;
+    mm.hidden = false;
+  } else mm.hidden = true;
+  // which box gets which label
+  let k = 0; const parts = [];
+  BX.rows.forEach(r => { if(!r.n) return; const a = k + 1, b = k + r.n; k = b; parts.push(`<span><b>Label ${a === b ? a : a + (b === a + 1 ? ', ' : '–') + b}</b> &rarr; ${esc(r.t === 'Custom' ? `${r.l || '?'}×${r.b || '?'}×${r.h || '?'}` : r.t)}${+r.q ? ` · ${+r.q} pcs${r.n > 1 ? ' each' : ''}` : ''}</span>`); });
+  $('bxMap').innerHTML = parts.join(''); $('bxMapWrap').hidden = !parts.length || (oneLbl(collect()));
+  // Total boxes field: AUTO tag
+  const lab = $('f_totalpkg').closest('div') && [...document.querySelectorAll('label')].find(x => x.htmlFor === 'f_totalpkg' || /^Total boxes/.test(x.textContent.trim()));
+  if(lab){ let tg = lab.querySelector('.bx-tag'); if(!tg){ tg = document.createElement('span'); tg.className = 'bx-tag'; lab.appendChild(tg); } tg.textContent = BX.manual ? 'TYPED ✎' : 'AUTO ✎'; tg.classList.toggle('man', BX.manual); tg.title = BX.manual ? 'You typed this number' : 'Filled from 03 Boxes. You can still type your own number.'; }
+  $('f_totalpkg').classList.toggle('bx-auto', !BX.manual && BX.rows.length > 0);
+}
+function bxClear(){ BX.rows = []; BX.manual = false; bxDrawRows(); bxDraw(); }
+function bxPickDraw(){
+  const q = ($('bxSearch').value || '').toLowerCase().replace(/x/g, '×').split(/[\s·]+/).filter(Boolean);
+  $('bxPkg').innerHTML = BX_CAT.map(g => { const its = g.items.filter(x => { const h = (x[0] + ' ' + g.g + (/ · (5|8|10)$/.test(x[0]) ? ' cargo' : '')).toLowerCase(); return q.every(w => h.includes(w)); }); return its.length ? `<div><div class="bx-gh">${g.g}</div>` + its.map(x => `<button type="button" class="bx-it" data-t="${x[0]}"><b>${x[0]}</b><small>${x[1]} × ${x[2]} × ${x[3]} cm</small></button>`).join('') + '</div>' : ''; }).join('') || '<div style="color:#7b857e;font-size:13px">No box matches.</div>';
+  const lu = bxLastUsed().filter(bxFind);
+  $('bxLast').innerHTML = lu.length ? 'Last used: ' + lu.map(t => `<button type="button" data-t="${t}">${t}</button>`).join(' · ') : '';
+}
+function bxPickOpen(on){ $('bxPick').hidden = !on; if(on){ $('bxSearch').value = ''; bxPickDraw(); setTimeout(() => $('bxSearch').focus(), 20); } }
+$('bxAddBtn').addEventListener('click', e => { e.stopPropagation(); bxPickOpen($('bxPick').hidden); });
+$('bxCustBtn').addEventListener('click', () => { bxPickOpen(false); bxAdd('Custom'); });
+$('bxCustBtn2').addEventListener('click', () => { bxPickOpen(false); bxAdd('Custom'); });
+$('bxSearch').addEventListener('input', bxPickDraw);
+$('bxSearch').addEventListener('keydown', e => { if(e.key === 'Enter'){ const b = $('bxPkg').querySelector('.bx-it'); if(b) b.click(); } if(e.key === 'Escape') bxPickOpen(false); });
+$('bxPick').addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-t]'); if(b){ bxPickOpen(false); bxAdd(b.getAttribute('data-t')); } });
+document.addEventListener('click', e => { if(!$('bxPick').hidden && !e.target.closest('#bxPick') && e.target.id !== 'bxAddBtn') bxPickOpen(false); });
+$('bxRows').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if(!b) return; const i = +b.closest('tr').getAttribute('data-i'), r = BX.rows[i]; if(!r) return;
+  const a = b.getAttribute('data-a');
+  if(a === 'x') BX.rows.splice(i, 1); else if(a === '+') r.n = Math.min(5000, r.n + 1); else if(a === '-'){ if(r.n > 1) r.n--; else return; }
+  bxDrawRows(); bxSync();
+});
+$('bxRows').addEventListener('change', e => {
+  const el = e.target; if(el.getAttribute('data-k') !== 't') return; const r = BX.rows[+el.closest('tr').getAttribute('data-i')]; if(!r) return;
+  const c = bxFind(el.value);
+  if(c){ r.t = c[0]; r.l = c[1]; r.b = c[2]; r.h = c[3]; bxRemember(r.t); } else { r.t = 'Custom'; r.l = r.b = r.h = ''; }
+  bxDrawRows(); bxSync();
+});
+$('bxRows').addEventListener('input', e => {
+  const el = e.target, k = el.getAttribute('data-k'); if(!k || k === 't') return; const r = BX.rows[+el.closest('tr').getAttribute('data-i')]; if(!r) return;
+  const val = el.value.replace(k === 'n' || k === 'q' ? /[^0-9]/g : /[^0-9.]/g, ''); if(val !== el.value) el.value = val;
+  if(k === 'n'){ const n = parseInt(val, 10); if(!(n > 0)) return; r.n = Math.min(5000, n); }
+  else if(k === 'q') r.q = val ? parseInt(val, 10) : '';
+  else { r[k] = val; el.classList.toggle('bad', !(parseFloat(val) > 0)); }
+  bxSync();
+});
+$('bxRows').addEventListener('focusout', e => { if(e.target.getAttribute('data-k') === 'n') bxDrawRows(); });
+$('bxMm').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if(!b) return;
+  if(b.getAttribute('data-a') === 'use'){ BX.manual = false; bxSync(); }
+  else { const d = bxTotalField() - bxSum(); if(d > 0 && BX.rows.length){ BX.rows[BX.rows.length - 1].n += d; bxDrawRows(); } bxSync(); }
+});
+$('f_totalpkg').addEventListener('input', e => { if(e.isTrusted){ BX.manual = true; } bxDraw(); });
+/* preview popup */
+function pvOpen(){ PV.i = 1; $('pvModal').hidden = false; render(); }
+function pvClose(){ $('pvModal').hidden = true; }
+$('bxPvBtn').addEventListener('click', pvOpen);
+$('pvClose').addEventListener('click', pvClose); $('pvClose2').addEventListener('click', pvClose);
+$('pvModal').addEventListener('click', e => { if(e.target.id === 'pvModal') pvClose(); });
+$('pvPrev').addEventListener('click', () => { PV.i--; render(); });
+$('pvNext').addEventListener('click', () => { PV.i++; render(); });
+$('pvDots').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if(b){ PV.i = +b.getAttribute('data-i'); render(); } });
+$('pvDl').addEventListener('click', () => { pvClose(); $('printBtn').click(); });
+document.addEventListener('keydown', e => { if($('pvModal').hidden) return; if(e.key === 'Escape') pvClose(); if(e.key === 'ArrowLeft' && !$('pvPrev').disabled){ PV.i--; render(); } if(e.key === 'ArrowRight' && !$('pvNext').disabled){ PV.i++; render(); } });
+/* reset and reload keep the Boxes section in step */
+resetAll = (o => function(){ const r = o.apply(this, arguments); bxClear(); return r; })(resetAll);
+fillFormFrom = (o => async function(v){ const r = await o.apply(this, arguments); if(v && !v.intl){ BX.rows = bxRowsOf(v).map(x => Object.assign({}, x, { q: x.q || '' })); BX.manual = false; if(!BX.rows.length && v.totalpkg) BX.manual = true; bxDrawRows(); bxDraw(); render(); } return r; })(fillFormFrom);
+bxDrawRows(); bxDraw();
+</script>
 </body>
 </html>
