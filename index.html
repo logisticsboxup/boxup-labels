@@ -7305,10 +7305,11 @@ function bxSync(){   // Total boxes follows the Boxes section unless the user ty
 }
 function bxAdd(t){
   const c = bxFind(t);
-  if(t !== 'Custom'){ const ex = BX.rows.find(r => r.t === t); if(ex){ ex.n++; bxRemember(t); bxDrawRows(); bxSync(); return; } }
+  // the same box type again = a new row (same box, different qty per box)
   BX.rows.push(c ? { t, l: c[1], b: c[2], h: c[3], n: 1, q: '' } : { t: 'Custom', l: '', b: '', h: '', n: 1, q: '' });
   bxRemember(t); bxDrawRows(); bxSync();
   if(t === 'Custom') setTimeout(() => { const ins = document.querySelectorAll('#bxRows tr:last-child .bx-cz input'); if(ins[0]) ins[0].focus(); }, 30);
+  else if(BX.rows.filter(r => r.t === t).length > 1) setTimeout(() => { const q = document.querySelector('#bxRows tr:last-child .bx-q'); if(q) q.focus(); }, 30);
 }
 function bxOpts(sel){ return BX_CAT.map(g => `<optgroup label="${g.g}">` + g.items.map(x => `<option${x[0] === sel ? ' selected' : ''}>${x[0]}</option>`).join('') + '</optgroup>').join('') + `<option value="Custom"${sel === 'Custom' ? ' selected' : ''}>Custom size</option>`; }
 function bxDrawRows(){
@@ -7326,7 +7327,7 @@ function bxDraw(){
   const s = bxSum(), tot = bxTotalField(), qt = BX.rows.reduce((a, r) => a + ((+r.q || 0) * (r.n || 0)), 0);
   const qtTxt = BX.rows.filter(r => +r.q).map(r => `${r.n}×${+r.q}`).join(' + ');
   const ok = BX.rows.length && s === tot;
-  $('bxSum').innerHTML = `<div><small>Total boxes</small><b>${s}</b></div><div><small>Box types</small><b>${BX.rows.length}</b></div>${qt ? `<div><small>Total qty</small><b>${qt} pcs</b><i>${esc(qtTxt)}</i></div>` : ''}` +
+  $('bxSum').innerHTML = `<div><small>Total boxes</small><b>${s}</b></div><div><small>Box types</small><b>${new Set(BX.rows.map(r => r.t === "Custom" ? [r.l, r.b, r.h].join("x") : r.t)).size}</b></div>${qt ? `<div><small>Total qty</small><b>${qt} pcs</b><i>${esc(qtTxt)}</i></div>` : ''}` +
     (!BX.rows.length ? '<span class="no">&#9888; Add at least one box to download the label</span>' : ok ? `<span class="ok">&#10003; Total boxes = ${s}${BX.manual ? '' : ' (auto)'}</span>` : '<span class="no">&#9888; Does not match Total boxes</span>');
   const mm = $('bxMm');
   if(BX.rows.length && s !== tot){
