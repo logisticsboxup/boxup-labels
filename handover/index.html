@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BoxUp Logistics Tools · Tech Handover</title>
+<link rel="icon" href="../favicon.png">
+<style>
+:root{--forest:#1f3a2b;--gold:#c9a227;--cream:#f7f4ec;--line:#e2dccb;--muted:#6b6b5f}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 Inter,system-ui,Segoe UI,Arial,sans-serif;background:var(--cream);color:#1d1d1b}
+header{background:var(--forest);color:#fff;padding:26px 28px}header small{color:var(--gold);letter-spacing:.14em;font-weight:700;font-size:11px}
+h1{margin:4px 0 6px;font:600 26px Georgia,serif}header p{margin:0;color:#d9e2dc;max-width:820px}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+h2{font:600 19px Georgia,serif;color:var(--forest);margin:28px 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#efeadb;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#4a4a40}
+td b{color:var(--forest)}td .d{color:var(--muted);font-size:12.5px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+a.b,button.b{border:1px solid var(--forest);background:#fff;color:var(--forest);border-radius:6px;padding:5px 10px;font:600 12px inherit;cursor:pointer;text-decoration:none;white-space:nowrap}
+button.b.p{background:var(--forest);color:#fff}button.b:disabled{opacity:.5;cursor:default}
+code{background:#f1eee4;padding:1px 5px;border-radius:4px;font-size:12.5px;word-break:break-all}
+ol li,ul li{margin:4px 0}
+#viewer{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+#viewer.on{display:flex}#viewer .box{background:#fff;border-radius:10px;width:min(1100px,100%);height:min(86vh,900px);display:flex;flex-direction:column}
+#viewer .top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}#viewer .top b{flex:1}
+#viewer pre{margin:0;flex:1;overflow:auto;padding:14px;font:12px/1.45 Consolas,monospace;background:#fbfaf6;white-space:pre}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--forest);color:#fff;padding:9px 16px;border-radius:8px;display:none;z-index:10}
+.note{color:var(--muted);font-size:12.5px}
+</style></head><body>
+<header><small>BOXUP LUXURY GIFTING · LOGISTICS</small><h1>Logistics Tools: Tech Handover for Office OS</h1>
+<p>Every logistics tool, its live link and its full source code. Use <b>Copy code</b> to copy a tool's complete HTML, or <b>Download</b> to save it. Owner: Prajwal Patil, logistics@boxupgifting.com.</p></header>
+<main>
+<h2>Tools</h2>
+<table><thead><tr><th>Tool</th><th>Repo / file</th><th>Code</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="note">Each tool is one self-contained <code>index.html</code> (HTML, CSS and JavaScript together), published with GitHub Pages from the <code>main</code> branch. Code is loaded live from GitHub, so this page always shows the latest version.</p>
+
+<h2>Backend</h2>
+<div class="card"><ul>
+<li>All pages call one <b>Google Apps Script web app</b> with an <code>action</code> parameter (GET/POST). Web app URL used by the pages:<br><code>https://script.google.com/macros/s/AKfycbxkWlpzmubWJwgFQF7cCDAegDHDFpst-j2AnoLVrk3rVnZL9CuOukEIC_GR43gUlL7e/exec</code></li>
+<li><b>Main actions:</b> label log and AWB pools (Label Generator), order lookup and tracking (Order Tracker, Dashboard), <code>acct</code> (Accounts), <code>pt</code> (Porter dispatch), gate scan and today list (Security Gate), POD upload (Partner page).</li>
+<li><b>Google Sheets:</b> Label Log (every printed label; source for tracker, dashboard and accounts), AWB pool tabs (Shree Anjani, Mark Express), Accounts columns.</li>
+<li><b>External APIs:</b> Shiprocket (orders, booking, rates, tracking) and courier tracking. API logins are kept in the Apps Script project, not in the pages.</li>
+<li><b>Limit:</b> Google's daily UrlFetch quota. When it runs out, Shiprocket rates, tracking and booking pause until the next day.</li>
+<li>The Apps Script code and the Sheets are shared separately from Google (Editor access). Ask logistics@boxupgifting.com.</li>
+</ul></div>
+
+<h2>Adding a tool to Office OS</h2>
+<div class="card"><ol>
+<li><b>Quickest:</b> open the live link inside Office OS (an iframe or a tab), the same way the BoxUp Logistics app does. Updates from logistics then show automatically.</li>
+<li><b>Copy in:</b> Copy code, paste it as one page in Office OS. It keeps calling the same backend URL, so data stays shared with logistics.</li>
+<li><b>Deeper:</b> call the Apps Script web app from Office OS screens directly (sales raise dispatch requirements, logistics sees them on a schedule).</li>
+<li>Images such as <code>logo-green.png</code> and <code>favicon.png</code> sit next to each <code>index.html</code> in the repo; copy them too or change their paths.</li>
+</ol></div>
+</main>
+<div id="viewer"><div class="box"><div class="top"><b id="vt"></b><button class="b p" id="vc">Copy code</button><button class="b" id="vx">Close</button></div><pre id="vp"></pre></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const U='logisticsboxup';
+const T=[
+ ['BoxUp Logistics app (hub)','Tabbed shell that opens every tool; Dashboard first, then Home','boxup-labels','logistics/index.html','https://logisticsboxup.github.io/boxup-labels/logistics/'],
+ ['Logistics Dashboard','Live KPIs and courier table, Shiprocket grouped','boxup-dashboard','index.html','https://logisticsboxup.github.io/boxup-dashboard/'],
+ ['Shipping Label Generator','Labels, bulk upload, boxes, AWB pools, Shiprocket booking, Porter, Bus, Dedicated vehicle','boxup-labels','index.html','https://logisticsboxup.github.io/boxup-labels/'],
+ ['Order Tracker','Shipment lookup, tracking, POD, reship, courier price update','boxup-sales','index.html','https://logisticsboxup.github.io/boxup-sales/'],
+ ['Accounts','Dispatch pricing per courier and box, rate cards, zones, ledger, Excel export','boxup-accounts','index.html','https://logisticsboxup.github.io/boxup-accounts/'],
+ ['Security Gate','Gate label scanning, Porter vehicle capture','boxup-gate','index.html','https://logisticsboxup.github.io/boxup-gate/'],
+ ['Partner page','Courier partners update status and upload PODs','boxup-partner','index.html','https://logisticsboxup.github.io/boxup-partner/'],
+ ['Company tracking','Client companies see only their own orders','boxup-track','index.html','https://logisticsboxup.github.io/boxup-track/'],
+ ['Mark Express','Mark Express courier page','boxup-markexpress','index.html','https://logisticsboxup.github.io/boxup-markexpress/'],
+ ['BoxUp Hub','Earlier front page linking the tools','boxup-hub','index.html','https://logisticsboxup.github.io/boxup-hub/']
+];
+const $=id=>document.getElementById(id);
+const raw=(r,f)=>`https://raw.githubusercontent.com/${U}/${r}/main/${f}`;
+const cache={};
+async function get(r,f){const k=r+'/'+f; if(cache[k]) return cache[k]; const res=await fetch(raw(r,f)+'?t='+Date.now()); if(!res.ok) throw new Error('HTTP '+res.status); return cache[k]=await res.text();}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2200);}
+async function copy(txt){try{await navigator.clipboard.writeText(txt);return true}catch(e){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}}
+$('rows').innerHTML=T.map((t,i)=>`<tr><td><b>${t[0]}</b><div class="d">${t[1]}</div></td>
+<td><a href="https://github.com/${U}/${t[2]}" target="_blank">${t[2]}</a> / <code>${t[3]}</code><div class="d" id="sz${i}"></div></td>
+<td><div class="btns"><a class="b" href="${t[4]}" target="_blank">Open live</a><button class="b" data-v="${i}">View code</button><button class="b p" data-c="${i}">Copy code</button><button class="b" data-d="${i}">Download</button></div></td></tr>`).join('');
+let cur=null;
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ const i=b.dataset.v??b.dataset.c??b.dataset.d; if(i===undefined) return; const t=T[i];
+ const was=b.textContent; b.disabled=true; b.textContent='Loading…';
+ try{const s=await get(t[2],t[3]); $('sz'+i).textContent=(s.length/1024).toFixed(0)+' KB · '+s.split('\n').length+' lines';
+  if(b.dataset.c!==undefined){toast((await copy(s))?t[0]+' code copied':'Copy blocked, use Download');}
+  else if(b.dataset.d!==undefined){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/html'}));a.download=t[2]+(t[3].includes('/')?'-'+t[3].split('/')[0]:'')+'-index.html';a.click();}
+  else{cur=s;$('vt').textContent=t[0]+' · '+t[2]+'/'+t[3];$('vp').textContent=s;$('viewer').classList.add('on');}
+ }catch(err){toast('Could not load code: '+err.message);}
+ b.disabled=false; b.textContent=was;});
+$('vx').onclick=()=>$('viewer').classList.remove('on');
+$('vc').onclick=async()=>toast((await copy(cur))?'Code copied':'Copy blocked, use Download');
+</script></body></html>
