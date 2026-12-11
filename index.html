@@ -164,6 +164,14 @@
 
   /* ---------- TRACKING PER BOX ---------- */
   .trk-all-box .trk-all{display:flex !important;align-items:center;gap:9px;margin:0 !important;height:34px;padding:0 10px;border:1px solid #d8d2c0;border-radius:6px;background:#fff;cursor:pointer;}
+  .trk-on{display:flex !important;align-items:center;gap:6px;}
+  .trk-on input{width:15px;height:15px;margin:0;accent-color:var(--forest);cursor:pointer;}
+  body:not(.trk-opt) .trk-on input{display:none;}
+  .trk-offnote{display:none;font-size:11px;color:var(--muted);padding:9px 10px;border:1px dashed #d8d2c0;border-radius:6px;background:#faf8f2;}
+  body.trk-off #awbWrap,body.trk-off #awbNote,body.trk-off .trk-all-box{display:none !important;}
+  body.trk-off .trk-offnote{display:block;}
+  .doc-f{display:none;}
+  body.is-docs .doc-f{display:block;}
   .trk-all input{width:16px;height:16px;accent-color:var(--forest);margin:0;flex:0 0 auto;}
   .trk-all span{display:flex;flex-direction:column;line-height:1.2;min-width:0;}
   .trk-all b{font-size:12px;color:#4b493f;}
@@ -778,6 +786,10 @@
   .tracking-box .trk-id{font-size:12px;font-weight:800;line-height:1.15;word-break:break-all;color:#111;}
   .tracking-box .trk-bc{display:block;width:100%;height:1.15cm;margin-top:2px;}
   .tracking-box .trk-link{font-size:7.5px;font-weight:600;line-height:1.2;word-break:break-all;color:#111;}
+  .trk-docs{font-size:9.5px;font-weight:600;line-height:1.35;width:100%;text-align:center;word-break:break-word;}
+  .trk-docs b{font-weight:800;}
+  .tracking-box .trk-docs.sep{border-top:1px solid #111;padding-top:3px;margin-top:2px;}
+  .blk12-right.has-docs .logo-mini{flex-basis:2.3cm;}
   .shiptype{margin-top:auto;font-family:'Inter';font-size:10.5px;text-align:center;font-weight:600;}
   .shiptype b{border:1px solid #111;padding:1px 6px;margin-left:3px;display:inline-block;}
 
@@ -1157,6 +1169,8 @@
               <option value="sr">Shiprocket (book)</option>
               <option value="porter">Porter</option>
               <option value="inhouse">In-house delivery</option>
+              <option value="bus">Bus</option>
+              <option value="dv">Dedicated vehicle</option>
               <option value="other" selected>Other</option>
             </select>
             <input type="text" id="f_courier" placeholder="Courier name" autocomplete="off">
@@ -1197,13 +1211,16 @@
             <option value="Express Ground">Express Ground</option>
           </select></div>
 
-        <div class="field"><label>Tracking ID <span class="opt" id="trkLabelNote">(optional)</span></label>
+        <div class="field"><label class="trk-on"><input type="checkbox" id="f_trkOn" checked><span>Tracking ID</span> <span class="opt" id="trkLabelNote">(optional)</span></label>
           <div class="awb-wrap" id="awbWrap">
             <button type="button" class="awb-nav" id="awbPrev" title="Previous free AWB" hidden>&#9664;</button>
             <input type="text" id="f_trackid" placeholder="AWB / tracking no." autocomplete="off">
             <button type="button" class="awb-nav" id="awbNext" title="Next free AWB" hidden>&#9654;</button>
           </div>
-          <div class="awb-note" id="awbNote"></div></div>
+          <div class="awb-note" id="awbNote"></div><div class="trk-offnote">Not printed on the label. Tick to add</div></div>
+        <div class="field doc-f"><label>LR no. <span class="opt">(optional)</span></label><input type="text" id="f_lrno" placeholder="LR number" autocomplete="off"></div>
+        <div class="field doc-f"><label>Invoice no. <span class="req">*</span></label><input type="text" id="f_invno" placeholder="Invoice number" autocomplete="off"></div>
+        <div class="field doc-f"><label>E-way bill no. <span class="opt">(if any)</span></label><input type="text" id="f_ewayno" placeholder="E-way bill number" autocomplete="off"></div>
         <div class="field s2 trk-all-box"><label>&nbsp;</label>
           <div class="trk-opts">
             <label class="trk-all" id="trkAllWrap"><input type="checkbox" id="f_trkAll">
@@ -2044,6 +2061,7 @@ function buildLabelHTML(v, boxIndex, cat){
   let landmarkRow = v.landmark ? `<div class="kv"><span class="k">Landmark:</span><span class="v">${esc(v.landmark)}</span></div>` : '';
 
   const printDate = v.shipDate || new Date().toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric'});
+  const docsHTML = courierHasDocs(v.courier) ? [['LR no.', v.lrno], ['Invoice', v.invno], ['E-way', v.ewayno]].filter(x=>x[1]).map(x=>x[0] + ': <b>' + esc(x[1]) + '</b>').join('<br>') : '';
   const hubSender = hubSenderHTML(v.intl), hubD = hubLabelDetails(), fest = typeof v.labelNote === 'string' ? v.labelNote.trim().toUpperCase() : hubFestText();   // labelNote: this label only (Reship)
 
   return `
@@ -2064,14 +2082,15 @@ function buildLabelHTML(v, boxIndex, cat){
         <div class="kv"><span class="k">State:</span><span class="v">${stateLine}</span></div>
         <div class="kv"><span class="k">Phone:</span><span class="v">${phoneLine}</span></div>`}
       </div>
-      <div class="blk12-right">
+      <div class="blk12-right${docsHTML ? ' has-docs' : ''}">
         <div class="logo-mini"><img src="${LOGO_SRC}" alt="BoxUp"></div>
         <div class="courier-stack">
           ${v.intl ? '' : `<div class="courier-box">${v.courier ? esc(v.courier) : 'Courier Service Name'}</div>`}
-          ${v.intl ? '' : `<div class="tracking-box">
-            <div class="trk-label">Tracking ID</div>
+          ${v.intl || (v.trkOn === false && !docsHTML) ? '' : `<div class="tracking-box">
+            ${v.trkOn === false ? '' : `<div class="trk-label">Tracking ID</div>
             ${trkFor(v, boxIndex).id ? `<div class="trk-id">${esc(trkFor(v, boxIndex).id)}</div>` : ''}
-            ${(isMX(v.courier) || isSA(v.courier)) && trkFor(v, boxIndex).id ? `<svg class="trk-bc" data-code="${esc(trkFor(v, boxIndex).id)}"></svg>` : ''}
+            ${(isMX(v.courier) || isSA(v.courier)) && trkFor(v, boxIndex).id ? `<svg class="trk-bc" data-code="${esc(trkFor(v, boxIndex).id)}"></svg>` : ''}`}
+            ${docsHTML ? `<div class="trk-docs${v.trkOn === false ? '' : ' sep'}">${docsHTML}</div>` : ''}
           </div>`}
           ${v.intl ? '' : `<div class="shiptype">Type:<b>${esc(v.shiptype)}</b></div>`}
         </div>
@@ -2234,6 +2253,10 @@ function collect(){
     trackid: $('f_trackid').value.trim(),
     trackPer: null,
     trkAllLabels: $('f_trkAll').checked,
+    trkOn: trkOptional() ? $('f_trkOn').checked : true,
+    lrno: courierIsDocs() ? $('f_lrno').value.trim() : '',
+    invno: courierIsDocs() ? $('f_invno').value.trim() : '',
+    ewayno: courierIsDocs() ? $('f_ewayno').value.trim() : '',
     awbSeries: seriesActive(),
     mode: $('f_mode').value,
     orderid: $('f_orderid').value.trim(),
@@ -2253,6 +2276,7 @@ function validate(v){
   if(!phoneValid({ dial: v.phoneDial || '91', number: v.phone || '' })) missing.push((v.phoneDial||'91')==='91' ? 'Phone (10 digits)' : 'Phone');
   if(!v.address) missing.push('Address');
   if(!v.pincode || v.pincode.length!==6) missing.push('Pincode (6 digits)');
+  if(courierHasDocs(v.courier) && !v.invno) missing.push('Invoice no.');
   const note = $('validation_note');
   if(missing.length){
     note.innerHTML = '<b style="color:#9E2B25">Missing / invalid:</b> ' + missing.join(', ');
@@ -3223,7 +3247,7 @@ function boxCountNow(){
   return Math.min(5000, Math.max(1, parseInt($('f_totalpkg').value||'1',10) || 1));
 }
 
-function setTrkInForm(v){ $('f_trkAll').checked = v.trkAllLabels === true; $('f_awbSeries').checked = !!v.awbSeries; updateTrkHint(); updateSeriesUI(); }
+function setTrkInForm(v){ $('f_trkOn').checked = v.trkOn !== false; ['lrno','invno','ewayno'].forEach(k=>{ $('f_'+k).value = v[k] || ''; }); trkOnUI(); $('f_trkAll').checked = v.trkAllLabels === true; $('f_awbSeries').checked = !!v.awbSeries; updateTrkHint(); updateSeriesUI(); }
 
 /* AWB series only makes sense for Shree Anjani with 2+ boxes */
 function seriesAvailable(){ return typeof courierIsSA === 'function' && courierIsSA() && boxCountNow() > 1; }
@@ -3252,6 +3276,8 @@ function updateTrkHint(){
   $('trkAllHint').textContent = $('f_trkAll').checked ? 'Now: every label. Untick for first label only' : 'Now: first label only. Tick to print on every label';
 }
 $('f_trkAll').addEventListener('change', ()=>{ updateTrkHint(); render(); });
+$('f_trkOn').addEventListener('change', ()=>{ trkOnUI(); render(); });
+['f_lrno','f_invno','f_ewayno'].forEach(id => $(id).addEventListener('input', ()=>render()));
 
 /* "AWB1, AWB2, AWB3" in one sheet cell -> one per box. A single value applies to all boxes. */
 function splitList(x){ return cellText(x).split(/[,;\n]+/).map(t=>t.trim()).filter(Boolean); }
@@ -3862,7 +3888,7 @@ function newBatchId(){ return 'B-' + Date.now().toString(36) + Math.random().toS
 /* the order exactly as printed, saved in the log so the PDF can be rebuilt later */
 function labelSnapshot(v){
   const keep = ['sender','name','company','phone','phoneDial','alt','address','landmark','pincode','city','state','shiptype','courier',
-    'trackid','trkAllLabels','mode','orderid','totalpkg','hubcode','hubManual','shipDate','awbSeries','trackPer','intl','country','countryIso','phoneText','pDate','pTime','pVeh','pPay','pMap','pQR','sr','pOrder','pDriver','pDPhone','box','sp','oneLabel','boxes'];
+    'trackid','trkAllLabels','trkOn','lrno','invno','ewayno','mode','orderid','totalpkg','hubcode','hubManual','shipDate','awbSeries','trackPer','intl','country','countryIso','phoneText','pDate','pTime','pVeh','pPay','pMap','pQR','sr','pOrder','pDriver','pDPhone','box','sp','oneLabel','boxes'];
   const o = {}; keep.forEach(k=>{ if(v[k] !== undefined && v[k] !== '' && v[k] !== null) o[k] = v[k]; });
   return o;
 }
@@ -3941,17 +3967,35 @@ var saPrinted = false;  // the AWB on screen was just printed for this order
 function courierIsSA(){ return $('f_courierSel').value === 'sa' || $('f_courierSel').value === 'mx'; }
 function courierIsSR(){ return $('f_courierSel').value === 'sr'; }
 function courierIsPorter(){ return $('f_courierSel').value === 'porter' || $('f_courierSel').value === 'inhouse'; }
-function courierValue(){ return courierIsSR() ? ((window.SRB && SRB.pick && srShort(SRB.pick.name)) || 'Shiprocket') : courierIsSA() ? poolName() : $('f_courierSel').value === 'inhouse' ? 'In-house' : courierIsPorter() ? 'Porter' : $('f_courier').value.trim(); }
+function isBus(c){ return /^\s*bus\b/i.test(String(c||'')); }
+function isDV(c){ return /^\s*dedicated\s*vehicle\b/i.test(String(c||'')); }
+function courierHasDocs(c){ return isBus(c) || isDV(c); }
+function courierStrip(c){ return String(c||'').replace(/^\s*(bus|dedicated\s*vehicle)\b\s*[·:\-]?\s*/i, ''); }
+function courierIsDocs(){ const k = $('f_courierSel').value; return k === 'bus' || k === 'dv'; }
+function trkOptional(){ const k = $('f_courierSel').value; return k === 'other' || k === 'bus' || k === 'dv'; }
+function trkOnUI(){
+  const opt = trkOptional(), k = $('f_courierSel').value;
+  if(!opt) $('f_trkOn').checked = true;
+  document.body.classList.toggle('trk-opt', opt);
+  document.body.classList.toggle('trk-off', !$('f_trkOn').checked);
+  document.body.classList.toggle('is-docs', courierIsDocs());
+  $('f_courier').placeholder = k === 'bus' ? 'Travels name' : k === 'dv' ? 'Vehicle, e.g. Tata Ace KA 05 AB 1234' : 'Courier name';
+}
+function courierValue(){ const k = $('f_courierSel').value, nm = $('f_courier').value.trim();
+  if(k === 'bus') return 'Bus' + (nm ? ' · ' + nm : '');
+  if(k === 'dv') return 'Dedicated vehicle' + (nm ? ' · ' + nm : '');
+  return courierIsSR() ? ((window.SRB && SRB.pick && srShort(SRB.pick.name)) || 'Shiprocket') : courierIsSA() ? poolName() : $('f_courierSel').value === 'inhouse' ? 'In-house' : courierIsPorter() ? 'Porter' : $('f_courier').value.trim(); }
 function saAutoPicked(){ return courierIsSA() && !saManual && !!$('f_trackid').value.trim(); }
 
 function setCourierFromValue(c, keepTracking){
-  $('f_courierSel').value = isSA(c) ? 'sa' : isMX(c) ? 'mx' : isInHouse(c) ? 'inhouse' : isPorter(c) ? 'porter' : 'other';
-  if(!isPool(c) && !isPorter(c)) $('f_courier').value = c || '';
+  $('f_courierSel').value = isSA(c) ? 'sa' : isMX(c) ? 'mx' : isInHouse(c) ? 'inhouse' : isPorter(c) ? 'porter' : isBus(c) ? 'bus' : isDV(c) ? 'dv' : 'other';
+  if(!isPool(c) && !isPorter(c)) $('f_courier').value = courierHasDocs(c) ? courierStrip(c) : (c || '');
   saManual = !!(keepTracking && $('f_trackid').value.trim());
   applyCourierUI();
 }
 
 function applyCourierUI(){
+  trkOnUI();
   const sa = courierIsSA();
   if(typeof updateSeriesUI === 'function') updateSeriesUI();
   $('courierPick').classList.toggle('sa', sa);
@@ -5673,6 +5717,7 @@ function resetAll(){
   if(courierIsSA()) loadSaFree();   // fresh list, in case others printed meanwhile
   applyCourierUI();
   $('f_trkAll').checked = false; updateTrkHint();
+  $('f_trkOn').checked = true; ['f_lrno','f_invno','f_ewayno'].forEach(id=>{ $(id).value = ''; }); trkOnUI();
   $('f_awbSeries').checked = false; updateSeriesUI();
   updatePhonePlaceholder();
   $('bulkStatus').innerHTML = ''; $('logStatus').innerHTML = '';
