@@ -151,7 +151,7 @@ const APPS = [
   { id:'reports', name:'Reports / MIS',   short:'Reports',      sub:'daily · monthly',        ic:'&#128202;', bg:'#4a4a4a,#1c1c1c', page:'reports' },
   { id:'users',   name:'Users & AWBs',    short:'Users & AWBs', sub:'access · dockets',       ic:'&#128101;', bg:'#b08a3c,#7a5c1e', url:'boxup-labels/#open=qaUsers' },
   { id:'dcc',     name:'Dispatch Control',short:'Dispatch',     sub:'daily dispatch tasks',   ic:'&#128203;', bg:'#3b6ea8,#244a78', url:'boxup-labels/dispatch/' },
-  { id:'dash',    name:'Logistics Dashboard', short:'Dashboard', sub:'all status · couriers', ic:'&#128202;', bg:'#1e7b3c,#0f4a24', url:'boxup-labels/logistics/dashboard/' },
+  { id:'dash',    name:'Logistics Dashboard', short:'Dashboard', sub:'all status · couriers', ic:'&#128202;', bg:'#1e7b3c,#0f4a24', url:'boxup-dashboard/' },
   { id:'gatedash',name:'Security Dashboard', short:'Gate dash', sub:'what left · what is inside', ic:'&#128737;', bg:'#8a6a2f,#5c4519', url:'boxup-labels/logistics/security/' },
   { id:'sheet',   name:'Log Sheet',       short:'Log Sheet',    sub:'Google Sheet',           ic:'&#128209;', bg:'#2fae6a,#188038', ext:SHEET },
   { id:'accounts',name:'Accounts',        short:'Accounts',     sub:'dispatch cost · rates',  ic:'&#8377;',   bg:'#2f6b45,#17321f', url:'boxup-accounts/' },
@@ -213,7 +213,7 @@ function counts(){
 }
 
 /* ---------- navigation: tabs on a computer, one page at a time on a phone ---------- */
-let CUR = 'home'; const OPEN = ['home']; const FRAMES = {};
+let CUR = 'dash'; const OPEN = ['dash', 'home']; const FRAMES = {};   // the Logistics Dashboard is the first tab and opens first; Home is second
 function go(id, push){
   if (id === 'scan') { openApp('partner', '#scan'); return; }
   const a = appBy(id); if (!a) return;
@@ -224,7 +224,7 @@ function go(id, push){
   draw();
 }
 function openApp(id, hash){ const a = appBy(id); if (hash && a && a.url) { if (FRAMES[id]) { FRAMES[id].remove(); delete FRAMES[id]; } a._hash = hash; } go(id); }
-function closeTab(id){ const i = OPEN.indexOf(id); if (i > 0) OPEN.splice(i, 1); if (FRAMES[id]) { FRAMES[id].remove(); delete FRAMES[id]; } if (CUR === id) { CUR = OPEN[Math.max(0, i - 1)] || 'home'; } draw(); }
+function closeTab(id){ if (id === 'dash' || id === 'home') return; const i = OPEN.indexOf(id); if (i > 1) OPEN.splice(i, 1); if (FRAMES[id]) { FRAMES[id].remove(); delete FRAMES[id]; } if (CUR === id) { CUR = OPEN[Math.max(0, i - 1)] || 'home'; } draw(); }
 window.addEventListener('popstate', e => { const v = (e.state && e.state.v) || 'home'; CUR = v; if (!OPEN.includes(v)) OPEN.push(v); draw(); });
 function draw(){
   const a = appBy(CUR) || CORE.home;
@@ -233,7 +233,7 @@ function draw(){
   $('bk').hidden = CUR === 'home';
   $('rf').hidden = !a.url;
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.go === CUR || (b.dataset.go === 'scan' && CUR === 'partner')));
-  $('tabs').innerHTML = OPEN.map(id => { const x = appBy(id); return `<button data-t="${id}" class="${id === CUR ? 'on' : ''}">${id === 'home' ? '&#127968; Home' : (x.ic.length < 3 ? x.ic + ' ' : x.ic + ' ') + esc(x.short || x.name)}${id === 'home' ? '' : `<i data-x="${id}">&#10005;</i>`}</button>`; }).join('');
+  $('tabs').innerHTML = OPEN.map(id => { const x = appBy(id); return `<button data-t="${id}" class="${id === CUR ? 'on' : ''}">${id === 'home' ? '&#127968; Home' : (x.ic.length < 3 ? x.ic + ' ' : x.ic + ' ') + esc(x.short || x.name)}${id === 'home' || id === 'dash' ? '' : `<i data-x="${id}">&#10005;</i>`}</button>`; }).join('');
   const main = $('main');
   [...main.children].forEach(c => c.hidden = true);
   if (a.url) {
@@ -440,7 +440,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { up
 
 /* ---------- start ---------- */
 const start = (location.hash || '').slice(1);
-history.replaceState({ v: 'home' }, '', location.pathname);
+history.replaceState({ v: CUR }, '', location.pathname);
 draw(); loadData(false);
 if (start && appBy(start)) go(start);
 setInterval(() => { if (!document.hidden) loadData(true); }, 5 * 60000);
