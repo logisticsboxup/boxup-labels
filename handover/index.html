@@ -65,8 +65,8 @@ const T=[
  ['Partner page','Courier partners update status and upload PODs','boxup-partner','index.html','https://logisticsboxup.github.io/boxup-partner/'],
  ['Company tracking','Client companies see only their own orders','boxup-track','index.html','https://logisticsboxup.github.io/boxup-track/'],
  ['Mark Express','Mark Express courier page','boxup-markexpress','index.html','https://logisticsboxup.github.io/boxup-markexpress/'],
- ['BoxUp Hub','Earlier front page linking the tools','boxup-hub','index.html','https://logisticsboxup.github.io/boxup-hub/']
 ];
+const ZIP=[['BoxUp Logistics desktop app','Windows desktop app (Electron) that wraps the tools: main.js, preload.js, ui/, build scripts','boxup-hub']];
 const $=id=>document.getElementById(id);
 const raw=(r,f)=>`https://raw.githubusercontent.com/${U}/${r}/main/${f}`;
 const cache={};
@@ -75,7 +75,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';cle
 async function copy(txt){try{await navigator.clipboard.writeText(txt);return true}catch(e){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}}
 $('rows').innerHTML=T.map((t,i)=>`<tr><td><b>${t[0]}</b><div class="d">${t[1]}</div></td>
 <td><a href="https://github.com/${U}/${t[2]}" target="_blank">${t[2]}</a> / <code>${t[3]}</code><div class="d" id="sz${i}"></div></td>
-<td><div class="btns"><a class="b" href="${t[4]}" target="_blank">Open live</a><button class="b" data-v="${i}">View code</button><button class="b p" data-c="${i}">Copy code</button><button class="b" data-d="${i}">Download</button></div></td></tr>`).join('');
+<td><div class="btns"><a class="b" href="${t[4]}" target="_blank">Open live</a><button class="b" data-v="${i}">View code</button><button class="b p" data-c="${i}">Copy code</button><button class="b" data-d="${i}">Download</button></div></td></tr>`).join('') + ZIP.map(z=>`<tr><td><b>${z[0]}</b><div class="d">${z[1]}</div></td><td><a href="https://github.com/${U}/${z[2]}" target="_blank">${z[2]}</a> <div class="d">Several files, so download the whole repo</div></td><td><div class="btns"><a class="b" href="https://github.com/${U}/${z[2]}" target="_blank">Open repo</a><a class="b p" href="https://github.com/${U}/${z[2]}/archive/refs/heads/main.zip">Download ZIP</a></div></td></tr>`).join('');
 let cur=null;
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  const i=b.dataset.v??b.dataset.c??b.dataset.d; if(i===undefined) return; const t=T[i];
