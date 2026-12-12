@@ -2636,7 +2636,17 @@ function srBoxInit(){ try{ const b = JSON.parse(localStorage.getItem('boxup.srBo
 function srCalc(){ SRB.wt = Math.max(0.1, Number(SRB.wt) || 2); SRB.kg = Math.max(SRB.wt, srVol(SRB.box)); SRB.kg = Math.round(SRB.kg * 100) / 100; }
 function srDim(){ return { l: SRB.box.l, b: SRB.box.b, h: SRB.box.h }; }
 function srDimTxt(){ return SRB.box.l + '×' + SRB.box.b + '×' + SRB.box.h; }
-function srSetBox(x){ SRB.box = x; srCalc(); try{ localStorage.setItem('boxup.srBox', JSON.stringify({ g: x.g, n: x.n, wt: SRB.wt })); }catch(e){} SRB.pick = null; if($('srRes')) $('srRes').innerHTML = ''; srUI(); if(/^\d{6}$/.test($('f_pincode').value.trim())) srOpen(); }
+/* the Shiprocket box goes into 03 Boxes on the right (same box type): fills an empty Boxes section,
+   or swaps the row that had the previous Shiprocket box (a single row is always swapped; count and qty stay) */
+function srToBoxes(x, prev){
+  if(!window.BX || typeof bxFind !== 'function' || !courierIsSR() || !x) return;
+  const t = srBoxShort(x), c = bxFind(t); if(!c) return;
+  const pt = prev ? srBoxShort(prev) : '';
+  if(!BX.rows.length) BX.rows.push({ t, l: c[1], b: c[2], h: c[3], n: 1, q: '' });
+  else { let hit = false; BX.rows.forEach(r => { if(BX.rows.length === 1 || (pt && r.t === pt)){ Object.assign(r, { t, l: c[1], b: c[2], h: c[3] }); hit = true; } }); if(!hit) return; }
+  bxDrawRows(); bxSync();
+}
+function srSetBox(x){ const prev = SRB.box; SRB.box = x; srToBoxes(x, prev); srCalc(); try{ localStorage.setItem('boxup.srBox', JSON.stringify({ g: x.g, n: x.n, wt: SRB.wt })); }catch(e){} SRB.pick = null; if($('srRes')) $('srRes').innerHTML = ''; srUI(); if(/^\d{6}$/.test($('f_pincode').value.trim())) srOpen(); }
 /* box picker: same look as "Add box" in 03 Boxes (all sizes at once, with search) */
 const srBoxShort = x => x.g.replace(/\s/g, '') + ' · ' + x.n;
 function srBoxMenu(anchor, onPick){
@@ -2667,6 +2677,8 @@ function srLogo(n){ const c = srShort(n); const m = { 'Blue Dart':['#1a5ea8','BL
 const srMoney = n => '₹' + (Number(n) || 0).toFixed(2);
 function srUI(){
   const on = courierIsSR(); $('srRow').hidden = !on;
+  if(on && !SRB.wasOn && window.BX && !BX.rows.length) setTimeout(() => srToBoxes(SRB.box), 0);   // Shiprocket chosen: its box fills 03 Boxes
+  SRB.wasOn = on;
   document.body.classList.toggle('is-sr', on);
   ['f_trackid','f_shiptype','f_mode'].forEach(id => { const f = $(id).closest('.field'); if(f) f.classList.add('hide-porter'); }); { const ta = $('trkAllWrap').closest('.field'); if(ta) ta.classList.add('hide-porter'); }
   if(on) $('f_shiptype').value = 'Forward';
