@@ -2708,6 +2708,15 @@ async function srOpen(force){
   }
   srModal(SRB.list);
 }
+/* expected pickup: Shiprocket's suppress_date (e.g. "Dec 13, 2026") shown as Today / Tomorrow / date, with the courier's cut-off time */
+function srPkTxt(x){
+  const raw = String(x.pickup || ''), d = /[a-z]{3}\s+\d{1,2},\s*\d{4}/i.test(raw) ? new Date(raw) : null;
+  if(!d || isNaN(d)){ return x.pksec > 0 ? 'Today' : 'Tomorrow'; }
+  const t0 = new Date(); t0.setHours(0,0,0,0); const dd = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - t0) / 86400000);
+  const day = dd === 0 ? 'Today' : dd === 1 ? 'Tomorrow' : d.toLocaleDateString('en-IN', { weekday:'short' });
+  const dt = d.toLocaleDateString('en-IN', { day:'2-digit', month:'short' });
+  return `<b style="font-weight:600">${day}</b><small style="display:block;color:#7b857e;font-size:11.5px">${dt}${x.cut && dd === 0 && x.pksec > 0 ? ' · before ' + esc(x.cut) : ''}</small>`;
+}
 function srModal(list, wait, err){
   let m = $('srModal'); if(!m){ m = document.createElement('div'); m.id = 'srModal'; document.body.appendChild(m); m.addEventListener('click', e => { if(e.target === m) m.remove(); }); }
   const pin = $('f_pincode').value.trim();
@@ -2725,7 +2734,7 @@ function srModal(list, wait, err){
       <div class="so">Sort <span class="srb-seg">${[['rec','Recommended'],['cheap','Cheapest'],['fast','Fastest']].map(([k, t]) => `<button type="button" data-sort="${k}" class="${SRB.sort === k ? 'on' : ''}">${t}</button>`).join('')}</span></div></div>
     <div class="srx-hdr"><span>Courier</span><span>Rating</span><span>Pickup</span><span>Delivery</span><span>Weight</span><span>Charges</span><span></span></div>
     <div class="srx-ls">${L.length ? L.map(x => `<div class="srx-it ${x.rec ? 'rec' : ''}"><div style="display:flex;gap:10px;align-items:center">${srLogo(x.name)}<div><span class="cn">${esc(x.name)}</span>${x.rec ? '<span class="tg">Recommended</span>' : ''}${cheapest && x.id === cheapest.id ? '<span class="tg c">Cheapest</span>' : ''}${fastest && x.id === fastest.id && !x.rec ? '<span class="tg f">Fastest</span>' : ''}<small>${mode(x) === 'air' ? 'Air' : 'Surface'}${x.minw ? ' · min ' + esc(x.minw) + ' kg' : ''}${x.rto ? ' · RTO ' + srMoney(x.rto) : ''}</small></div></div>
-      <div class="h"><span class="rt ${x.rating < 3.5 ? 'lo' : ''}">${x.rating ? x.rating.toFixed(1) : '–'}</span></div><div class="h">${x.pickup && x.pickup !== '0' ? esc(x.pickup) : 'Tomorrow'}</div><div>${esc(x.etd || (x.days ? x.days + ' days' : ''))}</div><div class="h">${SRB.kg} kg</div><div class="pr">${srMoney(x.rate)}</div><div><button type="button" class="go" data-id="${x.id}">Ship now</button></div></div>`).join('') : '<div class="srb-res bad" style="margin-top:10px">No couriers in this tab.</div>'}
+      <div class="h"><span class="rt ${x.rating < 3.5 ? 'lo' : ''}">${x.rating ? x.rating.toFixed(1) : '–'}</span></div><div class="h">${srPkTxt(x)}</div><div>${esc(x.etd || (x.days ? x.days + ' days' : ''))}</div><div class="h">${SRB.kg} kg</div><div class="pr">${srMoney(x.rate)}</div><div><button type="button" class="go" data-id="${x.id}">Ship now</button></div></div>`).join('') : '<div class="srb-res bad" style="margin-top:10px">No couriers in this tab.</div>'}
       <div class="srb-s">Charges as Shiprocket's API gives them for your account. The wallet is charged only when the AWB is assigned.</div></div></div></div>`;
   srSideWire(m);
   m.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { SRB.tab = b.dataset.tab; srModal(SRB.list); });
