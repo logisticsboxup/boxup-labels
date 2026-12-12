@@ -3977,6 +3977,7 @@ function isPool(c){ return isSA(c) || isMX(c); }
 function poolKey(){ return $('f_courierSel').value === 'mx' ? 'mx' : 'sa'; }
 function poolName(){ return poolKey() === 'mx' ? MX_NAME : SA_NAME; }
 var saPool = 'sa';      // which AWB list saFree holds
+var saReq = 0;          // newest AWB-list request: an older answer (other courier) is thrown away
 
 var saFree = null;        // [{awb, link}] free AWBs from the "Shree Anjani" tab
 var saIdx = 0;            // which free AWB the arrows point at
@@ -4033,7 +4034,7 @@ function applyCourierUI(){
   $('awbWrap').classList.toggle('sa', sa);
   $('awbPrev').hidden = !sa; $('awbNext').hidden = !sa;
   $('trkLabelNote').textContent = sa ? '(auto: ' + poolName() + ')' : '(optional)';
-  if(sa && saPool !== poolKey()){ saPool = poolKey(); saFree = null; saIdx = 0; saErr = ''; }
+  if(sa && saPool !== poolKey()){ saPool = poolKey(); saFree = null; saIdx = 0; saErr = ''; if(saAutoPicked()) $('f_trackid').value = ''; saLoading = false; }
   if(sa){
     if(saFree === null && !saLoading) loadSaFree();
     else if(!saManual && !$('f_trackid').value.trim()) pickSa(saIdx);
@@ -4068,9 +4069,11 @@ function updateAwbNote(){
 /* quietly re-read the free list (others may have printed meanwhile); keeps what is on screen */
 async function refreshSaList(){
   if(!logOn()) return;
+  const key = poolKey(), my = ++saReq;
   try{
-    const res = await fetch(LOG_URL + (LOG_URL.includes('?') ? '&' : '?') + 'action=awbs' + (poolKey() === 'mx' ? '&courier=mx' : '') + '&t=' + Date.now());
+    const res = await fetch(LOG_URL + (LOG_URL.includes('?') ? '&' : '?') + 'action=awbs' + (key === 'mx' ? '&courier=mx' : '') + '&t=' + Date.now());
     const data = await res.json();
+    if(my !== saReq || key !== poolKey() || key !== saPool) return;   // courier changed meanwhile: not this list
     if(data.ok){ saFree = data.free || []; saIdx = 0; saErr = ''; }
   }catch(e){ /* keep the local list */ }
   updateAwbNote();
@@ -4078,17 +4081,20 @@ async function refreshSaList(){
 
 async function loadSaFree(){
   if(!logOn()){ updateAwbNote(); return; }
+  const key = poolKey(), my = ++saReq;
   saLoading = true; saErr = ''; updateAwbNote();
+  let list = null, err = '';
   try{
-    const res = await fetch(LOG_URL + (LOG_URL.includes('?') ? '&' : '?') + 'action=awbs' + (poolKey() === 'mx' ? '&courier=mx' : '') + '&t=' + Date.now());
+    const res = await fetch(LOG_URL + (LOG_URL.includes('?') ? '&' : '?') + 'action=awbs' + (key === 'mx' ? '&courier=mx' : '') + '&t=' + Date.now());
     const data = await res.json();
     if(!data.ok) throw new Error(data.error || 'bad answer');
-    saFree = data.free || [];
-  }catch(err){
-    console.warn(err);
-    saFree = null;
-    saErr = 'Could not load AWBs (check internet). You can type one by hand';
-  }
+    list = data.free || [];
+  }catch(e){ console.warn(e); err = 'Could not load AWBs (check internet). You can type one by hand'; }
+  if(my !== saReq) return;                                              // a newer request is on its way
+  if(key !== poolKey() || key !== saPool){ saLoading = false; if(courierIsSA()) loadSaFree(); return; }   // courier changed: load the right list
+  // safety: Shree Anjani AWBs are 10 digits from 1989..., Mark Express 9 digits from 81...; never show one pool's AWBs under the other
+  if(list) list = list.filter(x => key === 'mx' ? !/^1989\d{6}$/.test(String(x.awb)) : !/^81\d{7}$/.test(String(x.awb)));
+  saFree = list; saErr = err;
   saLoading = false;
   if(courierIsSA() && !saManual) pickSa(0);
   updateAwbNote();
