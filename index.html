@@ -195,6 +195,9 @@
   .courier-pick.porter select{flex:1 1 auto !important;width:100% !important;color:#000;font-weight:800;}
   .courier-pick.porter input{display:none;}
   .courier-pick.srm select{flex:1 1 auto !important;width:100% !important;color:#4a2a99;font-weight:800;}.courier-pick.srm input{display:none;}
+  .courier-pick.dtm select{flex:1 1 auto !important;width:100% !important;color:#c8102e;font-weight:800;}.courier-pick.dtm input{display:none;}
+  .srbook-row.dtbook-row{border-color:#c8102e;background:#fff5f6;}
+  .is-dt .hide-porter{display:none !important;}
   .srbook-row{grid-column:1 / -1;border:2px solid #2fa65a;border-radius:12px;padding:10px 12px;background:#f3faf5;}
   .srb-h{display:flex;align-items:center;gap:10px;font-size:13.5px;flex-wrap:wrap}.srb-h b{font-size:14px}
   .srb-seg{display:inline-flex;gap:4px}.srb-seg button{border:1px solid #cfd8cf;background:#fff;border-radius:16px;padding:4px 11px;font-weight:700;font-size:12px;cursor:pointer}.srb-seg button.on{background:#16311F;color:#fff;border-color:#16311F}
@@ -1167,6 +1170,7 @@
               <option value="sa">Shree Anjani</option>
               <option value="mx">Mark Express</option>
               <option value="sr">Shiprocket (book)</option>
+              <option value="dt">DTDC (book)</option>
               <option value="porter">Porter</option>
               <option value="inhouse">In-house delivery</option>
               <option value="bus">Bus</option>
@@ -1198,6 +1202,13 @@
           <div class="srb-pick" id="srPick"><span>Type the 6-digit pincode: the courier list opens with live Shiprocket prices.</span><button type="button" id="srOpen">Choose courier</button></div>
           <div class="srb-s" id="srNote">The order is booked in your Shiprocket account when you press the button below. The AWB comes from Shiprocket and prints on the BoxUp label.</div>
           <div id="srRes"></div>
+        </div>
+        <div class="field s3 srbook-row dtbook-row" id="dtRow" hidden>
+          <div class="srb-h"><b>&#128230; Book on DTDC</b><span>Service</span><span class="srb-seg" id="dtSvc"><button type="button" data-v="premium" class="on">B2C Premium (Surface)</button><button type="button" data-v="priority">B2C Priority (Air)</button></span>
+            <span>Declared ₹</span><input type="number" id="dtVal" min="1" step="1" value="1000" style="width:84px;padding:5px 7px;border:1px solid #cfd8cf;border-radius:8px;font-weight:700"></div>
+          <div class="srb-h" style="margin-top:8px"><span>Label to print</span><span class="srb-seg" id="dtLab"><button type="button" data-v="boxup" class="on">BoxUp label + DTDC AWB</button><button type="button" data-v="dtdc">Also download DTDC 4×6 label</button></span></div>
+          <div class="srb-s" id="dtNote">The order is booked in your DTDC account when you press the button below. The AWB comes from DTDC and prints on the label. Weight and size come from 03 Boxes (one DTDC piece per box).</div>
+          <div id="dtRes"></div>
         </div>
         <div class="field"><label>Shipment type</label>
           <select id="f_shiptype" autocomplete="off">
@@ -2463,6 +2474,7 @@ async function downloadLabelPdf(){
   }
   if(!pdfToolsReady()) return;
   if(courierIsSR()){ const ok = await srBookBeforePrint(v); if(!ok) return; }
+  if(courierIsDT()){ const ok = await dtBookBeforePrint(v); if(!ok) return; }
 
   const originalText = btn.textContent;
   btn.disabled = true;
@@ -2562,7 +2574,7 @@ function mxBookUI(){
   const t = $('f_trackid').value.trim();
   $('mxbAwb').textContent = t ? (n > 1 ? t + ' + ' + (n - 1) + ' more' : t) : 'next free';
   $('mxbRef').textContent = $('f_orderid').value.trim() || 'Order ID';
-  const btn = $('printBtn'); if(btn && !btn.disabled && !courierIsSR()) btn.textContent = on && $('f_mxBook').checked ? 'Download label PDF & book' : 'Download label PDF';
+  const btn = $('printBtn'); if(btn && !btn.disabled && !courierIsSR() && !courierIsDT()) btn.textContent = on && $('f_mxBook').checked ? 'Download label PDF & book' : 'Download label PDF';
   if(on){ mxWtUI(); mxPinCheck(); }
 }
 async function mxPinCheck(){
@@ -2690,7 +2702,7 @@ function srUI(){
   box.innerHTML = p ? `${srLogo(p.name)}<div><b>${esc(p.name)}</b> · ${srMoney(p.rate)} · delivery ${esc(p.etd || (p.days ? p.days + ' days' : ''))}<div class="srb-s" style="margin:0">Chosen courier for ${esc(SRB.listFor)} · ${SRB.kg} kg</div></div><button type="button" id="srOpen">Change</button>`
     : `<span>${/^\d{6}$/.test($('f_pincode').value.trim()) ? 'Pincode ' + esc($('f_pincode').value.trim()) + ': choose the courier.' : 'Type the 6-digit pincode: the courier list opens with live Shiprocket prices.'}</span><button type="button" id="srOpen">Choose courier</button>`;
   $('srOpen').onclick = () => srOpen(true);
-  const btn = $('printBtn'); if(btn && !btn.disabled) btn.textContent = on ? (p ? 'Book on Shiprocket & download label' : 'Choose a Shiprocket courier first') : (typeof mxBookUI === 'function' && $('f_courierSel').value === 'mx' && $('f_mxBook').checked ? 'Download label PDF & book' : 'Download label PDF');
+  const btn = $('printBtn'); if(btn && !btn.disabled) btn.textContent = on ? (p ? 'Book on Shiprocket & download label' : 'Choose a Shiprocket courier first') : courierIsDT() ? 'Book on DTDC & download label' : (typeof mxBookUI === 'function' && $('f_courierSel').value === 'mx' && $('f_mxBook').checked ? 'Download label PDF & book' : 'Download label PDF');
 }
 async function srOpen(force){
   if(!courierIsSR()) return;
@@ -2792,6 +2804,67 @@ $('srMode').addEventListener('click', e => { const b = e.target.closest('button'
 { let t = null; $('f_pincode').addEventListener('input', () => { if(!courierIsSR()) return; clearTimeout(t); const p = $('f_pincode').value.trim(); if(SRB.pick && SRB.listKey !== p + '|' + SRB.kg + '|' + srDimTxt()){ SRB.pick = null; $('srRes').innerHTML = ''; } srUI(); if(/^\d{6}$/.test(p)) t = setTimeout(() => srOpen(), 600); }); }
 setTimeout(srUI, 0);
 
+
+/* ================= DTDC (own account API): book, AWB, DTDC label, cancel ================= */
+var DTB = { svc: 'premium', lab: 'boxup', last: null };
+function dtBoxes(v){
+  const rows = (v && v.boxes && v.boxes.length) ? v.boxes : [{ l: 29.5, b: 29, h: 12.4, n: 1 }];
+  const out = []; rows.forEach(r => { const n = Math.max(1, parseInt(r.n, 10) || 1); for(let i = 0; i < n && out.length < 50; i++) out.push({ l: +r.l || 29.5, b: +r.b || 29, h: +r.h || 12.4 }); });
+  return out;
+}
+function dtUI(){
+  const on = courierIsDT(); $('dtRow').hidden = !on;
+  document.body.classList.toggle('is-dt', on);
+  if(on){ ['f_trackid','f_shiptype','f_mode'].forEach(id => { const f = $(id).closest('.field'); if(f) f.classList.add('hide-porter'); });
+    $('f_shiptype').value = 'Forward'; $('f_mode').value = DTB.svc === 'priority' ? 'Air Shipping' : 'Surface Shipping';
+    $('f_trackid').placeholder = 'comes from DTDC'; $('trkLabelNote').textContent = '(auto: DTDC)';
+    const btn = $('printBtn'); if(btn && !btn.disabled) btn.textContent = 'Book on DTDC & download label'; }
+  [...$('dtSvc').children].forEach(b => b.classList.toggle('on', b.dataset.v === DTB.svc));
+  [...$('dtLab').children].forEach(b => b.classList.toggle('on', b.dataset.v === DTB.lab));
+}
+$('dtSvc').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; DTB.svc = b.dataset.v; dtUI(); });
+$('dtLab').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; DTB.lab = b.dataset.v; dtUI(); });
+function dtSaveB64(b64, name){
+  const bin = atob(b64), u = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], { type: 'application/pdf' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+async function dtLabelDownload(awb, oid){
+  let r = null; try{ r = await srPost({ action:'dtdc', op:'label', awb }); }catch(e){}
+  if(r && r.ok && r.label){ dtSaveB64(r.label, 'DTDC label ' + (oid || awb) + '.pdf'); return true; }
+  alert('DTDC label not ready: ' + ((r && r.error) || 'could not reach DTDC') + '\nTry the DTDC label link again in a minute.'); return false;
+}
+function dtResHTML(v, x){
+  return `<div class="srb-res"><b>✓ Booked on DTDC</b> · ${esc(x.service || '')} · AWB <a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.awb)}</a>${x.kg ? ' · ' + esc(x.kg) + ' kg' : ''}<br><a href="#" id="dtLabLink">DTDC 4×6 label</a> · <a href="#" id="dtCancel" style="color:#b3261e">Cancel on DTDC</a></div>`;
+}
+function dtResWire(v, x){
+  const l = $('dtLabLink'); if(l) l.onclick = e => { e.preventDefault(); dtLabelDownload(x.awb, v.orderid); };
+  const c = $('dtCancel'); if(c) c.onclick = async e => { e.preventDefault();
+    if(!confirm('Cancel order ' + v.orderid + ' (AWB ' + x.awb + ') on DTDC?\n\nIt works only before DTDC picks it up. The order is also marked "Order cancelled" in the Order Tracker.')) return;
+    let r = null; try{ r = await srPost({ action:'dtdc', op:'cancel', awb: x.awb, orderid: v.orderid }); }catch(err){}
+    if(r && r.ok){ $('dtRes').innerHTML = `<div class="srb-res bad"><b>✕ Cancelled on DTDC</b> · AWB ${esc(x.awb)} · order ${esc(v.orderid)} marked cancelled.</div>`; }
+    else alert('Could not cancel: ' + ((r && r.error) || 'no answer') + '.'); };
+}
+async function dtBookBeforePrint(v){
+  if(!srTok()){ alert('Sign in to BoxUp first (top right), then book on DTDC.'); return false; }
+  if(!/^\d{6}$/.test(String(v.pincode || ''))){ alert('Type the 6-digit pincode first.'); return false; }
+  const bx = dtBoxes(v), svcTxt = DTB.svc === 'priority' ? 'B2C Priority (Air)' : 'B2C Premium (Surface)', val = Number($('dtVal').value) || 1000;
+  if(!confirm(`Book this order on DTDC?\n\nOrder ${v.orderid} · ${v.name}, ${v.pincode}\nService: ${svcTxt}\nBoxes: ${bx.length} (one DTDC piece per box) · declared ₹${val}`)) return false;
+  const btn = $('printBtn'), t0 = btn.textContent; btn.disabled = true; btn.textContent = 'Booking on DTDC…';
+  let r = null;
+  try{ r = await srPost({ action:'dtdc', op:'book', service: DTB.svc, company: (v.sender || v.company || '').trim(),
+    order: { id: v.orderid, name: v.name, phone: String(v.phone || '').replace(/\D/g, '').slice(-10), alt: String(v.alt || '').replace(/\D/g, '').slice(-10), addr: String(v.address || '').replace(/\s+/g, ' ').trim(), landmark: v.landmark || '',
+      pin: v.pincode, city: v.city || '', state: v.state || '', code: v.hub || v.citycode || '', value: val, boxes: bx, invoice: v.invoice || '', eway: v.eway || '' } }); }catch(e){}
+  btn.disabled = false; btn.textContent = t0;
+  if(!r || !r.ok){ const er = (r && r.error) || 'Could not reach DTDC'; $('dtRes').innerHTML = `<div class="srb-res bad"><b>✕ Not booked on DTDC.</b> ${esc(er)}. Nothing was printed.</div>`; alert('Not booked on DTDC:\n' + er + '\n\nNothing was printed.'); return false; }
+  v.courier = 'DTDC'; v.trackid = r.awb; v.tracklink = r.link; v.trackPer = null; if((v.totalpkg || 1) > 1) v.trkAllLabels = true;
+  v.mode = DTB.svc === 'priority' ? 'Air Shipping' : 'Surface Shipping'; v.shiptype = 'Forward';
+  $('f_trackid').value = r.awb;
+  DTB.last = r; $('dtRes').innerHTML = dtResHTML(v, r); dtResWire(v, r);
+  if(DTB.lab === 'dtdc') setTimeout(() => dtLabelDownload(r.awb, v.orderid), 1500);
+  render();
+  return true;
+}
+setTimeout(dtUI, 0);
 
 /* ================= BULK UPLOAD ================= */
 /* Bulk sheet rows with Courier = Shiprocket: live rates per pincode, pick the courier, confirm once, book, AWB onto the label.
@@ -3988,6 +4061,7 @@ var saPrinted = false;  // the AWB on screen was just printed for this order
 
 function courierIsSA(){ return $('f_courierSel').value === 'sa' || $('f_courierSel').value === 'mx'; }
 function courierIsSR(){ return $('f_courierSel').value === 'sr'; }
+function courierIsDT(){ return $('f_courierSel').value === 'dt'; }
 function courierIsPorter(){ return $('f_courierSel').value === 'porter' || $('f_courierSel').value === 'inhouse'; }
 function isBus(c){ return /^\s*bus\b/i.test(String(c||'')); }
 function isDV(c){ return /^\s*dedicated\s*vehicle\b/i.test(String(c||'')); }
@@ -4006,6 +4080,7 @@ function trkOnUI(){
 function courierValue(){ const k = $('f_courierSel').value, nm = $('f_courier').value.trim();
   if(k === 'bus') return 'Bus' + (nm ? ' · ' + nm : '');
   if(k === 'dv') return 'Dedicated vehicle' + (nm ? ' · ' + nm : '');
+  if(k === 'dt') return 'DTDC';
   return courierIsSR() ? ((window.SRB && SRB.pick && srShort(SRB.pick.name)) || 'Shiprocket') : courierIsSA() ? poolName() : $('f_courierSel').value === 'inhouse' ? 'In-house' : courierIsPorter() ? 'Porter' : $('f_courier').value.trim(); }
 function saAutoPicked(){ return courierIsSA() && !saManual && !!$('f_trackid').value.trim(); }
 
@@ -4024,7 +4099,9 @@ function applyCourierUI(){
   const po = courierIsPorter();
   $('courierPick').classList.toggle('porter', po);
   $('courierPick').classList.toggle('srm', courierIsSR());
+  $('courierPick').classList.toggle('dtm', courierIsDT());
   if(typeof srUI === 'function') srUI();
+  if(typeof dtUI === 'function') dtUI();
   $('porterRow').hidden = !po;
   $('porterTitle').textContent = $('f_courierSel').value === 'inhouse' ? 'In-house delivery' : 'Porter dispatch';
   document.body.classList.toggle('is-porter', po);
@@ -5735,6 +5812,7 @@ reprintFromLink();
 /* ================= RESET ALL ================= */
 function resetAll(){
   try{ MXW.manual = false; }catch(e){}
+  try{ DTB.last = null; if($('dtRes')) $('dtRes').innerHTML = ''; }catch(e){}
   const defaults = { f_cc:'IND', f_shiptype:'Forward', f_mode:'Air Shipping', f_totalpkg:'1' };
   fields.forEach(id=>{ const el=$(id); if(el) el.value = (id in defaults) ? defaults[id] : ''; });
   $('f_city').disabled = true; $('f_state').disabled = true;
