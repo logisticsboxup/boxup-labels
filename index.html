@@ -1011,23 +1011,23 @@
   }
 
   @media print{
-    html,body{margin:0;padding:0;width:10cm;height:15cm;}
+    html,body{margin:0;padding:0;width:4in;}
     .app{display:none !important;}
     #printArea{
       position:static !important;
       left:0 !important;
       width:100%;
-      display:flex;
-      flex-direction:column;
-      align-items:center;
+      display:block;
     }
+    /* 4x6 inch page, label at 94% with a safe white gap (about 5 mm left) so the printer never cuts the left side */
     #printArea .label{
       box-shadow:none;
-      margin:0;
+      zoom:.94;
+      margin:6.1mm 0 0 5.6mm;
       page-break-after:always;
       page-break-inside:avoid;
     }
-    @page{ size: 10cm 15cm; margin: 0 0 0 0.8mm; }
+    @page{ size: 4in 6in; margin: 0; }
   }
   .shp-btn[hidden]{display:none !important;}
   .qp-wrap{position:relative;margin-left:auto;font-family:'Inter',sans-serif;}
@@ -2366,7 +2366,7 @@ function pdfToolsReady(){
    big sheets), captures it and adds it as a 10x15cm page. */
 async function buildLabelsPdf(entries, onProgress){
   const { jsPDF } = window.jspdf;
-  const pdf = new jsPDF({ unit:'cm', format:[10,15], orientation:'portrait' });
+  const pdf = new jsPDF({ unit:'cm', format:[10.16,15.24], orientation:'portrait' });  // 4x6 inch page with a safe margin
   const area = $('printArea');
   try{
     for(let i=0;i<entries.length;i++){
@@ -2383,8 +2383,8 @@ async function buildLabelsPdf(entries, onProgress){
       if(wrap.querySelector('.fest-band') && document.fonts && document.fonts.load){ try{ await document.fonts.load("900 48px BoxupFest"); }catch(e){} fitFestBands(wrap); }
       await waitFrames(2);
       const canvas = await html2canvas(wrap, { scale:4, backgroundColor:'#ffffff', useCORS:true });
-      if(i>0) pdf.addPage([10,15], 'portrait');
-      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, 10, 15, undefined, 'FAST');
+      if(i>0) pdf.addPage([10.16,15.24], 'portrait');
+      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0.53, 0.57, 9.4, 14.1, undefined, 'FAST');  // label at 94%, 5.3 mm gap on the left
     }
   } finally {
     area.innerHTML='';
