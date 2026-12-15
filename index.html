@@ -1204,7 +1204,7 @@
           <div id="srRes"></div>
         </div>
         <div class="field s3 srbook-row dtbook-row" id="dtRow" hidden>
-          <div class="srb-h"><b>&#128230; Book on DTDC</b><span>Service</span><span class="srb-seg" id="dtSvc"><button type="button" data-v="premium" class="on">B2C Premium (Surface)</button><button type="button" data-v="priority">B2C Priority (Air)</button></span>
+          <div class="srb-h"><b>&#128230; Book on DTDC</b><span>Service</span><span class="srb-seg" id="dtSvc"><button type="button" data-v="GROUND EXPRESS" class="on">Ground Express</button></span>
             <span>Declared ₹</span><input type="number" id="dtVal" min="1" step="1" value="1000" style="width:84px;padding:5px 7px;border:1px solid #cfd8cf;border-radius:8px;font-weight:700"></div>
           <div class="srb-h" style="margin-top:8px"><span>Label to print</span><span class="srb-seg" id="dtLab"><button type="button" data-v="boxup" class="on">BoxUp label + DTDC AWB</button><button type="button" data-v="dtdc">Also download DTDC 4×6 label</button></span></div>
           <div class="srb-s" id="dtNote">The order is booked in your DTDC account when you press the button below. The AWB comes from DTDC and prints on the label. Weight and size come from 03 Boxes (one DTDC piece per box).</div>
@@ -2806,7 +2806,13 @@ setTimeout(srUI, 0);
 
 
 /* ================= DTDC (own account API): book, AWB, DTDC label, cancel ================= */
-var DTB = { svc: 'premium', lab: 'boxup', last: null };
+var DTB = { svc: 'GROUND EXPRESS', lab: 'boxup', last: null, svcs: null };
+const dtSvcName = s => String(s || '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+async function dtLoadSvcs(){ if(DTB.svcs || !srTok()) return; DTB.svcs = []; let r = null; try{ r = await srPost({ action:'dtdc', op:'status' }); }catch(e){}
+  if(r && r.ok && r.services && r.services.length){ DTB.svcs = r.services; if(DTB.svcs.indexOf(DTB.svc) < 0) DTB.svc = DTB.svcs[0]; $('dtSvc').innerHTML = DTB.svcs.map(v => `<button type="button" data-v="${esc(v)}">${esc(dtSvcName(v))}</button>`).join(''); }
+  else if(r && r.ok === false && r.error) { $('dtNote').className = 'srb-s bad'; $('dtNote').textContent = r.error; }
+  if(r && r.ok && !r.ready){ $('dtNote').className = 'srb-s bad'; $('dtNote').textContent = 'DTDC is not set up yet: the API key and customer code still have to be added in the Apps Script Script properties.'; }
+  dtUI(); }
 function dtBoxes(v){
   const rows = (v && v.boxes && v.boxes.length) ? v.boxes : [{ l: 29.5, b: 29, h: 12.4, n: 1 }];
   const out = []; rows.forEach(r => { const n = Math.max(1, parseInt(r.n, 10) || 1); for(let i = 0; i < n && out.length < 50; i++) out.push({ l: +r.l || 29.5, b: +r.b || 29, h: +r.h || 12.4 }); });
@@ -2816,7 +2822,7 @@ function dtUI(){
   const on = courierIsDT(); $('dtRow').hidden = !on;
   document.body.classList.toggle('is-dt', on);
   if(on){ ['f_trackid','f_shiptype','f_mode'].forEach(id => { const f = $(id).closest('.field'); if(f) f.classList.add('hide-porter'); });
-    $('f_shiptype').value = 'Forward'; $('f_mode').value = DTB.svc === 'priority' ? 'Air Shipping' : 'Surface Shipping';
+    $('f_shiptype').value = 'Forward'; $('f_mode').value = /prior|air/i.test(DTB.svc) ? 'Air Shipping' : 'Surface Shipping'; dtLoadSvcs();
     $('f_trackid').placeholder = 'comes from DTDC'; $('trkLabelNote').textContent = '(auto: DTDC)';
     const btn = $('printBtn'); if(btn && !btn.disabled) btn.textContent = 'Book on DTDC & download label'; }
   [...$('dtSvc').children].forEach(b => b.classList.toggle('on', b.dataset.v === DTB.svc));
@@ -2847,7 +2853,7 @@ function dtResWire(v, x){
 async function dtBookBeforePrint(v){
   if(!srTok()){ alert('Sign in to BoxUp first (top right), then book on DTDC.'); return false; }
   if(!/^\d{6}$/.test(String(v.pincode || ''))){ alert('Type the 6-digit pincode first.'); return false; }
-  const bx = dtBoxes(v), svcTxt = DTB.svc === 'priority' ? 'B2C Priority (Air)' : 'B2C Premium (Surface)', val = Number($('dtVal').value) || 1000;
+  const bx = dtBoxes(v), svcTxt = dtSvcName(DTB.svc), val = Number($('dtVal').value) || 1000;
   if(!confirm(`Book this order on DTDC?\n\nOrder ${v.orderid} · ${v.name}, ${v.pincode}\nService: ${svcTxt}\nBoxes: ${bx.length} (one DTDC piece per box) · declared ₹${val}`)) return false;
   const btn = $('printBtn'), t0 = btn.textContent; btn.disabled = true; btn.textContent = 'Booking on DTDC…';
   let r = null;
@@ -2857,7 +2863,7 @@ async function dtBookBeforePrint(v){
   btn.disabled = false; btn.textContent = t0;
   if(!r || !r.ok){ const er = (r && r.error) || 'Could not reach DTDC'; $('dtRes').innerHTML = `<div class="srb-res bad"><b>✕ Not booked on DTDC.</b> ${esc(er)}. Nothing was printed.</div>`; alert('Not booked on DTDC:\n' + er + '\n\nNothing was printed.'); return false; }
   v.courier = 'DTDC'; v.trackid = r.awb; v.tracklink = r.link; v.trackPer = null; if((v.totalpkg || 1) > 1) v.trkAllLabels = true;
-  v.mode = DTB.svc === 'priority' ? 'Air Shipping' : 'Surface Shipping'; v.shiptype = 'Forward';
+  v.mode = /prior|air/i.test(DTB.svc) ? 'Air Shipping' : 'Surface Shipping'; v.shiptype = 'Forward';
   $('f_trackid').value = r.awb;
   DTB.last = r; $('dtRes').innerHTML = dtResHTML(v, r); dtResWire(v, r);
   if(DTB.lab === 'dtdc') setTimeout(() => dtLabelDownload(r.awb, v.orderid), 1500);
