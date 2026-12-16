@@ -1846,11 +1846,19 @@ async function loadAll(quiet){
   } catch (err) { toast('⚠️ ' + err.message); }
   $('#loadBar').classList.remove('on');
 }
+async function addSales(sel, prev){
+  const name = (prompt('Sales person name (it is saved for everyone):') || '').replace(/\s+/g, ' ').trim();
+  if (name.length < 2) { sel.value = prev || ''; return null; }
+  const r = await post({ op:'salesAdd', name }).catch(e => ({ ok:false, error:e.message }));
+  if (!r.ok) { toast('⚠️ ' + r.error); sel.value = prev || ''; return null; }
+  SALES = r.sales; salesLists(); toast(name + ' added'); return name;
+}
 function salesLists(){
   const keep = WHO(), keep2 = $('#shipmentSalesPerson').value;
-  $('#whoSel').innerHTML = '<option value="">All Sales Persons</option>' + SALES.map(s => `<option>${esc(s)}</option>`).join('');
-  $('#rqWhoN').innerHTML = '<option value="">— Any sales person —</option>' + SALES.map(s => `<option>${esc(s)}</option>`).join('');
-  $('#shipmentSalesPerson').innerHTML = '<option value="">— Select sales person —</option>' + SALES.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  const ADD = '<option value="__add">＋ Add sales person…</option>';
+  $('#whoSel').innerHTML = '<option value="">All Sales Persons</option>' + SALES.map(s => `<option>${esc(s)}</option>`).join('') + ADD;
+  $('#rqWhoN').innerHTML = '<option value="">— Any sales person —</option>' + SALES.map(s => `<option>${esc(s)}</option>`).join('') + ADD;
+  $('#shipmentSalesPerson').innerHTML = '<option value="">— Select sales person —</option>' + SALES.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('') + ADD;
   if (SALES.includes(keep)) $('#whoSel').value = keep;
   $('#shipmentSalesPerson').value = SALES.includes(keep2) ? keep2 : WHO();
 }
@@ -1998,7 +2006,8 @@ function reqForJcs(){
   const nums = String(getAllJcs()).match(/\d{4}/g) || [];
   return REQ.find(r => ACTIVE(r) && nums.includes(r.jc.replace(/\D/g, '')));
 }
-$('#whoSel').onchange = () => { const w = WHO(); $('.who-pick').classList.toggle('on', !!w); if (typeof spSync === 'function') spSync(); draw(); logDraw(); reqDraw(); };
+$('#whoSel').addEventListener('focus', e => e.target._prev = e.target.value);
+$('#whoSel').onchange = async () => { if (WHO() === '__add') { const n = await addSales($('#whoSel'), $('#whoSel')._prev); if (!n) return; $('#whoSel').value = n; } const w = WHO(); $('.who-pick').classList.toggle('on', !!w); if (typeof spSync === 'function') spSync(); draw(); logDraw(); reqDraw(); };
 
 /* ---------- movement log ---------- */
 const Y = new Date(TODAY); Y.setDate(Y.getDate() - 1);
@@ -2568,7 +2577,8 @@ function sCalc(){
 $$('#domSeg button').forEach(b => b.onclick = () => { DOM = b.dataset.d; $$('#domSeg button').forEach(x => x.classList.toggle('on', x === b)); toggleDispatchMode(); });
 $('#shipmentSalesPerson').innerHTML = '<option value="">— Select sales person —</option>' + SALES.map(s => `<option value="${s}">${s}${s === ME ? ' (Me)' : ''}</option>`).join('');
 function spSync(){ const sel = $('#shipmentSalesPerson'); sel.value = WHO(); sel.closest('.sales-selector-box').classList.toggle('need', !sel.value); }
-$('#shipmentSalesPerson').addEventListener('change', e => { $('#whoSel').value = e.target.value; $('#whoSel').onchange(); });
+$('#rqWhoN').addEventListener('change', async e => { if (e.target.value === '__add') { const n = await addSales(e.target, ''); e.target.value = n || ''; } });
+$('#shipmentSalesPerson').addEventListener('change', async e => { if (e.target.value === '__add') { const n = await addSales(e.target, ''); if (!n) return; e.target.value = n; } $('#whoSel').value = e.target.value; $('#whoSel').onchange(); });
 $('#jcInput').addEventListener('input', e => { const v = e.target.value.replace(/\D/g, ''); e.target.value = v; if (v.length >= 4) { addJcPill(v.slice(0, 4)); e.target.value = ''; csReqShow(); } });
 $('#estInput').addEventListener('input', e => { const v = e.target.value.replace(/\D/g, ''); e.target.value = v; if (v.length >= 4) { handleEstKey({ key:'Enter', preventDefault(){}, target:e.target }); } }); salesLists(); draw(); reqDraw(); logDraw(); rateUI(); csReqShow(); spSync(); loadAll(); setInterval(() => loadAll(true), 120000); try{ buildDateTimeWidget(); }catch(e){} updateLocationAndServices(); toggleDispatchMode();
 </script>
