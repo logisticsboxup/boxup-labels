@@ -1315,7 +1315,7 @@
       </div>
       <div class="bx-foot">Qty per box is optional. When filled, each label prints its pieces (e.g. "10 PCS | OF 33").</div>
       <div class="srq" id="srq">
-        <div class="srq-hd"><div><div class="k">04</div><h2>Shipment Requests</h2><p>Shipments created by Sales on the Shipment page. Single point: one click fills the label. Multiple point: download a template, push the order, then mark Dispatch done or Pending.</p></div>
+        <div class="srq-hd"><div><div class="k">04</div><h2>Shipment Requests</h2></div>
           <a class="srq-open" href="https://logisticsboxup.github.io/boxup-labels/shipment/" target="_blank" rel="noopener">Open Shipment page ↗</a></div>
         <div class="srq-card">
           <div class="srq-tb" id="srqTabs"></div>
@@ -5956,7 +5956,7 @@ async function reprintFromLink(){
 reprintFromLink();
 
 /* ================= RESET ALL ================= */
-function resetAll(){ if (typeof SHPQ !== 'undefined' && SHPQ.link) { SHPQ.link = null; shpDraw(); }
+function resetAll(){ if (typeof SHPQ !== 'undefined' && SHPQ.link) { SHPQ.link = null; shpDraw(); } setTimeout(() => { const cs = $('f_courierSel'); if (cs && cs.value !== 'other') { cs.value = 'other'; cs.dispatchEvent(new Event('change', { bubbles:true })); } }, 0);
   try{ MXW.manual = false; }catch(e){}
   try{ DTB.last = null; if($('dtRes')) $('dtRes').innerHTML = ''; }catch(e){}
   const defaults = { f_cc:'IND', f_shiptype:'Forward', f_mode:'Air Shipping', f_totalpkg:'1' };

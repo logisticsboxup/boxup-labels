@@ -1321,6 +1321,15 @@ body::before{content:"";position:fixed;inset:0;background:#1E6B4F;mix-blend-mode
 .pfull .pc-row .sel-btn{font-size:14px !important;height:38px}
 .loadbar{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#B38B32,#0F3B2C,#B38B32);background-size:200% 100%;animation:lb 1s linear infinite;z-index:99;display:none}.loadbar.on{display:block}@keyframes lb{to{background-position:-200% 0}}
 #syncBtn{cursor:pointer;font:inherit;font-weight:600}
+.pc-in{position:relative;display:block}.pc-in input{padding-right:220px !important}
+.pc-place{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#15803d;font-weight:800;font-size:14px;pointer-events:none;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc-place.wait{color:#8C6A1E;font-weight:600}.pc-place.bad{color:#b91c1c}
+.chips{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px}.cal .d{overflow:auto;scrollbar-width:thin}
+.evc{border:0;border-radius:5px;color:#fff;font-size:10.5px;font-weight:700;padding:2px 5px;cursor:pointer;line-height:1.25;white-space:nowrap}.evc b{background:rgba(255,255,255,.25);border-radius:4px;padding:0 5px;margin-left:2px}
+.week .evc{font-size:12.5px;padding:5px 9px}
+.dayk{background:#FBF6E6;border:1px solid #E3D3A4;border-radius:8px;padding:6px 10px;margin-bottom:6px;cursor:pointer;font-size:12.5px}
+.drw{position:relative}.drp{position:absolute;top:110%;right:0;z-index:20;background:#fff;border:1px solid #E3D3A4;border-radius:12px;box-shadow:0 12px 28px rgba(15,59,44,.2);padding:8px;width:260px;display:flex;flex-direction:column;gap:3px}.drp[hidden]{display:none}
+.drp>button{border:0;background:none;text-align:left;padding:7px 10px;border-radius:8px;font-weight:600;cursor:pointer}.drp>button:hover{background:#FBF8EF}.drp>button.on{background:#0F3B2C;color:#fff}
+.drc{border-top:1px dashed #E3D3A4;margin-top:4px;padding-top:8px;display:grid;grid-template-columns:auto 1fr;gap:6px;align-items:center;font-size:12px}.drc input{padding:5px;border:1px solid #E3D3A4;border-radius:7px;font:inherit}.drc .btn{grid-column:1/-1}
 </style></head><body><div class="loadbar" id="loadBar"></div>
 
 <div class="hdr">
@@ -1349,6 +1358,7 @@ body::before{content:"";position:fixed;inset:0;background:#1E6B4F;mix-blend-mode
           <div class="calh">
             <button class="nb" id="prev">‹</button><h2 id="mtitle"></h2><button class="nb" id="next">›</button>
             <div class="sp"></div>
+            <div class="drw"><button class="btn" id="drBtn">📅 <span id="drTxt">All dates</span> ▾</button><div class="drp" id="drPop" hidden></div></div>
             <button class="btn" id="tday">Today</button>
             <span class="seg" id="view"><button data-v="month" class="on">Month</button><button data-v="week">Week</button><button data-v="day">Day</button></span>
           </div>
@@ -1757,7 +1767,7 @@ body::before{content:"";position:fixed;inset:0;background:#1E6B4F;mix-blend-mode
         <div class="note rnote">⚠️ All Bangalore dispatch Porter/In-house connect with Logistics Team.<br>Please note there is no 1-day delivery.<br>Prices do not include GST.</div>
       </div>
             <div class="card pcard pfull"><div class="pc-box"><div class="pc-h">📍 Pincode check</div>
-                <div class="pc-row"><div><label>Sender pincode</label><input id="pcFrom" value="560062" maxlength="6"></div><div><label>Destination</label><input id="pcTo" placeholder="Enter pincode" maxlength="6" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'')" onkeydown="if(event.key==='Enter')pinCheck()"></div><button type="button" class="sel-btn" onclick="pinCheck()">Check</button></div>
+                <div class="pc-row"><div><label>Sender pincode</label><input id="pcFrom" value="560062" maxlength="6"></div><div><label>Destination</label><span class="pc-in"><input id="pcTo" placeholder="Enter pincode" maxlength="6" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length===6)pinCheck();else{document.getElementById('pcPlace').textContent='';document.getElementById('pcOut').innerHTML='';}" onkeydown="if(event.key==='Enter')pinCheck()"><span id="pcPlace" class="pc-place"></span></span></div><button type="button" class="sel-btn" onclick="pinCheck()">Check</button></div>
                 <div id="pcOut"></div></div></div>
     </div>
   </section>
@@ -1871,11 +1881,26 @@ const tg = () => { const on = $('#side').classList.toggle('pin'); $('.app').clas
 $('.app').classList.add('nopin');
 $('#tgl').onclick = tg; $('#tgl2').onclick = tg;
 
+/* ---------- dispatch date filter (like the Order Tracker) ---------- */
+let DR = { from:null, to:null, label:'All dates' };
+const inDR = o => (!DR.from || o.disp >= DR.from) && (!DR.to || o.disp <= DR.to);
+function drSet(from, to, label){ DR = { from, to, label }; $('#drTxt').textContent = label; $('#drBtn').classList.toggle('dark', !!(from || to)); $('#drPop').hidden = true; if (from) { CUR = new Date(from); } draw(); logDraw(); }
+$('#drBtn').onclick = e => { e.stopPropagation(); const p = $('#drPop'); if (!p.hidden) { p.hidden = true; return; }
+  const d0 = new Date(TODAY), day = n => { const x = new Date(d0); x.setDate(x.getDate() + n); return x; }, mStart = new Date(d0.getFullYear(), d0.getMonth(), 1), pmStart = new Date(d0.getFullYear(), d0.getMonth() - 1, 1), pmEnd = new Date(d0.getFullYear(), d0.getMonth(), 0);
+  const wk = new Date(d0); wk.setDate(d0.getDate() - ((d0.getDay() + 6) % 7));
+  const Q = [['All dates', null, null], ['Today', d0, d0], ['Yesterday', day(-1), day(-1)], ['This week', wk, d0], ['Last 7 days', day(-6), d0], ['Last 30 days', day(-29), d0], ['This month', mStart, d0], ['Last month', pmStart, pmEnd]];
+  p.innerHTML = Q.map((q, i) => `<button data-q="${i}" class="${DR.label === q[0] ? 'on' : ''}">${q[0]}</button>`).join('') + `<div class="drc"><label>From</label><input type="date" id="drF" value="${DR.from ? iso(DR.from) : ''}"><label>To</label><input type="date" id="drT" value="${DR.to ? iso(DR.to) : ''}"><button class="btn dark" id="drGo">Apply</button></div>`;
+  p.hidden = false; p.onclick = ev => ev.stopPropagation();
+  p.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const q = Q[+b.dataset.q]; drSet(q[1] && new Date(q[1]), q[2] && new Date(q[2]), q[0]); });
+  $('#drGo').onclick = () => { const f = $('#drF').value, t = $('#drT').value; if (!f && !t) return drSet(null, null, 'All dates'); const F = f ? new Date(f + 'T00:00') : null, T = t ? new Date(t + 'T00:00') : null; drSet(F, T, (F ? fmt(F) : '…') + ' – ' + (T ? fmt(T) : '…')); };
+};
+document.addEventListener('click', () => { const p = $('#drPop'); if (p) p.hidden = true; });
+
 /* ---------- calendar ---------- */
 let CUR = new Date(TODAY), VIEW = 'month', MINE = false, HIDE = {};
 function events(){
   const E = [];
-  ORD.filter(byWho).forEach(o => {
+  ORD.filter(byWho).filter(inDR).forEach(o => {
     if (o.part) { E.push({ d:o.disp, k:'part', t:'Partial ' + o.part[0] + '/' + o.part[1] + ' · ' + o.jc, o }); if (o.disp < TODAY) E.push({ d:TODAY, k:'part', t:'Pending ' + (o.part[1] - o.part[0]) + ' · ' + o.jc, o }); return; }
     if (o.st === 'plan') { E.push({ d:o.disp, k:'plan', t:'Planned · ' + o.jc + ' · ' + o.svc, o }); E.push({ d:o.eta, k:'est', t:'Est. Delivery · ' + o.jc, o }); return; }
     else E.push({ d:o.disp, k:'done', t:'Dispatched · ' + o.id, o });
@@ -1889,13 +1914,15 @@ function events(){
 function legend(){ $('#leg').innerHTML = Object.entries(KIND).map(([k,[t,c]]) => `<span class="${c} ${HIDE[k] ? 'off' : ''}" data-k="${k}">${t}</span>`).join(''); $$('#leg span').forEach(s => s.onclick = () => { HIDE[s.dataset.k] = !HIDE[s.dataset.k]; draw(); }); }
 const dayEv = (E, d) => E.filter(e => iso(e.d) === iso(d));
 const evBtn = e => `<button class="ev ${KIND[e.k][1]}" data-id="${e.o.id}">${e.t}</button>`;
+const SHORTK = { plan:'Planned', done:'Dispatched', tod:'Today Del.', est:'Est. Del.', dlv:'Delivered', act:'TAT breach', part:'Partial' };
+let DAYK = '';
 function draw(){
   legend(); const E = events(), box = $('#calbox');
   const names = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun (Excl. TAT)'];
   if (VIEW === 'day'){
     $('#mtitle').textContent = CUR.toLocaleDateString('en-IN', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
-    const L = dayEv(E, CUR);
-    box.innerHTML = `<div class="daylist">${L.length ? L.map(e => `<div class="row">${evBtn(e).replace('class="ev','style="width:auto" class="ev')}<span>${e.o.to} · ${e.o.city}</span><span style="margin-left:auto;color:#6b7280">${e.o.who}</span></div>`).join('') : '<p style="color:#6b7280">Nothing planned for this day.</p>'}</div>`;
+    const L = dayEv(E, CUR).filter(e => !DAYK || e.k === DAYK);
+    box.innerHTML = (DAYK ? `<div class="dayk">Showing <b>${KIND[DAYK][0]}</b> only · <u>show all</u></div>` : '') + `<div class="daylist">${L.length ? L.map(e => `<div class="row">${evBtn(e).replace('class="ev','style="width:auto" class="ev')}<span>${e.o.to} · ${e.o.city}</span><span style="margin-left:auto;color:#6b7280">${e.o.who}</span></div>`).join('') : '<p style="color:#6b7280">Nothing planned for this day.</p>'}</div>`;
   } else {
     let start, cells;
     if (VIEW === 'week'){ start = new Date(CUR); start.setDate(CUR.getDate() - ((CUR.getDay() + 6) % 7)); cells = 7; const end = new Date(start); end.setDate(start.getDate() + 6); $('#mtitle').textContent = fmt(start) + ' – ' + fmt(end) + ' ' + end.getFullYear(); }
@@ -1904,15 +1931,19 @@ function draw(){
     for (let i = 0; i < cells; i++){
       const d = new Date(start); d.setDate(start.getDate() + i);
       const out = VIEW === 'month' && d.getMonth() !== CUR.getMonth(), td = iso(d) === iso(TODAY), L = dayEv(E, d), max = VIEW === 'week' ? 12 : 2;
-      h += `<div class="d ${d.getDay() === 0 ? 'sun' : ''} ${out ? 'out' : ''} ${td ? 'today' : ''}"><div class="n"><span>${d.getDate()}</span>${td ? '<b>Today</b>' : ''}</div>${L.slice(0, max).map(evBtn).join('')}${L.length > max ? `<div class="more" data-d="${iso(d)}">+${L.length - max} more</div>` : ''}</div>`;
+      const G = {}; L.forEach(e => G[e.k] = (G[e.k] || 0) + 1);
+      h += `<div class="d ${d.getDay() === 0 ? 'sun' : ''} ${out ? 'out' : ''} ${td ? 'today' : ''}"><div class="n"><span>${d.getDate()}</span>${td ? '<b>Today</b>' : ''}</div><div class="chips">${Object.keys(KIND).filter(k => G[k]).map(k => `<button class="evc ${KIND[k][1]}" data-d="${iso(d)}" data-k="${k}" title="${KIND[k][0]}: ${G[k]}">${SHORTK[k]} <b>${G[k]}</b></button>`).join('')}</div></div>`; continue;
+      h += `${L.slice(0, max).map(evBtn).join('')}${L.length > max ? `<div class="more" data-d="${iso(d)}">+${L.length - max} more</div>` : ''}</div>`;
     }
     box.innerHTML = `<div class="cal ${VIEW === 'week' ? 'week' : ''}" style="grid-template-rows:auto repeat(${cells / 7},1fr)">${h}</div>`;
   }
   $$('#calbox .ev').forEach(b => b.onclick = () => show(b.dataset.id));
   $$('#calbox .more').forEach(m => m.onclick = () => { CUR = new Date(m.dataset.d); VIEW = 'day'; setView(); });
+  $$('#calbox .evc').forEach(m => m.onclick = () => { CUR = new Date(m.dataset.d + 'T00:00'); DAYK = m.dataset.k; VIEW = 'day'; setView(); });
+  $$('#calbox .dayk').forEach(m => m.onclick = () => { DAYK = ''; draw(); });
 }
 function setView(){ $$('#view button').forEach(b => b.classList.toggle('on', b.dataset.v === VIEW)); draw(); }
-$$('#view button').forEach(b => b.onclick = () => { VIEW = b.dataset.v; setView(); });
+$$('#view button').forEach(b => b.onclick = () => { VIEW = b.dataset.v; DAYK = ''; setView(); });
 $('#prev').onclick = () => { if (VIEW === 'month') CUR = new Date(CUR.getFullYear(), CUR.getMonth() - 1, 1); else CUR.setDate(CUR.getDate() - (VIEW === 'week' ? 7 : 1)); draw(); };
 $('#next').onclick = () => { if (VIEW === 'month') CUR = new Date(CUR.getFullYear(), CUR.getMonth() + 1, 1); else CUR.setDate(CUR.getDate() + (VIEW === 'week' ? 7 : 1)); draw(); };
 $('#tday').onclick = () => { CUR = new Date(TODAY); draw(); };
@@ -2020,10 +2051,10 @@ const LT = [
 ];
 let LTAB = 'mine';
 function logDraw(){
-  $('#ltabs').innerHTML = LT.map(([k,t,f]) => `<button class="${LTAB === k ? 'on' : ''}" data-k="${k}">${t}<i>${ORD.filter(byWho).filter(f).length}</i></button>`).join('');
+  $('#ltabs').innerHTML = LT.map(([k,t,f]) => `<button class="${LTAB === k ? 'on' : ''}" data-k="${k}">${t}<i>${ORD.filter(byWho).filter(inDR).filter(f).length}</i></button>`).join('');
   $$('#ltabs button').forEach(b => b.onclick = () => { LTAB = b.dataset.k; logDraw(); });
   const f = LT.find(x => x[0] === LTAB)[2], stx = o => ({ plan:['Planned','st-b'], done:[iso(o.disp) === iso(TODAY) ? 'Dispatched Today' : 'In transit','st-y'], dlv:['Delivered','st-g'], act:['TAT breached','st-r'], tod:['Out for delivery','st-y'] })[o.st]; const stp = o => o.part ? ['Partial ' + o.part[0] + '/' + o.part[1], 'st-p'] : stx(o);
-  $('#lrows').innerHTML = ORD.filter(byWho).filter(f).sort((x, y) => y.disp - x.disp).slice(0, 300).map(o => `<tr><td><b>${o.id}</b></td><td><span class="est">${o.est}</span></td><td class="mono">${o.awb}</td><td>${o.jc}</td><td>${esc(o.to)}</td><td>${esc(o.pin)}</td><td>${esc(o.city)}</td><td>${esc(o.svc)}</td><td><span class="st ${stp(o)[1]}">${stp(o)[0]}</span></td></tr>`).join('') || '<tr><td colspan="9" style="color:#6b7280">Nothing here.</td></tr>';
+  $('#lrows').innerHTML = ORD.filter(byWho).filter(inDR).filter(f).sort((x, y) => y.disp - x.disp).slice(0, 300).map(o => `<tr><td><b>${o.id}</b></td><td><span class="est">${o.est}</span></td><td class="mono">${o.awb}</td><td>${o.jc}</td><td>${esc(o.to)}</td><td>${esc(o.pin)}</td><td>${esc(o.city)}</td><td>${esc(o.svc)}</td><td><span class="st ${stp(o)[1]}">${stp(o)[0]}</span></td></tr>`).join('') || '<tr><td colspan="9" style="color:#6b7280">Nothing here.</td></tr>';
 }
 
 /* ---------- create shipment: Order HUB form ---------- */
@@ -2153,11 +2184,24 @@ function logDraw(){
       }
       return r;
     }
-    function pinCheck() {
-      const from = document.getElementById("pcFrom").value.trim(), to = document.getElementById("pcTo").value.trim(), out = document.getElementById("pcOut");
-      if (!/^\d{6}$/.test(to)) { out.innerHTML = `<div class="pc-err">Enter a 6-digit destination pincode</div>`; return; }
+    const PINC = {};
+    async function pinLook(pin) {
+      if (pin in PINC) return PINC[pin];
+      let info = null;
+      try { const d = await fetch('https://api.postalpincode.in/pincode/' + pin).then(r => r.json()); const po = d && d[0] && d[0].Status === 'Success' && d[0].PostOffice && d[0].PostOffice[0]; if (po) info = { city: po.District || po.Block || po.Name || '', state: po.State || '', place: po.Name || '' }; } catch (e) {}
+      if (!info) { try { const d = await fetch('https://api.zippopotam.us/in/' + pin).then(r => r.json()); const pl = d && d.places && d.places[0]; if (pl) info = { city: pl['place name'] || '', state: pl.state || '', place: pl['place name'] || '' }; } catch (e) {} }
+      PINC[pin] = info; return info;
+    }
+    async function pinCheck() {
+      const from = document.getElementById("pcFrom").value.trim(), to = document.getElementById("pcTo").value.trim(), out = document.getElementById("pcOut"), plc = document.getElementById("pcPlace");
+      if (!/^\d{6}$/.test(to)) { out.innerHTML = `<div class="pc-err">Enter a 6-digit destination pincode</div>`; plc.textContent = ''; return; }
+      plc.textContent = 'checking…'; plc.className = 'pc-place wait';
+      const P = await pinLook(to);
+      if (document.getElementById("pcTo").value.trim() !== to) return;
+      if (!P) { plc.textContent = 'Pincode not found'; plc.className = 'pc-place bad'; out.innerHTML = `<div class="pc-err">This pincode was not found. Check the number, or connect with Logistics.</div>`; return; }
+      plc.textContent = [P.city, P.state].filter(Boolean).join(', '); plc.className = 'pc-place';
       const I = pinInfo(to), L = svcFor(I);
-      out.innerHTML = `<div class="pc-res"><div class="pc-route"><b>${from}</b> Bangalore <span>→</span> <b>${to}</b> ${I.metro ? I.metro + ' <i>Metro</i>' : (I.south ? 'South India' : I.mh ? 'Maharashtra' : 'Rest of India')}</div>
+      out.innerHTML = `<div class="pc-res"><div class="pc-route"><b>${from}</b> Bangalore <span>→</span> <b>${to}</b> ${esc([P.place && P.place !== P.city ? P.place : '', P.city, P.state].filter(Boolean).join(', '))} ${I.metro ? '<i>Metro</i>' : ''}</div>
         <div class="pc-ok">✓ Serviceable</div><div class="pc-list">${L.map(x => `<span>${x.ic} ${x.name} <b>${x.tat}</b></span>`).join('')}</div></div>`;
     }
     function svcRows(rows) {
@@ -2231,6 +2275,12 @@ function logDraw(){
         }
       }
       updateServicesFromState();
+      if (pin.length === 6) pinLook(pin).then(P => {
+        if (!P || document.getElementById("spPincode").value.trim() !== pin) return;
+        document.getElementById("spCity").value = P.city;
+        const st = stateEl; if (P.state && ![...st.options].some(o => o.value === P.state)) st.add(new Option(P.state, P.state));
+        if (P.state) st.value = P.state; updateServicesFromState();
+      });
     }
 
     function updateServicesFromState() {
