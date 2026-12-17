@@ -766,7 +766,7 @@
   /* Porter / In-house label: sans name + address, rounded boxes, big phone */
   .label .pt-nm{font-family:'Inter',Arial,sans-serif;font-weight:800;letter-spacing:-.01em}
   .label .pt-co{font-family:'Inter',Arial,sans-serif;font-weight:700}
-  .label .pt-ad{font-family:'Inter',Arial,sans-serif;font-weight:500;line-height:1.3}
+  .label .pt-ad{font-family:'Inter',Arial,sans-serif;font-weight:600;line-height:1.28;color:#000}
   .label .pt-call{border-width:2px;border-radius:3mm}
   .label .pt-call b{border-left:2px solid #000;padding-left:3mm}
   .label .pt-box,.label .pt-qty,.label .pt-note,.label .pt-care{border-radius:3mm}
@@ -776,7 +776,8 @@
   .label .pt-call{padding:1mm 3mm 1mm 1.2mm}
   /* quantity printed on labels */
   .label .qline{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;font-family:Inter,Arial,sans-serif;white-space:nowrap;width:100%}.label .qline b{font-size:15px;font-weight:900}.label .qline .s{font-size:10px;font-weight:800;color:#444;border-left:1.5px solid #bbb;padding-left:8px}
-  .label .pt-qty{display:flex;align-items:center;justify-content:center;gap:.7em;border:2px solid #111;border-radius:2mm;padding:.35em .8em;margin-top:2mm;font-family:Inter,Arial,sans-serif;white-space:nowrap;font-size:13px}.label .pt-qty .t{font-size:.7em;font-weight:800;letter-spacing:.14em;background:#111;color:#fff;border-radius:1mm;padding:.35em .6em}.label .pt-qty .n{font-size:1.7em;font-weight:900}.label .pt-qty .s{font-size:.85em;font-weight:800;color:#444;border-left:2px solid #ccc;padding-left:.8em}
+  .label .pt-qty{display:flex;align-items:center;justify-content:center;gap:.7em;border:2px solid #111;border-radius:2mm;padding:.35em .8em;margin-top:2mm;font-family:Inter,Arial,sans-serif;white-space:nowrap;font-size:13px}.label .pt-qty .t{font-size:.82em;font-weight:800;letter-spacing:.14em;background:#111;color:#fff;border-radius:1mm;padding:.35em .6em}.label .pt-qty .n{font-size:1.7em;font-weight:900}.label .pt-qty .s{font-size:.85em;font-weight:800;color:#444;border-left:2px solid #ccc;padding-left:.8em}
+  .label .pt-care{padding:1.2mm 3mm;margin-top:1.6mm;border-width:.8mm}.label .pt-care .ic{width:5.5mm;height:7mm}.label .pt-box{margin-top:1.6mm}.label .pt-qty{margin-top:1.6mm}
   .label-shadow-wrap{box-shadow: 0 18px 40px -10px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.4);border-radius:2px;}
 
   /* ===== THE LABEL: fixed 10cm x 15cm, fixed-height blocks so nothing shrinks/overlaps ===== */
@@ -1993,7 +1994,7 @@ function bxAt(v, i){ let k = 0; for(const r of bxRowsOf(v)){ k += (r.n || 0); if
 function bxQtyTotal(v){ return bxRowsOf(v).reduce((s, r) => s + (r.q ? r.q * (r.n || 0) : 0), 0); }
 function bxQtyAt(v, i){ const r = bxAt(v, i); return r && r.q ? r.q : 0; }
 function qtyLineHTML(v, i){ const t = bxQtyTotal(v); if(!t) return ''; if(oneLbl(v)) return `<div class="qline"><b>${t} PCS</b><span class="s">TOTAL</span></div>`; const q = bxQtyAt(v, i); return q ? `<div class="qline"><b>${q} PCS</b><span class="s">OF ${t}</span></div>` : ''; }
-function ptQtyHTML(v, i){ const t = bxQtyTotal(v); if(!t) return ''; if(oneLbl(v)) return `<div class="pt-qty"><span class="t">TOTAL QTY</span><span class="n">${t} PCS</span></div>`; const q = bxQtyAt(v, i); return q ? `<div class="pt-qty"><span class="t">QTY IN BOX</span><span class="n">${q} PCS</span><span class="s">TOTAL ${t} PCS</span></div>` : ''; }
+function ptQtyHTML(v, i){ const t = bxQtyTotal(v); if(!t) return ''; if(oneLbl(v)) return `<div class="pt-qty"><span class="t">QUANTITY</span><span class="n">${t} PCS</span></div>`; const q = bxQtyAt(v, i); return q ? `<div class="pt-qty"><span class="t">QUANTITY IN BOX</span><span class="n">${q} PCS</span><span class="s">TOTAL ${t} PCS</span></div>` : ''; }
 function buildPorterLabelHTML(v, boxIndex){
   const ih = isInHouse(v.courier);
   const total = v.totalpkg || 1, dash = '<span class="empty-dash">—</span>';
@@ -2017,7 +2018,7 @@ function buildPorterLabelHTML(v, boxIndex){
       ${oneLbl(v) ? `<div class="pt-box one"><span class="b">${total}</span> BOXES<small>ONE LABEL FOR ALL BOXES</small></div>` : `<div class="pt-box">BOX <span class="n">${boxIndex}</span> OF <span class="n">${total}</span></div>`}
       ${ptQtyHTML(v, boxIndex)}
       ${ih ? '<div class="pt-care"><svg class="ic" viewBox="0 0 24 32"><path d="M4 2h16l-1 9a7 7 0 0 1-14 0z" fill="#000"/><rect x="11" y="17" width="2" height="10" fill="#000"/><rect x="6" y="27" width="12" height="2.5" rx="1" fill="#000"/><path d="M9 5l2 5-3 1" stroke="#fff" stroke-width="1.6" fill="none"/></svg><div><b>HANDLE WITH CARE</b><small>FRAGILE · KEEP UPRIGHT · DO NOT DROP</small></div><svg class="ic" viewBox="0 0 28 32"><path d="M7 2l6 8H9v14H5V10H1z" fill="#000"/><path d="M21 2l6 8h-4v14h-4V10h-4z" fill="#000"/><rect x="0" y="28" width="28" height="3" fill="#000"/></svg></div>' : v.pPay === 'topay' ? '<div class="pt-pay"><b>TO PAY</b><small>FREIGHT TO BE PAID BY RECEIVER</small></div>' : '<div class="pt-pay"><b>PRE-PAID</b><small>DO NOT COLLECT ANY MONEY</small></div>'}
-      <div class="pt-note"><b>NOTE</b><span>Kindly connect with BoxUp Logistics (${NOTE_LOGI}) for handover.</span></div>
+      ${ih ? '' : `<div class="pt-note"><b>NOTE</b><span>Kindly connect with BoxUp Logistics (${NOTE_LOGI}) for handover.</span></div>`}
     </div>
     ${ih ? `<div class="pt-from"><b>From: BoxUp Luxury Gifting</b> · 4th Floor, No. 19/3, off Kanakapura Main Road, Yelachenahalli, Bengaluru 560062 · &#9742; 96639 93971</div>` : `<div class="pt-dt"><div><span class="pt-k">DISPATCH DATE</span><b>${esc(date)}</b></div>
       <div><span class="pt-k">DISPATCH TIME</span>${time ? `<b>${esc(time)}</b>` : '<span class="blank"></span>'}</div></div>`}
@@ -2031,15 +2032,22 @@ function fitPorterLabel(labelEl){
   labelEl.querySelectorAll('.pt-qr .q').forEach(drawQR);
   labelEl.querySelectorAll('svg.pt-bc').forEach(svg=>{
     if(svg.getAttribute('data-done') || typeof JsBarcode === 'undefined') return;
-    try{ JsBarcode(svg, svg.getAttribute('data-code') || 'ORDER', { format:'CODE128', displayValue:false, height:60, margin:0, width:2 }); svg.setAttribute('data-done','1'); svg.setAttribute('preserveAspectRatio','none'); }catch(e){}
+    try{ JsBarcode(svg, svg.getAttribute('data-code') || 'ORDER', { format:'CODE128', displayValue:false, height:60, margin:12, width:2 }); svg.setAttribute('data-done','1'); svg.setAttribute('preserveAspectRatio','none'); }catch(e){}
   });
-  const parts = [['.pt-nm',26],['.pt-co',15],['.pt-ad',14.5],['.pt-call b',31],['.pt-box',24],['.pt-box .n',26],['.pt-box.one .b',34],['.pt-note span',11],['.pt-qty',15],['.pt-care b',16],['.pt-care small',6.5]];
-  let k = to.querySelector('.pt-care') ? 2.2 : 1.5;   // start bigger and shrink until it fits, so the label has no empty gap
-  while(k > 0.5){
-    parts.forEach(([sel,max])=> to.querySelectorAll(sel).forEach(el=>{ el.style.fontSize = (max*k)+'px'; }));
-    if(to.scrollHeight <= to.clientHeight + 1) break;
-    k -= 0.04;
-  }
+  /* address block (name, company, address, phone) keeps its size; boxes / qty / care / note shrink first */
+  const main = [['.pt-nm',26],['.pt-co',16],['.pt-ad',17],['.pt-call b',30]];
+  const qty = [['.pt-qty',21]];
+  const rest = [['.pt-box',24],['.pt-box .n',26],['.pt-box.one .b',34],['.pt-note span',11],['.pt-care b',16],['.pt-care small',6.5]];
+  const set = (list, k) => list.forEach(([sel,max])=> to.querySelectorAll(sel).forEach(el=>{ el.style.fontSize = (max*k)+'px'; }));
+  const fits = () => to.scrollHeight <= to.clientHeight + 1;
+  const k0 = to.querySelector('.pt-care') ? 1.6 : 1.4;
+  let km = k0, kq = k0, kr = k0;
+  set(main, km); set(qty, kq); set(rest, kr);
+  /* shrink order: other blocks first, then quantity, then the address; address and quantity stay readable */
+  const steps = [[() => kr > 0.6, () => set(rest, kr -= 0.04)], [() => km > 1.0, () => set(main, km -= 0.04)], [() => kq > 0.9, () => set(qty, kq -= 0.04)],
+                 [() => kr > 0.45, () => set(rest, kr -= 0.04)], [() => km > 0.8, () => set(main, km -= 0.04)], [() => kq > 0.7, () => set(qty, kq -= 0.04)],
+                 [() => km > 0.5, () => { set(main, km -= 0.04); set(qty, kq = Math.min(kq, km)); }]];
+  for(const [can, step] of steps){ while(!fits() && can()) step(); }
   return true;
 }
 
