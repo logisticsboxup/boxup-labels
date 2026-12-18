@@ -1099,6 +1099,9 @@
   @media (hover:none){.qa-copy{opacity:1;}}
   .qa-ic{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.15);}
   .qa-tx{font-size:12.5px;font-weight:700;color:#161512;text-align:center;}
+.bx-kind{padding:2px 14px 6px}.bx-kind .seg{display:inline-flex;border:1.5px solid #cfc7b5;border-radius:10px;overflow:hidden;margin:6px 0 4px}.bx-kind .seg button{border:0;background:#fff;padding:8px 14px;font:800 13px Inter,Arial,sans-serif;color:#5d6b62;cursor:pointer}.bx-kind .seg button.on{background:#123524;color:#fff}.bx-kind .seg button[data-kind=cb].on{background:#b5651d}.bx-kind .segn{font:600 11.5px Inter,Arial,sans-serif;color:#8a4a12;margin-bottom:4px}
+#bxRows tr.cbrow td{background:#fff6ec}.cbtag{display:inline-flex;align-items:center;gap:6px;margin:0 0 6px;background:#b5651d;color:#fff;border:0;font:800 11px Inter,Arial,sans-serif;letter-spacing:.05em;padding:4px 8px;border-radius:6px;cursor:pointer}.cbtag span{opacity:.75;font-size:10px}.bx-q.cb{border-color:#b5651d!important}.cbhint{display:block;font:600 11px Inter,Arial,sans-serif;color:#8a4a12;margin-top:4px}.bx-sum .cbsum b{color:#8a4a12}#bxMap .cbmap{color:#8a4a12;background:#fff3e6}
+.label .pt-qty.cbq{background:#b5651d;border-color:#b5651d;color:#fff}.label .pt-qty.cbq .t{background:#fff;color:#8a4a12}.label .qline.cbq b{color:#8a4a12}
 </style>
 </head>
 <body>
@@ -1309,7 +1312,7 @@
         <table class="bx-tb"><thead><tr><th>#</th><th>Box type *</th><th class="c">No. of boxes *</th><th class="c">Qty per box (pcs)</th><th></th></tr></thead><tbody id="bxRows"></tbody></table>
         <div class="bx-empty" id="bxEmpty">No box added yet. Click <b>+ Add box</b>.</div>
         <div class="bx-add"><button type="button" class="bx-addbtn" id="bxAddBtn">+ Add box</button><button type="button" class="bx-cust" id="bxCustBtn">+ Custom size</button>
-          <div class="bx-pick" id="bxPick" hidden><div class="bx-pkh"><span>Pick a box to add</span><input type="text" id="bxSearch" placeholder="&#128269; Search box…" autocomplete="off"></div><div class="bx-pkg" id="bxPkg"></div><div class="bx-pkf"><button type="button" class="bx-cust" id="bxCustBtn2">+ Custom size (type L × B × H)</button><span class="bx-lu" id="bxLast"></span></div></div></div>
+          <div class="bx-pick" id="bxPick" hidden><div class="bx-pkh"><span>Pick a box to add</span><input type="text" id="bxSearch" placeholder="&#128269; Search box…" autocomplete="off"></div><div class="bx-kind"><div class="seg" id="bxKind"><button type="button" data-kind="h" class="on">&#127873; Hampers</button><button type="button" data-kind="cb">&#128717; Carry bags</button></div><div class="segn" id="bxKindN" hidden>The box you pick is added as a carry-bag box, with its size filled in.</div></div><div class="bx-pkg" id="bxPkg"></div><div class="bx-pkf"><button type="button" class="bx-cust" id="bxCustBtn2">+ Custom size (type L × B × H)</button><span class="bx-lu" id="bxLast"></span></div></div></div>
         <div class="bx-sum" id="bxSum"></div>
         <div class="bx-mm" id="bxMm" hidden></div>
         <div class="bx-map" id="bxMapWrap" hidden><div class="bx-cap">WHICH BOX GETS WHICH LABEL</div><div id="bxMap"></div></div>
@@ -1991,10 +1994,11 @@ const NOTE_LOGI = '93640 85209';
 /* 03 Boxes: which box (and how many pieces) goes on label i */
 function bxRowsOf(v){ return Array.isArray(v && v.boxes) ? v.boxes : []; }
 function bxAt(v, i){ let k = 0; for(const r of bxRowsOf(v)){ k += (r.n || 0); if(i <= k) return r; } return null; }
-function bxQtyTotal(v){ return bxRowsOf(v).reduce((s, r) => s + (r.q ? r.q * (r.n || 0) : 0), 0); }
+function bxQtyTotal(v){ return bxRowsOf(v).reduce((s, r) => s + (r.q && !r.cb ? r.q * (r.n || 0) : 0), 0); }
+function bxCbAt(v, i){ const r = bxAt(v, i); return !!(r && r.cb); }
 function bxQtyAt(v, i){ const r = bxAt(v, i); return r && r.q ? r.q : 0; }
-function qtyLineHTML(v, i){ const t = bxQtyTotal(v); if(!t) return ''; if(oneLbl(v)) return `<div class="qline"><b>${t} PCS</b><span class="s">TOTAL</span></div>`; const q = bxQtyAt(v, i); return q ? `<div class="qline"><b>${q} PCS</b><span class="s">OF ${t}</span></div>` : ''; }
-function ptQtyHTML(v, i){ const t = bxQtyTotal(v); if(!t) return ''; if(oneLbl(v)) return `<div class="pt-qty"><span class="t">QUANTITY</span><span class="n">${t} PCS</span></div>`; const q = bxQtyAt(v, i); return q ? `<div class="pt-qty"><span class="t">QUANTITY IN BOX</span><span class="n">${q} PCS</span><span class="s">TOTAL ${t} PCS</span></div>` : ''; }
+function qtyLineHTML(v, i){ if(!oneLbl(v) && bxCbAt(v, i)){ const q = bxQtyAt(v, i); return `<div class="qline cbq"><b>${q ? q + ' ' : ''}CARRY BAGS</b></div>`; } const t = bxQtyTotal(v); if(!t) return ''; if(oneLbl(v)) return `<div class="qline"><b>${t} PCS</b><span class="s">TOTAL</span></div>`; const q = bxQtyAt(v, i); return q ? `<div class="qline"><b>${q} PCS</b><span class="s">OF ${t}</span></div>` : ''; }
+function ptQtyHTML(v, i){ if(!oneLbl(v) && bxCbAt(v, i)){ const q = bxQtyAt(v, i); return `<div class="pt-qty cbq"><span class="t">CARRY BAGS</span>${q ? `<span class="n">${q} PCS</span>` : ''}</div>`; } const t = bxQtyTotal(v); if(!t) return ''; if(oneLbl(v)) return `<div class="pt-qty"><span class="t">QUANTITY</span><span class="n">${t} PCS</span></div>`; const q = bxQtyAt(v, i); return q ? `<div class="pt-qty"><span class="t">QUANTITY IN BOX</span><span class="n">${q} PCS</span><span class="s">TOTAL ${t} PCS</span></div>` : ''; }
 function buildPorterLabelHTML(v, boxIndex){
   const ih = isInHouse(v.courier);
   const total = v.totalpkg || 1, dash = '<span class="empty-dash">—</span>';
@@ -2342,7 +2346,7 @@ function collect(){
     mode: $('f_mode').value,
     orderid: $('f_orderid').value.trim(),
     totalpkg: Math.min(5000, Math.max(1, parseInt($('f_totalpkg').value||'1',10) || 1)),
-    boxes: (window.BX && BX.rows.length) ? BX.rows.map(r => ({ t: r.t, l: +r.l || 0, b: +r.b || 0, h: +r.h || 0, n: r.n, q: +r.q || 0 })) : undefined,
+    boxes: (window.BX && BX.rows.length) ? BX.rows.map(r => Object.assign({ t: r.t, l: +r.l || 0, b: +r.b || 0, h: +r.h || 0, n: r.n, q: +r.q || 0 }, r.cb ? { cb: true } : {})) : undefined,
     oneLabel: !!(courierIsPorter() && (parseInt($('f_totalpkg').value||'1',10) || 1) > 5 && !($('ol_multi') && $('ol_multi').checked)),
     hubcode: hubManual ? $('f_hub').value.trim().toUpperCase() : '',
     hubManual,
@@ -4165,8 +4169,8 @@ function shpDraw(){
       <div><b>${shpEsc(s.Service) || '—'}</b><small>${shpEsc(s['Delivery Date'] || s['Created At'])}${s['Sales Person'] ? ' · ' + shpEsc(s['Sales Person']) : ''}</small></div>
       <div>${chip}</div><div class="srq-act">${act}</div></div>`;
   }).join('') : '<div class="srq-empty">Nothing here. New shipments from the Shipment page show up here.</div>';
-  document.querySelectorAll('#srqList [data-fill]').forEach(b => b.onclick = () => shpFill(b.dataset.fill, false));
-  document.querySelectorAll('#srqList [data-intl]').forEach(b => b.onclick = () => shpFill(b.dataset.intl, true));
+  document.querySelectorAll('#srqList [data-fill]').forEach(b => b.onclick = () => srqFill(b.dataset.fill, false));
+  document.querySelectorAll('#srqList [data-intl]').forEach(b => b.onclick = () => srqFill(b.dataset.intl, true));
   document.querySelectorAll('#srqList [data-tpl]').forEach(b => b.onclick = () => shpTpl(b.dataset.tpl, b.dataset.t));
   document.querySelectorAll('#srqList [data-done]').forEach(b => b.onclick = () => shpDone(b.dataset.done));
   document.querySelectorAll('#srqList [data-pend]').forEach(b => b.onclick = () => shpPend(b.dataset.pend));
@@ -4175,7 +4179,7 @@ function shpDraw(){
   else lk.hidden = true;
 }
 function shpSet(id, v){ const e = $(id); if(!e || v == null) return; e.value = v; e.dispatchEvent(new Event('input', { bubbles:true })); e.dispatchEvent(new Event('change', { bubbles:true })); }
-function shpFill(id, intl){
+function srqFill(id, intl){
   const s = SHPQ.list.find(x => x['Shipment ID'] === id); if(!s) return;
   if (intl) { alert('International shipments are booked manually by Logistics. Receiver: ' + (s.Receiver || '') + ', ' + (s.Address || '') + ', ' + (s.City || '') + ', ' + (s.State || '') + ' ' + (s.Pincode || '') + '. Phone ' + (s.Phone || '')); return; }
   shpSet('f_name', s.Receiver || ''); shpSet('f_company', s.Company || ''); shpSet('f_phone', String(s.Phone || '').replace(/\D/g, '').slice(-10));
@@ -7686,31 +7690,32 @@ function bxSync(){   // Total boxes follows the Boxes section unless the user ty
   if(!BX.manual && BX.rows.length){ const s = bxSum(); if(String(s) !== $('f_totalpkg').value){ $('f_totalpkg').value = s; $('f_totalpkg').dispatchEvent(new Event('input', { bubbles:true })); return; } }
   render();
 }
-function bxAdd(t){
+function bxAdd(t, cb){
   const c = bxFind(t);
   // the same box type again = a new row (same box, different qty per box)
-  BX.rows.push(c ? { t, l: c[1], b: c[2], h: c[3], n: 1, q: '' } : { t: 'Custom', l: '', b: '', h: '', n: 1, q: '' });
+  BX.rows.push(Object.assign(c ? { t, l: c[1], b: c[2], h: c[3], n: 1, q: '' } : { t: 'Custom', l: '', b: '', h: '', n: 1, q: '' }, cb ? { cb: true } : {}));
   bxRemember(t); bxDrawRows(); bxSync();
   if(t === 'Custom') setTimeout(() => { const ins = document.querySelectorAll('#bxRows tr:last-child .bx-cz input'); if(ins[0]) ins[0].focus(); }, 30);
-  else if(BX.rows.filter(r => r.t === t).length > 1) setTimeout(() => { const q = document.querySelector('#bxRows tr:last-child .bx-q'); if(q) q.focus(); }, 30);
+  else if(cb || BX.rows.filter(r => r.t === t).length > 1) setTimeout(() => { const q = document.querySelector('#bxRows tr:last-child .bx-q'); if(q) q.focus(); }, 30);
 }
 function bxOpts(sel){ return BX_CAT.map(g => `<optgroup label="${g.g}">` + g.items.map(x => `<option${x[0] === sel ? ' selected' : ''}>${x[0]}</option>`).join('') + '</optgroup>').join('') + `<option value="Custom"${sel === 'Custom' ? ' selected' : ''}>Custom size</option>`; }
 function bxDrawRows(){
-  $('bxRows').innerHTML = BX.rows.map((r, i) => `<tr data-i="${i}"><td class="n">${i + 1}</td><td><select data-k="t">${bxOpts(r.t)}</select>${r.t === 'Custom'
+  $('bxRows').innerHTML = BX.rows.map((r, i) => `<tr data-i="${i}"${r.cb ? ' class="cbrow"' : ''}><td class="n">${i + 1}</td><td>${r.cb ? '<button type="button" class="cbtag" data-a="uncb" title="Click to make it a hamper box again">&#128717; CARRY BAGS <span>&#10005;</span></button>' : ''}<select data-k="t">${bxOpts(r.t)}</select>${r.t === 'Custom'
       ? `<div class="bx-cz">L <input data-k="l" inputmode="decimal" value="${esc(String(r.l))}" class="${r.l > 0 ? '' : 'bad'}"> × B <input data-k="b" inputmode="decimal" value="${esc(String(r.b))}" class="${r.b > 0 ? '' : 'bad'}"> × H <input data-k="h" inputmode="decimal" value="${esc(String(r.h))}" class="${r.h > 0 ? '' : 'bad'}"> cm</div>`
       : `<small class="bx-dm">${r.l} × ${r.b} × ${r.h} cm</small>`}</td>
     <td class="c"><span class="bx-st"><button type="button" data-a="-">&minus;</button><input data-k="n" inputmode="numeric" value="${r.n}"><button type="button" data-a="+">+</button></span></td>
-    <td class="c"><input class="bx-q" data-k="q" inputmode="numeric" placeholder="–" value="${r.q || ''}">${r.n > 1 && r.n <= 50 ? '<button type="button" class="bx-split" data-a="split" title="Make one row per box, so each box can have its own qty">Different qty per box?</button>' : ''}</td>
+    <td class="c"><input class="bx-q${r.cb ? ' cb' : ''}" data-k="q" inputmode="numeric" placeholder="–" value="${r.q || ''}">${r.cb ? '<span class="cbhint">bags in box</span>' : ''}${r.n > 1 && r.n <= 50 ? '<button type="button" class="bx-split" data-a="split" title="Make one row per box, so each box can have its own qty">Different qty per box?</button>' : ''}</td>
     <td class="c"><button type="button" class="bx-x" data-a="x" title="Remove">&#10005;</button></td></tr>`).join('');
   $('bxEmpty').hidden = BX.rows.length > 0;
 }
 function bxDraw(){
   try{ if($('f_courierSel').value === 'mx') setTimeout(mxWtUI, 0); }catch(e){}
   if(!$('bxSum')) return;
-  const s = bxSum(), tot = bxTotalField(), qt = BX.rows.reduce((a, r) => a + ((+r.q || 0) * (r.n || 0)), 0);
-  const qtTxt = BX.rows.filter(r => +r.q).map(r => `${r.n}×${+r.q}`).join(' + ');
+  const s = bxSum(), tot = bxTotalField(), qt = BX.rows.reduce((a, r) => a + (r.cb ? 0 : (+r.q || 0) * (r.n || 0)), 0);
+  const qtTxt = BX.rows.filter(r => +r.q && !r.cb).map(r => `${r.n}×${+r.q}`).join(' + ');
+  const cbRows = BX.rows.filter(r => r.cb), cbBoxes = cbRows.reduce((a, r) => a + (r.n || 0), 0), cbBags = cbRows.reduce((a, r) => a + (+r.q || 0) * (r.n || 0), 0);
   const ok = BX.rows.length && s === tot;
-  $('bxSum').innerHTML = `<div><small>Total boxes</small><b>${s}</b></div><div><small>Box types</small><b>${new Set(BX.rows.map(r => r.t === "Custom" ? [r.l, r.b, r.h].join("x") : r.t)).size}</b></div>${qt ? `<div><small>Total qty</small><b>${qt} pcs</b><i>${esc(qtTxt)}</i></div>` : ''}` +
+  $('bxSum').innerHTML = `<div><small>Total boxes</small><b>${s}</b></div><div><small>Box types</small><b>${new Set(BX.rows.map(r => r.t === "Custom" ? [r.l, r.b, r.h].join("x") : r.t)).size}</b></div>${qt ? `<div><small>${cbBoxes ? 'Total hampers' : 'Total qty'}</small><b>${qt} pcs</b><i>${esc(qtTxt)}</i></div>` : ''}${cbBoxes ? `<div class="cbsum"><small>Carry bags</small><b>${cbBoxes} box${cbBoxes > 1 ? 'es' : ''}${cbBags ? ' · ' + cbBags + ' bags' : ''}</b><i>not counted in hampers</i></div>` : ''}` +
     (!BX.rows.length ? '<span class="no">&#9888; Add at least one box to download the label</span>' : ok ? `<span class="ok">&#10003; Total boxes = ${s}${BX.manual ? '' : ' (auto)'}</span>` : '<span class="no">&#9888; Does not match Total boxes</span>');
   const mm = $('bxMm');
   if(BX.rows.length && s !== tot){
@@ -7720,7 +7725,7 @@ function bxDraw(){
   } else mm.hidden = true;
   // which box gets which label
   let k = 0; const parts = [];
-  BX.rows.forEach(r => { if(!r.n) return; const a = k + 1, b = k + r.n; k = b; parts.push(`<span><b>Label ${a === b ? a : a + (b === a + 1 ? ', ' : '–') + b}</b> &rarr; ${esc(r.t === 'Custom' ? `${r.l || '?'}×${r.b || '?'}×${r.h || '?'}` : r.t)}${+r.q ? ` · ${+r.q} pcs${r.n > 1 ? ' each' : ''}` : ''}</span>`); });
+  BX.rows.forEach(r => { if(!r.n) return; const a = k + 1, b = k + r.n; k = b; parts.push(`<span${r.cb ? ' class="cbmap"' : ''}><b>Label ${a === b ? a : a + (b === a + 1 ? ', ' : '–') + b}</b> &rarr; ${r.cb ? 'CARRY BAGS · ' : ''}${esc(r.t === 'Custom' ? `${r.l || '?'}×${r.b || '?'}×${r.h || '?'}` : r.t)}${+r.q ? ` · ${+r.q} ${r.cb ? 'bags' : 'pcs'}${r.n > 1 ? ' each' : ''}` : ''}</span>`); });
   $('bxMap').innerHTML = parts.join(''); $('bxMapWrap').hidden = !parts.length || (oneLbl(collect()));
   // Total boxes field: AUTO tag
   const lab = $('f_totalpkg').closest('div') && [...document.querySelectorAll('label')].find(x => x.htmlFor === 'f_totalpkg' || /^Total boxes/.test(x.textContent.trim()));
@@ -7734,18 +7739,22 @@ function bxPickDraw(){
   const lu = bxLastUsed().filter(bxFind);
   $('bxLast').innerHTML = lu.length ? 'Last used: ' + lu.map(t => `<button type="button" data-t="${t}">${t}</button>`).join(' · ') : '';
 }
-function bxPickOpen(on){ $('bxPick').hidden = !on; if(on){ $('bxSearch').value = ''; bxPickDraw(); setTimeout(() => $('bxSearch').focus(), 20); } }
+var BX_KIND_CB = false;
+function bxKindSet(cb){ BX_KIND_CB = !!cb; document.querySelectorAll('#bxKind [data-kind]').forEach(b => b.classList.toggle('on', (b.getAttribute('data-kind') === 'cb') === BX_KIND_CB)); $('bxKindN').hidden = !BX_KIND_CB; $('bxPick').classList.toggle('cbmode', BX_KIND_CB); }
+function bxPickOpen(on){ $('bxPick').hidden = !on; if(on){ $('bxSearch').value = ''; bxKindSet(false); bxPickDraw(); setTimeout(() => $('bxSearch').focus(), 20); } }
+$('bxKind').addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-kind]'); if(b){ bxKindSet(b.getAttribute('data-kind') === 'cb'); $('bxSearch').focus(); } });
 $('bxAddBtn').addEventListener('click', e => { e.stopPropagation(); bxPickOpen($('bxPick').hidden); });
 $('bxCustBtn').addEventListener('click', () => { bxPickOpen(false); bxAdd('Custom'); });
-$('bxCustBtn2').addEventListener('click', () => { bxPickOpen(false); bxAdd('Custom'); });
+$('bxCustBtn2').addEventListener('click', () => { const cb = BX_KIND_CB; bxPickOpen(false); bxAdd('Custom', cb); });
 $('bxSearch').addEventListener('input', bxPickDraw);
 $('bxSearch').addEventListener('keydown', e => { if(e.key === 'Enter'){ const b = $('bxPkg').querySelector('.bx-it'); if(b) b.click(); } if(e.key === 'Escape') bxPickOpen(false); });
-$('bxPick').addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-t]'); if(b){ bxPickOpen(false); bxAdd(b.getAttribute('data-t')); } });
+$('bxPick').addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-t]'); if(b){ const cb = BX_KIND_CB; bxPickOpen(false); bxAdd(b.getAttribute('data-t'), cb); } });
 document.addEventListener('click', e => { if(!$('bxPick').hidden && !e.target.closest('#bxPick') && e.target.id !== 'bxAddBtn') bxPickOpen(false); });
 $('bxRows').addEventListener('click', e => {
   const b = e.target.closest('button[data-a]'); if(!b) return; const i = +b.closest('tr').getAttribute('data-i'), r = BX.rows[i]; if(!r) return;
   const a = b.getAttribute('data-a');
   if(a === 'split'){ const one = Object.assign({}, r, { n: 1 }); BX.rows.splice(i, 1, ...Array.from({ length: r.n }, () => Object.assign({}, one))); bxDrawRows(); bxSync(); setTimeout(() => { const q = document.querySelectorAll('#bxRows .bx-q')[i + r.n - 1]; if(q){ q.focus(); q.select(); } }, 30); return; }
+  if(a === 'uncb'){ delete r.cb; bxDrawRows(); bxSync(); return; }
   if(a === 'x') BX.rows.splice(i, 1); else if(a === '+') r.n = Math.min(5000, r.n + 1); else if(a === '-'){ if(r.n > 1) r.n--; else return; }
   bxDrawRows(); bxSync();
 });
