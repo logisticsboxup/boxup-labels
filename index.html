@@ -2044,10 +2044,26 @@ function fitPorterLabel(labelEl){
   let km = k0, kq = k0, kr = k0;
   set(main, km); set(qty, kq); set(rest, kr);
   /* shrink order: other blocks first, then quantity, then the address; address and quantity stay readable */
-  const steps = [[() => kr > 0.6, () => set(rest, kr -= 0.04)], [() => km > 1.0, () => set(main, km -= 0.04)], [() => kq > 0.9, () => set(qty, kq -= 0.04)],
-                 [() => kr > 0.45, () => set(rest, kr -= 0.04)], [() => km > 0.8, () => set(main, km -= 0.04)], [() => kq > 0.7, () => set(qty, kq -= 0.04)],
-                 [() => km > 0.5, () => { set(main, km -= 0.04); set(qty, kq = Math.min(kq, km)); }]];
+  const qr = to.querySelector('.pt-qr'), note = to.querySelector('.pt-note');
+  if(qr){ qr.style.width = ''; const q = qr.querySelector('.q'); if(q){ q.style.width = ''; q.style.height = ''; } }
+  if(note) note.style.display = '';
+  let qs = 2.55;
+  const qrSize = c => { if(!qr) return; qr.style.width = c + 'cm'; const q = qr.querySelector('.q'); if(q){ q.style.width = c + 'cm'; q.style.height = c + 'cm'; } };
+  /* shrink order: other blocks, then the note goes, the QR gets smaller, then quantity; the address shrinks last and stays readable */
+  const steps = [[() => kr > 0.6, () => set(rest, kr -= 0.04)], [() => km > 1.15, () => set(main, km -= 0.04)], [() => kq > 0.9, () => set(qty, kq -= 0.04)],
+                 [() => kr > 0.45, () => set(rest, kr -= 0.04)], [() => note && note.style.display !== 'none', () => { note.style.display = 'none'; }],
+                 [() => qr && qs > 1.9, () => qrSize(qs -= 0.1)], [() => km > 1.0, () => set(main, km -= 0.04)], [() => kq > 0.75, () => set(qty, kq -= 0.04)],
+                 [() => km > 0.8, () => set(main, km -= 0.04)], [() => km > 0.5, () => { set(main, km -= 0.04); set(qty, kq = Math.min(kq, km)); }]];
   for(const [can, step] of steps){ while(!fits() && can()) step(); }
+  /* quantity strip and phone row must stay inside the label width */
+  const wide = sel => [...to.querySelectorAll(sel)].some(e => {
+    if(e.scrollWidth > e.clientWidth + 1) return true;
+    const r = e.getBoundingClientRect(), pad = 6;
+    return [...e.children].some(k => { if(getComputedStyle(k).display === 'none') return false; const q = k.getBoundingClientRect(); return q.width && (q.left < r.left + pad || q.right > r.right - pad); });
+  });
+  const qs0 = to.querySelector('.pt-qty .s'); if(qs0) qs0.style.display = '';
+  while(wide('.pt-qty') && kq > 0.6) set(qty, kq -= 0.04);
+  if(wide('.pt-qty') && qs0) qs0.style.display = 'none';
   return true;
 }
 
@@ -2117,7 +2133,7 @@ function buildLabelHTML(v, boxIndex, cat){
   const stateLine = v.state || '<span class="empty-dash">—</span>';
 
   let optRows = '';
-  if(v.company) optRows += `<div class="kv"><span class="k">Company Name:</span><span class="v">${esc(v.company)}</span></div>`;
+  if(v.company) optRows += `<div class="kv"><span class="k">Company:</span><span class="v">${esc(v.company)}</span></div>`;
   if(v.alt && v.intl) optRows += `<div class="kv"><span class="k">Alt:</span><span class="v">${esc(v.alt)}</span></div>`;
   let landmarkRow = v.landmark ? `<div class="kv"><span class="k">Landmark:</span><span class="v">${esc(v.landmark)}</span></div>` : '';
 
@@ -2150,7 +2166,7 @@ function buildLabelHTML(v, boxIndex, cat){
           ${v.intl || (v.trkOn === false && !docsHTML) ? '' : `<div class="tracking-box">
             ${v.trkOn === false ? '' : `<div class="trk-label">Tracking ID</div>
             ${trkFor(v, boxIndex).id ? `<div class="trk-id">${esc(trkFor(v, boxIndex).id)}</div>` : ''}
-            ${(isMX(v.courier) || isSA(v.courier)) && trkFor(v, boxIndex).id ? `<svg class="trk-bc" data-code="${esc(trkFor(v, boxIndex).id)}"></svg>` : ''}`}
+            ${/^[A-Za-z0-9-]{6,}$/.test(String(trkFor(v, boxIndex).id || '')) ? `<svg class="trk-bc" data-code="${esc(trkFor(v, boxIndex).id)}"></svg>` : ''}`}
             ${docsHTML ? `<div class="trk-docs${v.trkOn === false ? '' : ' sep'}">${docsHTML}</div>` : ''}
           </div>`}
           ${v.intl ? '' : `<div class="shiptype">Type:<b>${esc(v.shiptype)}</b></div>`}
@@ -2217,9 +2233,13 @@ function autoFitShipTo(labelEl){
     kEls.forEach(el=>{ kw = Math.max(kw, Math.ceil(el.scrollWidth)); });
     kEls.forEach(el=>{ el.style.minWidth = kw+'px'; });
     if(title) title.style.fontSize = Math.max(10, Math.round(size*0.62))+'px';
-    if(box.scrollHeight <= availableH) break;
+    const vs = box.querySelectorAll('.kv .v');
+    vs.forEach(el=>{ el.style.wordBreak = 'normal'; el.style.overflowWrap = 'normal'; });
+    const broken = [...vs].some(el => el.scrollWidth > el.clientWidth + 1);
+    if(box.scrollHeight <= availableH && !broken) break;
     size -= 0.4;
   }
+  if(size < minFont) box.querySelectorAll('.kv .v').forEach(el=>{ el.style.overflowWrap = 'anywhere'; });
 }
 
 function autoFitAllShipTo(container){
@@ -2265,7 +2285,7 @@ function renderCodesWithin(container){
     while(k > 0.55){ sz.forEach(([q, m]) => to.querySelectorAll(q).forEach(e => e.style.fontSize = (m * k) + 'px')); if(to.scrollHeight <= to.clientHeight + 1) break; k -= 0.05; } });
   container.querySelectorAll('svg.trk-bc').forEach(svg=>{
     if(svg.getAttribute('data-done') || typeof JsBarcode === 'undefined') return;
-    try{ JsBarcode(svg, svg.getAttribute('data-code'), { format:'CODE128', displayValue:false, height:40, margin:0, width:2 }); svg.setAttribute('data-done','1'); svg.setAttribute('preserveAspectRatio','none'); }catch(e){ svg.remove(); }
+    try{ JsBarcode(svg, svg.getAttribute('data-code'), { format:'CODE128', displayValue:false, height:40, margin:14, marginTop:0, marginBottom:0, width:2 }); svg.setAttribute('data-done','1'); svg.setAttribute('preserveAspectRatio','none'); }catch(e){ svg.remove(); }
   });
   const svgs = container.querySelectorAll('.gen-barcode');
   svgs.forEach(svg=>{
@@ -3435,52 +3455,61 @@ function splitList(x){ return cellText(x).split(/[,;\n]+/).map(t=>t.trim()).filt
 /* ================= PASTE FROM SHOPIFY ================= */
 /* Shopify "Shipping address" block: name, address lines, "PIN City STATE", country, phone */
 const MAP_RE = /https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|(?:www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|g\.co\/kgs)\S*/i, MAP_RE_G = new RegExp(MAP_RE.source, 'gi');
+const PIN_RE = /(^|[^\d])([1-9]\d{2})\s?(\d{3})(?!\d)/;          // 560001 or "560 001"
+const MOB_RE = /(?:\+?91[\s-]?|\b0)?(?<!\d)([6-9]\d{4})[\s-]?(\d{5})(?!\d)/;
+const COURIER_WORDS = [[/\bin[\s-]?house\b/i,'In-house'],[/\bporter\b/i,'Porter'],[/shree\s*anjani/i,'Shree Anjani'],[/mark\s*express/i,'Mark Express'],[/blue\s*dart/i,'Blue Dart'],[/\bdtdc\b/i,'DTDC'],[/delhivery/i,'Delhivery'],[/shiprocket/i,'Shiprocket'],[/store\s*pick\s*-?up|self\s*pick\s*-?up/i,'Store Pickup'],[/dedicated\s*vehicle/i,'Dedicated vehicle'],[/\bbus\b/i,'Bus'],[/professional\s*couriers?/i,'The Professional Couriers'],[/xpress\s*bees/i,'Xpressbees'],[/speed\s*post|india\s*post/i,'India Post (Speed Post)']];
+function courierIn(t){ const f = COURIER_WORDS.find(([re]) => re.test(String(t||''))); return f ? f[1] : ''; }
+function pinIn(t){ const m = String(t||'').match(PIN_RE); return m ? m[2] + m[3] : ''; }
+function mobIn(t){ const m = String(t||'').match(MOB_RE); return m ? m[1] + m[2] : ''; }
+
+/* Shopify order page: the "Shipping address" block (name, company, address lines, "PIN City STATE", country, phone).
+   Works with just that block, or with the whole right-hand panel (customer, contact, billing) copied. */
 function parseShopifyAddress(text){
-  const skip = /^(shipping address|billing address|review address issues|address|customer|contact information|\.{3}|…|edit|copy|view map)$/i;
-  const lines = String(text||'').split(/\r?\n/).map(l=>l.replace(/\s+/g,' ').trim()).filter(l=>l && !skip.test(l));
+  let all = String(text||'').split(/\r?\n/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
+  const si = all.findIndex(l => /^shipping address$/i.test(l));
+  const cPhone = mobIn(all.slice(0, si > 0 ? si : 0).join('\n'));            // phone in "Contact information", if the address has none
+  if(si >= 0){ all = all.slice(si + 1); const end = all.findIndex(l => /^(billing address|same as shipping address|marketing|tags|notes?|conversion summary|order risk|additional details|customer|contact information)$/i.test(l)); if(end >= 0) all = all.slice(0, end); }
+  const junk = /^(shipping address|billing address|review address issues|address|customer|contact information|\.{3}|…|edit|copy|copy address|view map|no phone number|no email provided|\d+ orders?|india|in|bharat)$/i;
+  const lines = all.filter(l => !junk.test(l) && !/^\S+@\S+\.\S+$/.test(l));
   const out = { name:'', phone:'', address:'', pincode:'', city:'' };
   const rest = [];
   lines.forEach(l=>{
     const digits = l.replace(/\D/g,'');
-    if(!out.phone && /^[+\d][\d\s\-().]{8,}$/.test(l) && digits.length >= 10 && digits.length <= 13){ out.phone = l; return; }
-    if(/^(india|in|bharat)$/i.test(l)) return;
-    const m = l.match(/(^|\D)(\d{6})(\D|$)/);
-    if(!out.pincode && m && rest.length && l.length <= 50 && !/\d/.test(l.replace(m[2],'')) && l.replace(m[2],'').trim().length <= 32){
-      out.pincode = m[2];
-      out.city = l.replace(m[2],' ').replace(/\b[A-Z]{2}\b\s*$/,'').replace(/[,\s]+/g,' ').trim();
-      return;
+    if(!out.phone && /^[+\d][\d\s\-().]{8,}$/.test(l) && digits.length >= 10 && digits.length <= 13){ out.phone = digits.slice(-10); return; }
+    const p = pinIn(l);
+    if(!out.pincode && p && rest.length){
+      const left = l.replace(PIN_RE, '$1 ').replace(/\s+/g,' ').trim();
+      if(l.length <= 50 && !/\d/.test(left) && left.length <= 32){ out.pincode = p; out.city = left.replace(/\b[A-Z]{2}\b\s*$/,'').replace(/[,\s]+/g,' ').trim(); return; }
     }
     rest.push(l);
   });
-  if(!out.pincode){
-    // PIN inside an address line
-    for(let i=1;i<rest.length;i++){ const m = rest[i].match(/(^|\D)(\d{6})(\D|$)/); if(m){ out.pincode = m[2]; rest[i] = rest[i].replace(m[2],'').replace(/[\s,\-]+$/,'').trim(); if(!rest[i]) rest.splice(i,1); break; } }
-  }
+  if(!out.pincode){ for(let i=1;i<rest.length;i++){ const p = pinIn(rest[i]); if(p){ out.pincode = p; rest[i] = rest[i].replace(PIN_RE,'$1').replace(/[\s,\-–]+$/,'').trim(); if(!rest[i]) rest.splice(i,1); break; } } }
+  if(!out.phone) out.phone = cPhone;
   out.name = rest.shift() || '';
   out.address = rest.join(', ').replace(/\s*,\s*,+/g,', ').replace(/,\s*/g,', ').replace(/\s+/g,' ').trim();
   return out;
 }
 /* WhatsApp order message: "Key : value" lines in any order; Address can run over several lines */
 function parseWhatsAppOrder(text){
-  const mapHit = String(text||'').match(MAP_RE); text = String(text||'').replace(MAP_RE_G, ' ');
+  const raw = String(text||''), mapHit = raw.match(MAP_RE); text = raw.replace(MAP_RE_G, ' ');
   const out = { name:'', company:'', phone:'', address:'', pincode:'', orderid:'', boxes:'', courier:'', alt:'', map: mapHit ? mapHit[0] : '' };
   const KEYS = [
-    ['company', /^(company|company name|firm|organisation|organization)$/],
-    ['name',    /^(client|client name|customer|customer name|name|recipient|recipient name|contact name|contact person)$/],
-    ['phone',   /^(phone|phone no|phone number|mobile|mobile no|mobile number|contact|contact no|contact number|ph|mob|number)$/],
-    ['alt',     /^(alt|alt no|alt number|alternate|alternate no|alternate number|alt phone|alternate contact)$/],
-    ['address', /^(address|delivery address|shipping address|addr)$/],
-    ['boxes',   /^(hamper qty|hamper quantity|hampers|qty|quantity|boxes|box|no of boxes|total boxes|no of hampers)$/],
-    ['orderid', /^(estimate|estimate no|estimate number|est|order|order id|order no|order number)$/],
-    ['courier', /^(delivery mode|courier|courier name|mode|mode of delivery|delivery by|shipping mode)$/]
+    ['company', /^(company|company name|client company|firm|organisation|organization|corporate|brand)$/],
+    ['name',    /^(client|client name|customer|customer name|name|recipient|recipient name|receiver|receiver name|consignee|consignee name|contact name|contact person|deliver to|attn|attention|to|spoc|spoc name)$/],
+    ['phone',   /^(phone|phone no|phone number|mobile|mobile no|mobile number|contact|contact no|contact number|contact details|ph|ph no|mob|mob no|number|cell|whatsapp|whatsapp no|tel|telephone)$/],
+    ['alt',     /^(alt|alt no|alt number|alternate|alternate no|alternate number|alt phone|alt contact|alternate contact|alternative number)$/],
+    ['address', /^(address|delivery address|shipping address|addr|full address|location)$/],
+    ['boxes',   /^(hamper qty|hamper quantity|hampers|qty|quantity|boxes|box|no of boxes|total boxes|no of hampers|box qty|box count|pcs|total qty)$/],
+    ['orderid', /^(estimate|estimate no|estimate number|estimate id|est|est no|order|order id|order no|order number)$/],
+    ['courier', /^(delivery mode|courier|courier name|courier partner|mode|mode of delivery|mode of dispatch|dispatch mode|delivery type|delivery by|dispatch by|dispatch through|ship by|shipping mode|shipping partner|logistics|logistics partner|via)$/]
   ];
-  const keyOf = k => { k = k.toLowerCase().replace(/[.#]/g,'').replace(/\s+/g,' ').trim(); const f = KEYS.find(([,re])=>re.test(k)); return f ? f[0] : null; };
-  const lines = String(text||'').split(/\r?\n/).map(l=>l.replace(/^\s*\[[^\]]{3,40}\]\s*[^:]{1,40}:\s*/,'').replace(/\s+/g,' ').trim());
+  const keyOf = k => { k = k.toLowerCase().replace(/[.#*_]/g,'').replace(/\s+/g,' ').trim(); const f = KEYS.find(([,re])=>re.test(k)); return f ? f[0] : null; };
+  const lines = text.split(/\r?\n/).map(l=>l.replace(/^\s*\[[^\]]{3,40}\]\s*[^:]{1,40}:\s*/,'').replace(/[*_~]/g,'').replace(/\s+/g,' ').trim());
   const addr = []; let inAddr = false;
   lines.forEach(l=>{
     if(!l){ return; }
-    // "Key : value", "Key - value", "Key = value"
-    const m = l.match(/^([A-Za-z][A-Za-z .#/()]{0,30}?)\s*(?::|=|\s-\s|\s-(?=\S)|-\s)\s*(.*)$/);
+    // "Key : value", "Key - value", "Key – value", "Key = value"
+    const m = l.match(/^([A-Za-z][A-Za-z .#/()]{0,30}?)\s*(?::|=|\s[-–—]\s|\s[-–—](?=\S)|[-–—]\s)\s*(.*)$/);
     const key = m ? keyOf(m[1]) : null;
     if(key){
       inAddr = key === 'address';
@@ -3488,37 +3517,43 @@ function parseWhatsAppOrder(text){
       else if(!out[key]) out[key] = m[2].trim();
       return;
     }
-    if(m && m[1].trim().split(' ').length <= 3 && /(:|=|\s-\s)/.test(l)){ inAddr = false; return; }   // other "Key: value" lines (Dispatch Date, Job card...)
+    if(m && m[1].trim().split(' ').length <= 3 && /(:|=|\s[-–—]\s)/.test(l) && !pinIn(l)){ inAddr = false; return; }   // other "Key: value" lines (Dispatch Date, JC...)
     if(inAddr) addr.push(l);
   });
-  // phone: 10 digits (drop +91 / 0)
-  const tenDigits = t => { const d = String(t||'').replace(/\D/g,''); return d.length >= 10 ? d.slice(-10) : ''; };
+  const tenDigits = t => mobIn(t) || (()=>{ const d = String(t||'').replace(/\D/g,''); return d.length >= 10 ? d.slice(-10) : ''; })();
   out.phone = tenDigits(out.phone);
   out.alt = out.alt ? out.alt : '';
+  // name line may carry the phone: "Nafisa - 98450 12345"
+  if(!out.phone && mobIn(out.name)){ out.phone = mobIn(out.name); out.name = out.name.replace(MOB_RE,'').replace(/[\s,:\-–()]+$/,'').trim(); }
   // address: drop the name and phone repeated at the start, take the PIN out
   let parts = addr.map(x=>x.trim()).filter(Boolean);
   if(parts.length){
     let f = parts[0];
     if(out.name && f.toLowerCase().startsWith(out.name.toLowerCase())) f = f.slice(out.name.length);
-    f = f.replace(/(\+?91[\s-]?)?\b\d[\d\s-]{8,}\d\b/, m=>{ if(!out.phone) out.phone = tenDigits(m); return ''; }).replace(/^[\s,:-]+|[\s,:-]+$/g,'');
-    parts[0] = f;
+    parts[0] = f.replace(/^[\s,:\-–]+|[\s,:\-–]+$/g,'');
   }
   parts = parts.map(x=>{
-    const pm = x.match(/(^|\D)(\d{6})(\D|$)/);
-    if(pm && !out.pincode){
-      out.pincode = pm[2];
-      let rest = x.replace(pm[2],' ').replace(/\s+/g,' ').replace(/^[\s,-]+|[\s,-]+$/g,'').trim();
-      // "BLR 560102" / "Bangalore - 560102": the city fills from the PIN, so a lone city word is dropped
-      if(/^[A-Za-z]+$/.test(rest) && rest.length <= 12) rest = '';
+    if(mobIn(x) && x.replace(MOB_RE,'').replace(/[^A-Za-z]/g,'').length < 4){ if(!out.phone) out.phone = mobIn(x); return ''; }   // a phone-only line
+    x = x.replace(MOB_RE, m=>{ if(!out.phone) out.phone = mobIn(m); return ''; });
+    const p = pinIn(x);
+    if(p && !out.pincode){
+      out.pincode = p;
+      let rest = x.replace(PIN_RE,'$1 ').replace(/\s+/g,' ').replace(/^[\s,\-–]+|[\s,\-–]+$/g,'').trim();
+      if(/^[A-Za-z]+$/.test(rest) && rest.length <= 12) rest = '';   // "Bangalore – 560 001": the city fills from the PIN
       return rest;
     }
     return x;
   }).filter(Boolean);
-  out.address = parts.join(', ').replace(/\s*,\s*/g,', ').replace(/,\s*,/g,',').replace(/[,\s]*\bIndia\b[,\s]*$/i,'').trim();
+  out.address = parts.join(', ').replace(/\s*,\s*/g,', ').replace(/(,\s*)+/g,', ').replace(/[,\s]*\bIndia\b[,\s]*$/i,'').replace(/^[,\s]+|[,\s]+$/g,'').trim();
+  // anything still missing: look through the whole message
+  if(!out.pincode) out.pincode = pinIn(lines.filter(l=>!/estimate|est-|order|jc|job|date|qty/i.test(l)).join('\n'));
+  if(!out.phone){ const ph = lines.filter(l=>!/estimate|est-|order id|jc|job|date|pin|qty/i.test(l)).map(mobIn).find(Boolean); if(ph) out.phone = ph; }
   out.boxes = String(out.boxes||'').match(/\d+/) ? String(out.boxes).match(/\d+/)[0] : '';
   // "EST-004446 (Dispatch Date: 19/10/2026)" -> "EST-004446"
   out.orderid = String(out.orderid||'').replace(/\(.*$/,'').replace(/\b(dispatch|date|job|jc)\b.*$/i,'').trim().split(/[\s,;]+/)[0] || '';
-  out.courier = String(out.courier||'').trim();
+  if(!out.orderid){ const em = raw.match(/\bEST[-\s]?\d{4,6}\b/i); if(em) out.orderid = em[0].toUpperCase().replace(/\s/,'-'); }
+  const addrSet = new Set(addr);
+  out.courier = courierIn(out.courier) || String(out.courier||'').trim() || courierIn(lines.filter(l=>l && !addrSet.has(l) && !/^address/i.test(l) && l.length <= 40).join('\n'));
   return out;
 }
 
@@ -5962,6 +5997,49 @@ async function reprintFromLink(){
   });
 }
 reprintFromLink();
+
+/* ================= BOXUP LABELS FOR SHIPROCKET-BOOKED ORDERS (?srprint=4833-&ids=4833-01,4833-02) ================= */
+async function srPrintFromLink(){
+  const qs = new URLSearchParams(location.search);
+  const pre = qs.get('srprint'); if(!pre) return;
+  const want = (qs.get('ids') || '').split(',').map(x => x.trim().toUpperCase()).filter(Boolean);
+  const body = $('saModalBody');
+  document.querySelector('#saModal .logo').style.display = 'none';
+  $('saModalDone').textContent = 'Close'; $('saModalNext').textContent = '';
+  body.innerHTML = `<h3 id="saModalTitle">&#127991; BoxUp labels</h3><div class="sub">Loading orders ${esc(pre)}… from the Label Log…</div>`;
+  $('saModal').hidden = false;
+  let data;
+  try{ data = await fetch(LOG_URL + (LOG_URL.includes('?') ? '&' : '?') + 'action=srrows&prefix=' + encodeURIComponent(pre) + '&t=' + Date.now()).then(r => r.json()); }
+  catch(e){ data = { ok:false, error:'Could not reach the Google Sheet. Check the internet connection.' }; }
+  if(!data.ok){ body.innerHTML = `<h3 id="saModalTitle">&#127991; BoxUp labels</h3><div class="sa-warn">${esc(data.error || 'Not found.')}</div>`; return; }
+  let rows = (data.rows || []).filter(r => r.awb && (!want.length || want.includes(String(r.orderid).toUpperCase())));
+  if(!rows.length){ body.innerHTML = `<h3 id="saModalTitle">&#127991; BoxUp labels</h3><div class="sa-warn">No booked orders with an AWB found for ${esc(pre)}.</div>`; return; }
+  const noPh = rows.filter(r => !/^\d{10}$/.test(String(r.phone).replace(/\D/g,'').slice(-10)));
+  const orders = rows.map(r => ({ name:r.name, sender:r.sender || r.company, company:'', phone:String(r.phone).replace(/\D/g,'').slice(-10), phoneDial:'91', alt:'', address:r.address, landmark:'',
+    pincode:r.pincode, city:r.city, state:r.state, shiptype:'Forward', courier:r.courier || 'Shiprocket', trackid:r.awb, trackPer:null, trkAllLabels:false, trkOn:true,
+    lrno:'', invno:'', ewayno:'', mode:r.mode || 'Surface Shipping', orderid:r.orderid, totalpkg:Math.max(1, parseInt(r.boxes,10) || 1), oneLabel:false, hubcode:'', hubManual:false }));
+  const co = rows[0].sender || rows[0].company || '';
+  const fileName = `BoxUp Labels ${co ? co.slice(0,30) + ' ' : ''}${pre.replace(/-$/,'')} (${orders.length} orders).pdf`.replace(/[\\/:*?"<>|]+/g,' ');
+  body.innerHTML = `<h3 id="saModalTitle">&#127991; BoxUp labels</h3>
+    <div class="sub">Shiprocket-booked orders ${esc(pre)}…${co ? ' · ' + esc(co) : ''}</div>
+    <div class="lbl">File</div>
+    <div class="sa-linkrow"><input type="text" readonly value="${esc(fileName)}"><button type="button" id="srpGo">&#11015; Download PDF</button></div>
+    <div style="font-size:12.5px;color:#4b493f;line-height:1.6;margin-top:6px">${orders.length} order${orders.length>1?'s':''} · ${orders.reduce((a,v)=>a+v.totalpkg,0)} label(s) · AWB and courier from the Label Log<br>${orders.slice(0,60).map(v=>esc(v.orderid)).join(' · ')}${orders.length>60?' …':''}</div>
+    ${noPh.length ? `<div class="sa-warn">Phone hidden or missing for ${noPh.map(r=>esc(r.orderid)).join(', ')}. Fill the phone in the Label Log, then open this again.</div>` : ''}
+    <div class="sa-copied" id="srpMsg" style="color:#7A776C;font-weight:500">Nothing is logged again and no new AWBs are used.</div>`;
+  $('srpGo').addEventListener('click', async () => {
+    if(!pdfToolsReady()) return;
+    const btn = $('srpGo'); btn.disabled = true;
+    try{
+      const entries = []; orders.forEach(v => labelEntries(v).forEach(e => entries.push(e)));
+      const pdf = await buildLabelsPdf(entries, (n,t) => { btn.textContent = `Building… (${n}/${t})`; });
+      pdf.save(fileName);
+      $('srpMsg').textContent = '✓ Downloaded.'; $('srpMsg').style.color = '#2E7D32'; $('srpMsg').style.fontWeight = '600';
+    }catch(err){ console.error(err); $('srpMsg').textContent = 'Could not build the PDF. Please try again.'; }
+    finally{ btn.disabled = false; btn.innerHTML = '&#11015; Download PDF'; }
+  });
+}
+srPrintFromLink();
 
 /* ================= RESET ALL ================= */
 function resetAll(){ if (typeof SHPQ !== 'undefined' && SHPQ.link) { SHPQ.link = null; shpDraw(); } setTimeout(() => { const cs = $('f_courierSel'); if (cs && cs.value !== 'other') { cs.value = 'other'; cs.dispatchEvent(new Event('change', { bubbles:true })); } }, 0);

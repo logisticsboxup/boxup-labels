@@ -54,6 +54,10 @@ td .boxbtn{margin:0;min-height:34px;font-size:13px;padding:0 8px;white-space:now
 td.st{font-size:13px;padding-top:10px;min-width:150px}td.st.ok{color:var(--ok)}td.st.bad{color:var(--bad)}
 tr.skip td{opacity:.45}
 .w-qty{width:62px;min-width:62px;text-align:center}td.qx,th.qx{background:#fff8e1}input.w-qty.ed{border-color:#c9a24a;background:#fff8e1}.rx{border:1px solid #f0c4bd;background:#fff;color:#a52a1c;border-radius:8px;width:32px;height:32px;min-height:0;padding:0;font-weight:900;cursor:pointer}.rx:hover{background:#a52a1c;color:#fff}.srbm .cz{padding:12px 13px}.srbm .cz .dm{display:flex;gap:6px;align-items:center;margin:4px 0 8px}.srbm .cz input{width:64px;min-height:36px;text-align:center}.srbm .cz .nt{font-size:12px;color:#6b716c}.srbm .cz button{margin-top:10px;background:#123524;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:800;cursor:pointer}.srbm .cz .er{color:#a52a1c;font-size:12px;min-height:14px}
+.after{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:#f4efe2;border:1px solid #e3dccb;border-radius:12px;padding:12px 14px;margin:12px 0}.after .g{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.after .lb{font-size:12px;font-weight:800;color:#6b716c;text-transform:uppercase;letter-spacing:.05em}
+.after button{border-radius:9px;padding:9px 14px;font-weight:800;font-size:14px;cursor:pointer;border:1.5px solid #123524;background:#fff;color:#123524;min-height:0}.after button.pr{background:#123524;color:#fff}.after button.srl{border-color:#6d3fb8;color:#6d3fb8}.after button:disabled{opacity:.55;cursor:wait}
+.after small{font-size:12px;color:#6b716c}.after select{width:auto!important;max-width:280px;margin:0;min-height:38px;padding:0 8px;border-radius:8px;border:1px solid #cfcabb;font-weight:700}.wa{color:#8a5a00;font-weight:700}.wa a{color:#6d3fb8}tr.fr td{background:#eef8f0}.nb{background:#1e7b3c;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px;margin-left:6px}
+.pk{background:#fff4e0;border:1px solid #f0d49a;color:#7a4b00;border-radius:10px;padding:10px 14px;margin-top:8px;font-size:14px}.lnk a{margin-right:10px;font-weight:700;color:#6d3fb8}
 .w-name{min-width:170px}.w-mob{min-width:120px}.w-addr{min-width:300px}.w-city{min-width:110px}.w-pin{min-width:90px}
 .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center;margin-top:14px}
 .chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px;margin-right:auto}.chk input{width:20px;min-height:20px;margin:0}
@@ -325,9 +329,46 @@ const orders=part.map(x=>{const r=x.r,w=W(r.wt);return{id:x.id,name:r.name,mobil
 let j=null;try{j=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({},common,{qty:ch.q,orders}))}).then(r=>r.json())}catch(e){j={ok:false,error:'No answer from the BoxUp server. Check the internet and try again; orders already booked are not booked twice.'}}
 if(!j||!j.ok){err=(j&&j.error)||'Booking failed';part.forEach(x=>res.push({id:x.id,name:x.r.name,ok:false,error:err}));s+=part.length;paint(s);if(/sign in/i.test(err))break;continue}
 (j.results||[]).forEach(x=>{const p=part.find(y=>y.id===x.id);if(x.ok&&p)p.r.awb=x.awb;res.push(Object.assign({name:p?p.r.name:''},x))});
-if(j.label)labels.push(j.label);if(j.pickup&&!/requested/i.test(j.pickup))err='Pickup: '+j.pickup;
+if(j.label)labels.push(j.label);if(j.pickup&&!/requested/i.test(j.pickup)&&!err)err='Pickup: '+j.pickup;
 s+=part.length;paint(Math.min(use.length,s))}
-BOOKING=false;$('book').disabled=false;$('dl').disabled=false;};
+BOOKING=false;$('book').disabled=false;$('dl').disabled=false;
+LAST={res,est:estClean(),co,pickup:err.startsWith('Pickup: ')?err.slice(8):'',other:err.startsWith('Pickup: ')?'':err,total:use.length,labels};renderAfter();};
+/* ---------- after booking: refresh waiting orders from Shiprocket, download labels ---------- */
+let LAST=null;
+const SR_ORDER_URL=id=>'https://app.shiprocket.in/seller/orders/details/'+encodeURIComponent(id);
+const isWait=x=>!x.ok&&(x.sid||x.srOrder||x.wait)&&!/already in the label log|cancelled/i.test(x.error||'');
+function renderAfter(){if(!LAST)return;const res=LAST.res,okN=res.filter(x=>x.ok).length,waitN=res.filter(isWait).length,badN=res.length-okN-waitN;
+const dlN=res.filter(x=>x.ok&&!x.dl).length,frN=res.filter(x=>x.ok&&x.fresh).length;
+$('bookBox').innerHTML=`<div class="msg ${waitN||badN?'bad':'ok'}">${okN} order${okN!==1?'s':''} booked on Shiprocket${waitN?`, ${waitN} waiting for AWB`:''}${badN?`, ${badN} not booked`:''}. Booked orders are in the Label Log.${LAST.other?'<br>'+esc(LAST.other):''}</div>`+
+(LAST.pickup?`<div class="pk">&#9888; <b>Pickup was not requested:</b> ${esc(LAST.pickup)}<br>Request the pickup in Shiprocket (Orders &rarr; Ready to ship &rarr; Request pickup), or give the Shiprocket API user the pickup permission.</div>`:'')+
+`<div class="after"><div class="g"><button type="button" class="pr" id="srRef">&#8635; Refresh from Shiprocket</button><small>${LAST.checked?'Last checked '+esc(LAST.checked)+' · ':''}${waitN?`<span class="wa">${waitN} waiting for AWB</span>`:'No orders waiting'}</small></div>
+<div class="g"><span class="lb">Labels for</span><select id="srSel"><option value="all">All ${okN} booked orders</option>${frN?`<option value="fresh">Only found on refresh (${frN})</option>`:''}<option value="new">Not downloaded yet (${dlN})</option></select>
+<button type="button" class="srl" id="srLbl">&#128424; Shiprocket labels (PDF)</button><button type="button" id="bxLbl">&#127991; BoxUp labels (PDF)</button></div></div><div id="lblOut" class="lnk"></div>`+
+`<div class="scroll" style="margin-top:10px"><table class="res"><thead><tr><th>Order ID</th><th>Name</th><th>Courier</th><th>AWB</th><th>Result</th></tr></thead><tbody>${res.map(x=>`<tr class="${x.fresh?'fr':''}"><td>${esc(x.id)}</td><td>${esc(x.name||'')}</td><td>${esc(x.courier||'')}</td><td>${x.awb?`<a target="_blank" rel="noopener" href="https://shiprocket.co/tracking/${esc(x.awb)}">${esc(x.awb)}</a>`:''}</td><td class="${x.ok?'ok':isWait(x)?'wa':'bad'}">${x.ok?'Booked ✓'+(x.fresh?'<span class="nb">AWB FOUND ON REFRESH</span>':''):isWait(x)?'Waiting for AWB: '+esc(String(x.error||'').replace(/^Created on Shiprocket \(order \d+\) but no AWB: /,'').replace(/\. Assign the courier in Shiprocket; it comes into the log by itself\./,''))+'. Fix it in Shiprocket and assign the courier, then press Refresh. '+(x.srOrder?`<a target="_blank" rel="noopener" href="${SR_ORDER_URL(x.srOrder)}">Open in Shiprocket ↗</a>`:''):esc(x.error||'Not booked')}</td></tr>`).join('')}</tbody></table></div>`;
+$('srRef').onclick=srRefreshNow;$('srLbl').onclick=()=>srLabels('sr');$('bxLbl').onclick=()=>srLabels('bx');}
+async function srRefreshNow(){const tok=authTok();if(!tok){out('Sign in to BoxUp first: open the Label Generator in this app, sign in, then come back here.');return}
+const w=LAST.res.filter(isWait);const btn=$('srRef');if(!w.length){LAST.checked=new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});renderAfter();return}
+btn.disabled=true;btn.textContent='Checking Shiprocket…';let err='';
+for(let a=0;a<w.length;a+=25){const part=w.slice(a,a+25);
+const orders=part.map(x=>{const i=rows.findIndex((r,k)=>oid(k)===x.id),r=rows[i]||{};return{id:x.id,name:r.name,mobile:r.mobile,addr:r.addr,pin:r.pin,city:r.city,state:r.state}});
+let j=null;try{j=await fetch(API,{method:'POST',body:JSON.stringify({action:'srrefresh',tok,company:LAST.co,est:LAST.est,orders})}).then(r=>r.json())}catch(e){j={ok:false,error:'No answer from the BoxUp server. Check the internet and try again.'}}
+if(!j||!j.ok){err=(j&&j.error)||'Refresh failed';break}
+(j.results||[]).forEach(r=>{const x=LAST.res.find(y=>y.id===r.id);if(!x)return;if(r.ok){Object.assign(x,{ok:true,awb:r.awb,courier:r.courier,sid:r.sid||x.sid,srOrder:r.srOrder||x.srOrder,fresh:true,error:''});const i=rows.findIndex((q,k)=>oid(k)===r.id);if(i>=0)rows[i].awb=r.awb}else{x.error=r.error;x.wait=!r.cancelled;if(r.cancelled)x.wait=false;if(r.sid)x.sid=r.sid;if(r.srOrder)x.srOrder=r.srOrder}})}
+LAST.checked=new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});LAST.other=err;renderAfter();draw();}
+async function srLabels(kind){const sel=$('srSel').value;let list=LAST.res.filter(x=>x.ok&&x.awb);
+if(sel==='fresh')list=list.filter(x=>x.fresh);if(sel==='new')list=list.filter(x=>!x.dl);
+const o=$('lblOut');if(!list.length){o.innerHTML='<div class="msg bad">No booked orders in this choice.</div>';return}
+if(kind==='bx'){const url=new URL('../../index.html',location.href);url.searchParams.set('srprint',LAST.est+D.sep);url.searchParams.set('ids',list.map(x=>x.id).join(','));
+list.forEach(x=>x.dl=true);const w=window.open(url.href,'_blank');o.innerHTML=`<div class="msg ok">BoxUp labels for ${list.length} order${list.length>1?'s':''} open in the Label Generator: press <b>Download PDF</b> there. ${w?'':`<a target="_blank" rel="noopener" href="${esc(url.href)}">Open it ↗</a>`}</div>`;renderAfterKeep();return}
+const tok=authTok();if(!tok){out('Sign in to BoxUp first.');return}
+const btn=$('srLbl');btn.disabled=true;btn.textContent='Making Shiprocket labels…';
+const sids=list.filter(x=>x.sid).map(x=>x.sid),ids=list.filter(x=>!x.sid).map(x=>x.id);
+let j=null;try{j=await fetch(API,{method:'POST',body:JSON.stringify({action:'srlabel',tok,sids,ids})}).then(r=>r.json())}catch(e){j={ok:false,error:'No answer from the BoxUp server.'}}
+btn.disabled=false;btn.innerHTML='&#128424; Shiprocket labels (PDF)';
+if(!j||!j.ok){o.innerHTML=`<div class="msg bad">${esc((j&&j.error)||'Could not make the Shiprocket labels')}</div>`;return}
+list.forEach(x=>x.dl=true);(j.urls||[]).forEach(u=>window.open(u,'_blank'));
+o.innerHTML=`<div class="msg ok">Shiprocket labels for ${j.count} order${j.count>1?'s':''}: ${(j.urls||[]).map((u,i)=>`<a target="_blank" rel="noopener" href="${esc(u)}">&#128424; Labels PDF${j.urls.length>1?' '+(i+1):''}</a>`).join(' ')}</div>`;renderAfterKeep();}
+function renderAfterKeep(){const k=$('lblOut').innerHTML,v=$('srSel').value;renderAfter();$('lblOut').innerHTML=k;if([...$('srSel').options].some(o=>o.value===v))$('srSel').value=v}
 fillQ();
 }
 </script>
