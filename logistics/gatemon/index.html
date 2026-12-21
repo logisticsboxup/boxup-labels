@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security Desk Monitor · BoxUp</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4efe2;font-family:Inter,"Segoe UI",Arial,sans-serif;color:#1c2a22}
+.top{background:#123524;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:14px}.top h1{margin:0;font:800 22px Georgia,serif}.top small{opacity:.75}
+.live{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:14px}.dot{width:10px;height:10px;border-radius:50%;background:#3ccf6e;box-shadow:0 0 0 4px rgba(60,207,110,.25)}.dot.off{background:#f0a55a;box-shadow:0 0 0 4px rgba(240,165,90,.25)}
+.live button{background:#fff;color:#123524;border:0;border-radius:8px;padding:6px 10px;font-weight:800;cursor:pointer}
+.wrap{padding:16px 24px;max-width:1600px;margin:0 auto}
+.g4{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:12px}.g6{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:12px}
+.card{background:#fff;border:1px solid #e3dccb;border-radius:14px;padding:14px 16px}
+.card>small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;color:#6b716c;text-transform:uppercase}.card>b{display:block;font-size:26px;margin-top:4px}.card>i{font-style:normal;font-size:12px;color:#6b716c}
+.ok>b{color:#1e7b3c}.warn{background:#fff4e0;border-color:#f0d49a}.warn>b{color:#9a5a08}.bad>b{color:#a52a1c}
+.alert{background:#fde7e4;border:1px solid #f3c2bb;color:#8a1f12;border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14px}.alert.good{background:#e3f4e8;border-color:#bfe3c9;color:#1e5b2e}
+.row2{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:12px;align-items:start}
+h3{margin:0 0 10px;font-size:15px}
+.flt{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;align-items:center}.flt button{border:1px solid #d6cfbd;border-radius:20px;padding:5px 11px;font-size:12px;font-weight:700;background:#fff;cursor:pointer}.flt button.on{background:#123524;color:#fff;border-color:#123524}
+.flt input{margin-left:auto;border:1px solid #d6cfbd;border-radius:20px;padding:6px 12px;font-size:13px;min-width:220px}
+.tw{max-height:560px;overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th{position:sticky;top:0;background:#f4efe2;text-align:left;padding:8px;font-size:11px;letter-spacing:.04em;color:#6b716c;text-transform:uppercase}td{padding:7px 8px;border-bottom:1px solid #f0ebdd}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-weight:800;font-size:11px}.t-DISPATCHED,.t-PARTIAL{background:#e3f4e8;color:#1e7b3c}.t-ALREADY{background:#f1efe8;color:#6b716c}.t-NOT{background:#fde7e4;color:#a52a1c}.t-MISMATCH{background:#fff0d6;color:#9a5a08}
+.bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px}.bar span{width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar div{height:12px;border-radius:6px;background:#123524;min-width:2px}.bar em{font-style:normal;color:#6b716c}
+.tl{display:flex;gap:4px;align-items:flex-end;height:70px;margin-top:6px}.tl div{flex:1;background:#2f6b4a;border-radius:3px 3px 0 0;position:relative}.tl div span{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:10px;color:#6b716c}
+.lbl{display:flex;justify-content:space-between;font-size:10px;color:#6b716c;margin-top:3px}
+.btn{display:inline-block;margin-top:8px;background:#123524;color:#fff;border-radius:8px;padding:8px 12px;font-weight:800;text-decoration:none;font-size:13px}
+.muted{color:#8a8f8a;font-size:12px}
+@media(max-width:1000px){.g4,.g6,.row2{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<div class="top"><div style="font-size:26px">&#128737;</div><div><h1>Security Desk Monitor</h1><small id="sub">Warehouse gate · BoxUp Gate app</small></div>
+<div class="live"><span class="dot" id="dot"></span><span id="upd">Loading…</span><button id="ref">&#8635; Refresh</button></div></div>
+<div class="wrap">
+<div class="g4">
+ <div class="card" id="cPc"><small>Gate PC</small><b id="pc" style="font-size:19px">–</b><i id="pcI"></i></div>
+ <div class="card" id="cQ"><small>Last upload from the gate</small><b id="lastUp">–</b><i id="lastUpI"></i></div>
+ <div class="card ok"><small>First / last scan today</small><b id="fl" style="font-size:20px">–</b><i id="flI"></i></div>
+ <div class="card" id="cProb"><small>Problems to check</small><b id="prob">0</b><i id="probI"></i></div>
+</div>
+<div class="g6">
+ <div class="card"><small>Labels printed today</small><b id="k1">–</b></div>
+ <div class="card ok"><small>Out from gate today</small><b id="k2">–</b><i>boxes dispatched</i></div>
+ <div class="card" id="cK3"><small>Still in office</small><b id="k3">–</b><i>printed today, not scanned</i></div>
+ <div class="card"><small>Repeat scans</small><b id="k4">–</b><i>already out, ignored</i></div>
+ <div class="card"><small>RTO / inward received</small><b id="k5">–</b><i>today</i></div>
+ <div class="card"><small>Porter / In-house out</small><b id="k6">–</b><i id="k6i"></i></div>
+</div>
+<div class="alert" id="alert" hidden></div>
+<div class="row2">
+ <div class="card"><h3>Gate scans today (live)</h3>
+  <div class="flt" id="flt"></div>
+  <div class="tw"><table><thead><tr><th>Time</th><th>Order</th><th>Recipient</th><th>Company</th><th>Courier</th><th>Box</th><th>Status</th><th>Guard</th></tr></thead><tbody id="tb"><tr><td colspan="8" class="muted">Loading…</td></tr></tbody></table></div>
+ </div>
+ <div>
+  <div class="card"><h3>Out by courier</h3><div id="byC" class="muted">–</div></div>
+  <div class="card" style="margin-top:12px"><h3>Out by company</h3><div id="byCo" class="muted">–</div></div>
+  <div class="card" style="margin-top:12px"><h3>Scans per hour</h3><div class="tl" id="tl"></div><div class="lbl"><span>8am</span><span>11</span><span>2pm</span><span>5pm</span><span>8pm</span></div></div>
+  <div class="card" style="margin-top:12px"><h3>BoxUp Gate app</h3><div style="font-size:13px;line-height:1.6">Latest version <b id="ver">–</b><br><span class="muted" id="verN"></span><br><a class="btn" href="https://logisticsboxup.github.io/boxup-gate/download/BoxUp-Gate-Setup.exe">&#11015; Download installer</a></div></div>
+ </div>
+</div>
+<p class="muted" style="margin-top:14px">Reads the gate log and the Label Log. Refreshes every minute. "Waiting to upload" on the gate PC will show here once the gate app is updated to 1.0.3.</p>
+</div>
+<script>
+const API='https://script.google.com/macros/s/AKfycbxkWlpzmubWJwgFQF7cCDAegDHDFpst-j2AnoLVrk3rVnZL9CuOukEIC_GR43gUlL7e/exec';
+const $=id=>document.getElementById(id), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let SCANS=[],CO={},FILTER='all';
+const get=q=>fetch(API+'?'+q+'&t='+Date.now()).then(r=>r.json());
+const tmin=s=>{const m=/(\d+):(\d+)\s*(AM|PM)/i.exec(s||'');if(!m)return -1;let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return h*60+ +m[2]};
+const cls=s=>'t-'+String(s||'').split(' ')[0];
+async function load(){
+  $('upd').textContent='Updating…';
+  try{
+    const [td,sm,gd]=await Promise.all([get('action=gatetoday'),get('action=gatesummary'),get('action=gatedata').catch(()=>({rows:[]}))]);
+    SCANS=td.list||[];
+    CO={};(gd.rows||[]).forEach(r=>{CO[String(r[0]).toLowerCase()]={co:r[2],rto:r[18]}});
+    const today=sm.today||[];
+    const disp=SCANS.filter(x=>/DISPATCHED|PARTIAL/.test(x.status)), rep=SCANS.filter(x=>x.status==='ALREADY OUT'), prob=SCANS.filter(x=>/NOT FOUND|MISMATCH/.test(x.status));
+    const inOffice=today.filter(x=>!x.dispatched&&!/dispatched/i.test(x.status));
+    // health
+    const last=SCANS[0],first=SCANS[SCANS.length-1];
+    $('fl').textContent=SCANS.length?(first.at+' → '+last.at):'No scans yet today';
+    $('flI').textContent=last?(String(last.by||'').split('·').slice(0,2).join('·')):'';
+    const lm=last?tmin(last.at):-1, now=new Date(), nm=now.getHours()*60+now.getMinutes(), ago=lm<0?null:Math.max(0,nm-lm);
+    $('lastUp').textContent=last?last.at:'–';
+    $('lastUpI').textContent=ago==null?'nothing received today':(ago<=1?'just now':ago+' min ago');
+    $('cQ').className='card '+(ago==null||ago>60?'warn':'ok');
+    const guard=last?String(last.by||'').split('·')[0].trim():'';
+    $('pc').textContent=ago!=null&&ago<=60?('Active · '+(guard||'guard')+' on duty'):(ago==null?'No uploads yet today':'Quiet for '+ago+' min');
+    $('pc').style.color=ago!=null&&ago<=60?'#1e7b3c':'#9a5a08';
+    $('pcI').textContent=last?String(last.by||'').split('·').slice(1).join('·').trim():'Check the gate PC is on and online';
+    $('prob').textContent=prob.length;$('probI').textContent=prob.filter(x=>x.status==='NOT FOUND').length+' not found · '+prob.filter(x=>/MISMATCH/.test(x.status)).length+' courier mismatch';
+    $('cProb').className='card '+(prob.length?'bad':'ok');
+    // kpis
+    const porter=disp.filter(x=>x.porter);
+    $('k1').textContent=today.length;$('k2').textContent=disp.length;$('k3').textContent=inOffice.length;$('cK3').className='card '+(inOffice.length?'warn':'ok');
+    $('k4').textContent=rep.length;
+    $('k5').textContent=(gd.rows||[]).filter(r=>r[18]&&String(r[18]).indexOf(now.toLocaleDateString('en-GB',{day:'2-digit',month:'short'}).replace(' ','-'))>=0).length||0;
+    $('k6').textContent=porter.length;$('k6i').textContent=porter.filter(x=>!x.veh).length+' without vehicle number';
+    // alert
+    const al=$('alert');al.hidden=false;
+    if(inOffice.length){const o=inOffice[inOffice.length-1];al.className='alert';al.innerHTML='&#9888; <b>'+inOffice.length+' box'+(inOffice.length>1?'es':'')+' printed today '+(inOffice.length>1?'are':'is')+' still not scanned out.</b> Oldest: '+esc(o.orderid)+' '+esc(o.name)+' ('+esc(o.courier)+') printed '+esc(String(o.printed).replace(/^.*?, /,''))+'.'}
+    else{al.className='alert good';al.innerHTML='&#10003; Everything printed today has been scanned out at the gate.'}
+    // by courier / company
+    const bars=(m,id)=>{const e=Object.entries(m).sort((a,b)=>b[1]-a[1]);const mx=e.length?e[0][1]:1;$(id).innerHTML=e.length?e.map(([k,v])=>'<div class="bar"><span title="'+esc(k)+'">'+esc(k||'–')+'</span><div style="width:'+Math.round(v/mx*170)+'px"></div><em>'+v+'</em></div>').join(''):'<span class="muted">Nothing out yet today</span>'};
+    const bc={},bco={};disp.forEach(x=>{bc[x.courier||'–']=(bc[x.courier||'–']||0)+1;const c=(CO[String(x.orderid).toLowerCase()]||{}).co||'–';bco[c]=(bco[c]||0)+1});
+    bars(bc,'byC');bars(bco,'byCo');
+    // per hour 8..20
+    const hrs=Array(13).fill(0);SCANS.forEach(x=>{const m=tmin(x.at);if(m>=0){const h=Math.floor(m/60)-8;if(h>=0&&h<13)hrs[h]++}});const mh=Math.max(1,...hrs);
+    $('tl').innerHTML=hrs.map(v=>'<div style="height:'+Math.max(2,Math.round(v/mh*100))+'%">'+(v?'<span>'+v+'</span>':'')+'</div>').join('');
+    drawTable();
+    $('dot').className='dot';$('upd').textContent='Live · updated '+now.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+    $('sub').textContent='Warehouse gate · BoxUp Gate app · '+now.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  }catch(e){$('dot').className='dot off';$('upd').textContent='Could not reach the sheet, retrying…'}
+}
+function drawTable(){
+  const q=($('q')&&$('q').value||'').trim().toLowerCase();
+  const n=s=>SCANS.filter(s).length;
+  const F=[['all','All',()=>true],['disp','Dispatched',x=>/DISPATCHED|PARTIAL/.test(x.status)],['rep','Already out',x=>x.status==='ALREADY OUT'],['prob','Problems',x=>/NOT FOUND|MISMATCH/.test(x.status)]];
+  if(!$('q')){$('flt').innerHTML=F.map(f=>'<button data-f="'+f[0]+'"></button>').join('')+'<input id="q" placeholder="&#128269; Search order, name or courier">';
+    $('flt').onclick=e=>{const b=e.target.closest('[data-f]');if(b){FILTER=b.dataset.f;drawTable()}};$('q').oninput=drawTable}
+  F.forEach(f=>{const b=document.querySelector('[data-f="'+f[0]+'"]');b.textContent=f[1]+' '+n(f[2]);b.classList.toggle('on',FILTER===f[0])});
+  const fn=F.find(f=>f[0]===FILTER)[2];
+  const rows=SCANS.filter(fn).filter(x=>!q||[x.orderid,x.name,x.courier,(CO[String(x.orderid).toLowerCase()]||{}).co].join(' ').toLowerCase().includes(q));
+  $('tb').innerHTML=rows.length?rows.slice(0,400).map(x=>'<tr><td>'+esc(x.at)+'</td><td><b>'+esc(x.orderid)+'</b></td><td>'+esc(x.name||'–')+'</td><td>'+esc((CO[String(x.orderid).toLowerCase()]||{}).co||'–')+'</td><td>'+esc(x.courier||'–')+'</td><td>'+(x.box?esc(x.box+' of '+x.total):'')+'</td><td><span class="tag '+cls(x.status)+'">'+esc(x.status)+'</span></td><td>'+esc(String(x.by||'').split('·')[0])+'</td></tr>').join(''):'<tr><td colspan="8" class="muted">No scans '+(q||FILTER!=='all'?'match':'yet today')+'.</td></tr>';
+}
+fetch('https://logisticsboxup.github.io/boxup-gate/download/latest.json?t='+Date.now()).then(r=>r.json()).then(j=>{$('ver').textContent=j.version;$('verN').textContent=j.notes||''}).catch(()=>{});
+$('ref').onclick=load;load();setInterval(load,60000);
+</script></body></html>
