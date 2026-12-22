@@ -760,7 +760,7 @@
   .pvm-box{background:var(--panel-bg);border-radius:16px;padding:14px 18px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.5);max-width:96vw;max-height:96vh}
   .pvm-top{display:flex;width:100%;align-items:center;gap:16px}.pvm-top .preview-head{margin:0 !important;flex:1;max-width:none}.pvm-x{border:0;background:none;color:#f4f1e6;font-size:20px;cursor:pointer}
   .pvm-row{display:flex;align-items:center;gap:14px}.pvm .stage{overflow:visible;position:relative}.pvm .scaler{flex:none;pointer-events:none}.pvm-arr{position:relative;z-index:2}.pvm-arr{width:46px;height:46px;border-radius:50%;border:2px solid #c99a2e;background:transparent;color:#f1d58e;font-size:26px;font-weight:800;cursor:pointer;line-height:1}.pvm-arr:disabled{opacity:.25;cursor:default}
-  .pvm-dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:560px}.pvm-dots button{border:1.5px solid #6f8a76;border-radius:8px;padding:3px 9px;font-weight:800;font-size:12.5px;background:transparent;color:#dfe8e1;cursor:pointer}.pvm-dots button.on{background:#f4f1e6;color:#17321f;border-color:#f4f1e6}
+  .pvm-arr{display:none!important}.pvm-cnt{text-align:center;color:#fff;font-weight:800;font-size:16px;line-height:1.3}.pvm-cnt small{display:block;color:#c9d6cc;font-weight:600;font-size:12px}.pvm-dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:560px;max-height:74px;min-height:30px;overflow-y:auto;flex:none}.pvm-dots:empty{display:none}#pvDl[hidden]{display:none}.pvm-dots button{border:1.5px solid #6f8a76;border-radius:8px;padding:3px 9px;font-weight:800;font-size:12.5px;background:transparent;color:#dfe8e1;cursor:pointer}.pvm-dots button.on{background:#f4f1e6;color:#17321f;border-color:#f4f1e6}
   .pvm-ft{display:flex;gap:10px}.pvm-ft button{border-radius:10px;padding:9px 18px;font-weight:800;font-size:14px;cursor:pointer}.pvm-c{border:1.5px solid #f4f1e6;background:transparent;color:#f4f1e6}.pvm-d{border:1.5px solid #c99a2e;background:#c99a2e;color:#17321f}
   @media (max-width:760px){.bx-pkg{grid-template-columns:1fr 1fr}.bx-tb select{min-width:0;font-size:13px;padding:7px 6px}.bx-card{padding:10px}.bx-tb td{padding:7px 3px}.bx-st input{width:28px}.bx-st button{padding:6px 7px}.bx-q{width:44px}.preview-panel.bx-mode{padding:18px 12px}.pvm-arr{width:36px;height:36px;font-size:20px}}
   /* Porter / In-house label: sans name + address, rounded boxes, big phone */
@@ -1341,8 +1341,8 @@
         </div>
       </div>
       <button type="button" class="pvm-arr" id="pvNext" aria-label="Next box">&#8250;</button></div>
-      <div class="pvm-dots" id="pvDots"></div>
-      <div class="pvm-ft"><button type="button" class="pvm-c" id="pvClose2">Close</button><button type="button" class="pvm-d" id="pvDl">Download label PDF</button></div>
+      <div class="pvm-cnt" id="pvCnt"></div><div class="pvm-dots" id="pvDots"></div>
+      <div class="pvm-ft"><button type="button" class="pvm-c" id="pvClose2">Close</button><button type="button" class="pvm-d" id="pvDl" hidden>Download label PDF</button></div>
     </div>
   </div>
 
@@ -2376,7 +2376,7 @@ const CM_PX = 37.795275591; // 1cm at 96 CSS dpi
 function scaleStage(){
   if(!$('pvModal') || $('pvModal').hidden) return;
   const availW = Math.min(window.innerWidth - 170, 520);
-  const availH = window.innerHeight - 220;
+  const availH = window.innerHeight - 300;
   const labelWpx = 10*CM_PX, labelHpx = 15*CM_PX;
   const scale = Math.min(availW/labelWpx, availH/labelHpx, 1.6);
   $('scaler').style.transform = `scale(${scale})`;
@@ -2420,7 +2420,9 @@ function render(){
   const bxr = bxAt(v, ent.box), q = bxQtyAt(v, ent.box);
   $('previewCountNote').textContent = (ents.length === 1 && oneLbl(v) ? `One label for all ${v.totalpkg} boxes` : `Box ${ent.box} of ${v.totalpkg}`) + (bxr ? ` · ${bxr.t}${bxr.l ? ` (${bxr.l} × ${bxr.b} × ${bxr.h} cm)` : ''}` : '') + (q ? ` · ${q} pcs` : '');
   $('pvPrev').disabled = PV.i <= 1; $('pvNext').disabled = PV.i >= n;
-  $('pvDots').innerHTML = n > 1 ? Array.from({ length: Math.min(n, 60) }, (_, k) => `<button type="button" data-i="${k + 1}" class="${k + 1 === PV.i ? 'on' : ''}">${k + 1}</button>`).join('') + (n > 60 ? ' …' : '') : '';
+  $('pvDots').innerHTML = n > 1 ? Array.from({ length: n }, (_, k) => `<button type="button" data-i="${k + 1}" class="${k + 1 === PV.i ? 'on' : ''}">${k + 1}</button>`).join('') : '';
+  $('pvCnt').innerHTML = n > 1 ? `Label ${PV.i} of ${n}<small>${bxr && bxr.l ? `Box ${bxr.l} × ${bxr.b} × ${bxr.h} cm · ` : ''}click a number, or use ← → keys</small>` : '';
+  { const on = $('pvDots').querySelector('.on'); if(on) on.scrollIntoView({ block:'nearest' }); }
   scaleStage();
 }
 
@@ -4229,7 +4231,11 @@ async function shpPend(id){
     return res;
   };
 })();
-shpLoad(); setInterval(shpLoad, 180000);
+shpLoad().then(async () => {   // ?fill=SHP-1002 (from the Shipment page): fill the form from that shipment
+  const f = (new URLSearchParams(location.search).get('fill') || '').trim(); if (!f) return;
+  if (!SHPQ.list.find(x => x['Shipment ID'] === f)) { try{ const r = await fetch(LOG_URL + '?action=shp').then(x => x.json()); const s = (r.ships || []).find(x => x['Shipment ID'] === f); if (s) SHPQ.list.push(s); }catch(e){} }
+  const s = SHPQ.list.find(x => x['Shipment ID'] === f); if (s) srqFill(f, s.Type === 'International');
+}); setInterval(shpLoad, 180000);
 
 /* ================= COURIER + SHREE ANJANI AWB POOL ================= */
 const SA_NAME = 'Shree Anjani';
