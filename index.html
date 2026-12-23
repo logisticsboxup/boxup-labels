@@ -6341,7 +6341,7 @@ function intlShort(iso){ return INTL_SHORT[iso] || iso || ''; }
   const seen = new Set();
   const names = COUNTRIES.filter(c=>c[1] !== 'IND' && !seen.has(c[0]) && seen.add(c[0])).slice().sort((a,b)=>a[0].localeCompare(b[0]));
   $('i_country').innerHTML = '<option value="">Choose country</option>' + names.map(([n,iso])=>`<option value="${iso}">${esc(n)}</option>`).join('');
-  $('i_cc').innerHTML = COUNTRIES.slice().sort((a,b)=>a[0].localeCompare(b[0])).map(([n,iso,dial])=>`<option value="${iso}">${esc(iso)} +${dial}</option>`).join('');
+  $('i_cc').innerHTML = COUNTRIES.slice().sort((a,b)=>(Number(a[2])-Number(b[2]))||a[1].localeCompare(b[1])).map(([n,iso,dial])=>`<option value="${iso}">${esc(iso)} +${dial}</option>`).join('');
   $('i_cc').value = 'ARE';
 })();
 var intlCcTouched = false;
