@@ -385,6 +385,16 @@ set('q_co',q.get('co'));set('q_est',String(q.get('est')||'').replace(/\D/g,'').s
 const esc=v=>String(v||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const f=q.get('file'),b=$('fromShp');b.hidden=false;
 b.innerHTML=`📌 From the Shipment page: <b>${esc(q.get('shp'))}</b> · ${esc(q.get('jc'))} · ${esc(q.get('est'))} · ${esc(q.get('co'))}${q.get('n')?` · <b>${esc(q.get('n'))} recipients</b>`:''}<br>`+(f?`Step 1: <a href="${esc(f)}" target="_blank" rel="noopener"><b>Open the address file from Sales</b></a> and download it (File → Download → .xlsx). Step 2: drop it in box 1 below. Company and estimate are already filled.`:'The Sales person did not attach an address file. Ask them for it, then drop it in box 1 below.');
+
+/* fetch the address file from the server and load it into box 1 (needs BoxUp sign-in) */
+(async()=>{const tok=authTok();if(!tok){b.insertAdjacentHTML('beforeend','<br><b>Sign in to BoxUp</b> (Label Generator) so the address file loads here by itself.');return}
+ b.insertAdjacentHTML('beforeend','<br><span id="fsLoad">⏳ Loading the address file…</span>');
+ try{const j=await fetch(API,{method:'POST',body:JSON.stringify({action:'shpfile',tok,id:q.get('shp')})}).then(r=>r.json());
+  if(!j.ok)throw new Error(j.error||'not found');
+  const bin=atob(j.data),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
+  readFile(new File([u],j.name||'address file.xlsx',{type:j.type||'application/octet-stream'}));
+  $('fsLoad').textContent='✓ Address file loaded: '+(j.name||'');
+ }catch(e){$('fsLoad').textContent='⚠ Could not load the address file ('+e.message+'). Open it with the link above and drop it in box 1.'}})();
 })();
 }
 </script>
