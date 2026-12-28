@@ -3651,7 +3651,7 @@ function shpFill(){
 $('shpBtn').addEventListener('click', ()=> shpOpen('shopify'));
 $('waBtn').addEventListener('click', ()=> shpOpen('whatsapp'));
 $('shpCancel').addEventListener('click', shpClose);
-$('shpFill').addEventListener('click', shpFill);
+$('shpFill').addEventListener('click', () => shpFill());
 $('shpText').addEventListener('input', shpPreview);
 $('shpText').addEventListener('keydown', e=>{ if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); if(!$('shpFill').disabled) shpFill(); } });
 $('shpModal').addEventListener('keydown', e=>{ if(e.key === 'Escape') shpClose(); });
@@ -7870,6 +7870,39 @@ function ciHint(){ const h = $('ciHint'); if (!h) return; const L = (typeof SHPQ
   inp.addEventListener('paste', e => { const t = (e.clipboardData || window.clipboardData).getData('text'); if (/[,;\n]/.test(t)) { e.preventDefault(); ciAdd(k, t); } }); });
 resetAll = (o => function(){ const r = o.apply(this, arguments); CI.est = []; CI.jc = []; ciDraw('est'); ciDraw('jc'); if ($('f_hqty')) $('f_hqty').value = ''; return r; })(resetAll);
 shpDraw = (o => function(){ const r = o.apply(this, arguments); try{ ciHint(); }catch(e){} return r; })(shpDraw);
+/* ===== Automatic Order ID: <last 4 of Estimate>-<batch>H-<nn> from the server (next free in the Label Log); "Use my own ID" for client order numbers ===== */
+const OIDA = { auto: true, last: '', busy: 0 };
+(function(){ const f = $('f_orderid'); if (!f) return;
+  const bar = document.createElement('div'); bar.id = 'oidAuto'; bar.style.cssText = 'font-size:11.5px;margin-top:4px;color:#1f6b35;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+  f.parentNode.appendChild(bar);
+  window.oidAutoUI = function(){ const f = $('f_orderid');
+    bar.innerHTML = OIDA.auto ? `🔒 Automatic${CI.est.length ? ' from ' + esc(CI.est[0]) : ' (add the Estimate no. for the estimate ID)'} <a href="#" id="oidOwn" style="color:#123524;text-decoration:underline">✎ Use my own ID</a>` : `✎ Your own ID (must be unique) <a href="#" id="oidBack" style="color:#123524;text-decoration:underline">↺ Back to automatic</a>`;
+    f.readOnly = OIDA.auto; f.style.background = OIDA.auto ? '#f4faf5' : ''; f.style.fontFamily = OIDA.auto ? 'ui-monospace,Consolas,monospace' : '';
+    const o = $('oidOwn'), b = $('oidBack');
+    if (o) o.onclick = e => { e.preventDefault(); OIDA.auto = false; oidAutoUI(); f.focus(); f.select(); };
+    if (b) b.onclick = e => { e.preventDefault(); OIDA.auto = true; OIDA.last = ''; f.value = ''; oidAuto(true); }; };
+  oidAutoUI(); })();
+async function oidAuto(force){
+  const f = $('f_orderid'); if (!f || !OIDA.auto) { if (window.oidAutoUI) oidAutoUI(); return; }
+  if (!force && f.value && f.value !== OIDA.last) { OIDA.auto = false; oidAutoUI(); return; }   // filled from a shipment / reprint: keep it
+  const my = ++OIDA.busy; oidAutoUI();
+  try {
+    const j = await fetch(LOG_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ action:'nextoid', est: CI.est[0] || '', n: 1 }) }).then(r => r.json());
+    if (my !== OIDA.busy || !OIDA.auto || !j || !j.ok || !j.id) return;
+    if (f.value && f.value !== OIDA.last && !force) return;
+    f.value = j.id; OIDA.last = j.id; f.dispatchEvent(new Event('input', { bubbles:true }));
+  } catch (e) { /* offline: leave the box as it is */ }
+  oidAutoUI();
+}
+ciDraw = (o => function(k){ const r = o.apply(this, arguments); if (k === 'est') { try { oidAuto(); } catch (e) {} } return r; })(ciDraw);
+/* filling from a Shipment request or a pasted address used to put the Estimate itself as the Order ID: now it gets the automatic one */
+srqFill = (o => function(){ const r = o.apply(this, arguments); setTimeout(() => { OIDA.auto = true; OIDA.last = $('f_orderid').value; oidAuto(true); }, 50); return r; })(srqFill);
+shpFill = (o => function(){ const r = o.apply(this, arguments); OIDA.auto = true; OIDA.last = $('f_orderid').value; oidAuto(true); return r; })(shpFill);
+resetAll = (o => function(){ const r = o.apply(this, arguments); OIDA.auto = true; OIDA.last = ''; try { oidAuto(true); } catch (e) {} return r; })(resetAll);
+logToSheet = (o => function(){ const r = o.apply(this, arguments); if (OIDA.auto) setTimeout(() => oidAuto(true), 2500); return r; })(logToSheet);
+sendToSheet = (o => function(){ const r = o.apply(this, arguments); if (OIDA.auto) Promise.resolve(r).then(() => setTimeout(() => oidAuto(true), 2500)); return r; })(sendToSheet);
+setTimeout(() => { try { oidAuto(); } catch (e) {} }, 1500);
+
 
 /* Review pop-up: fill Estimate / JC / Hamper qty into every ticked order */
 (function(){
