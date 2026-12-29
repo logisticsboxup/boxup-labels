@@ -72,6 +72,9 @@ dialog::backdrop{background:rgba(10,12,18,.5)}
 .df{display:flex;gap:10px;justify-content:flex-end;padding:14px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
 @media(max-width:600px){.wt{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.cpw{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}.cpl{display:grid;gap:8px}.cpln{display:grid;grid-template-columns:44px 1fr 1fr;gap:10px;align-items:center}
+.cpln b{display:grid;place-items:center;height:34px;border-radius:8px;background:#123d2a;color:#fff}.cpln b.f{background:#8a5a00}.cpln select{width:100%}
+.cpbtn{margin-top:10px;width:100%}.cpk{font-size:11.5px;color:#14532d;margin-top:2px;font-weight:600}.cpk.fb{color:#8a5a00}
 </style></head><body>
 <div class="wrap">
 <header><div><h1>Shiprocket booking</h1><p id="tplInfo">Default template: Sample_Shiprocket (saved) | Pickup: warehouse 35938924</p></div><div class="hb"><button id="openDef" type="button">Template defaults</button></div></header>
@@ -87,6 +90,7 @@ dialog::backdrop{background:rgba(10,12,18,.5)}
 
 <section class="card"><h2><span class="n">2</span>Batch questions</h2>
 <div class="grid">
+<label>Shipment ID (fills the details)<input id="q_shp" placeholder="SHP-1067" autocomplete="off"><div class="err" id="e_shp" style="color:var(--ok)"></div></label>
 <label>Company (sender) <span class="req">*</span><input id="q_co" placeholder="RESONIA" autocomplete="off"><div class="err" id="e_co"></div></label>
 <label>Estimate no (last 4 digits) <span class="req">*</span><input id="q_est" placeholder="1042" inputmode="numeric" autocomplete="off"><div class="err" id="e_est"></div></label>
 <label>Master SKU (company first 4 letters) <span class="req">*</span><input id="q_sku" maxlength="10" placeholder="RESO" autocomplete="off"><div class="err" id="e_sku"></div></label>
@@ -99,15 +103,22 @@ dialog::backdrop{background:rgba(10,12,18,.5)}
 <label>Box (size · hampers inside)<input type="hidden" id="q_wt"><button type="button" id="q_box" class="boxbtn"></button></label>
 <label>Actual weight per box (kg)<input id="q_awt" type="number" min="0.1" step="0.1" value="2" inputmode="decimal"></label>
 </div>
-<div class="auto"><div class="ab"><small>Box size L x B x H</small><b id="a_dim"></b></div><div class="ab"><small>Charged weight · courier ID</small><b id="a_cour"></b></div><div class="ab"><small>Order IDs will look like</small><b id="a_id">1042-01</b></div></div>
+<div class="auto"><div class="ab"><small>Box size L x B x H</small><b id="a_dim"></b></div><div class="ab"><small>Charged weight</small><b id="a_cour"></b></div><div class="ab"><small>Order IDs will look like</small><b id="a_id">1042-01</b></div></div>
 <p class="note" id="wtNote"></p>
 </section>
 
-<section class="card"><h2><span class="n">3</span>Check and book<span class="stats" id="stats"></span></h2>
-<div class="scroll"><table><thead><tr><th>Order ID</th><th>Buyer name</th><th>Mobile</th><th>Shipping address</th><th>Pincode</th><th>City (from pin)</th><th>State (from pin)</th><th>Box</th><th>Status</th><th class="qx" title="Remove row"></th></tr></thead><tbody id="tb"><tr><td colspan="10" class="empty">Upload a dispatch sheet to see the orders here.</td></tr></tbody></table></div>
+<section class="card"><h2><span class="n">3</span>Courier priority<span class="stats" id="cpStat"></span></h2>
+<div class="cpw"><div class="cpl" id="cpLines"></div>
+<div class="cpr"><label>Courier selection<select id="cpMode"><option value="std">Standard (Blue Dart 2KG → Delhivery 2kg → India Post)</option><option value="custom">Custom (choose P1 → P2 → P3)</option><option value="auto">Auto select (cheapest per pincode)</option></select></label>
+<button type="button" id="cpRe" class="cpbtn">&#8635; Check couriers for all rows</button><p class="note" id="cpNote" style="margin:6px 0 0"></p></div></div>
+<p class="note">For each address Shiprocket is asked if P1 serves that pincode; if not, P2; if not, P3. A row none of them serve turns red: pick another courier line or Auto select. The courier and rate show in the Status column below.</p>
+</section>
+
+<section class="card"><h2><span class="n">4</span>Check and book<span class="stats" id="stats"></span></h2>
+<div class="scroll"><table><thead><tr><th>Order ID</th><th>Qty</th><th>Buyer name</th><th>Mobile</th><th>Shipping address</th><th>Pincode</th><th>City (from pin)</th><th>State (from pin)</th><th>Box</th><th>Status</th><th class="qx" title="Remove row"></th></tr></thead><tbody id="tb"><tr><td colspan="11" class="empty">Upload a dispatch sheet to see the orders here.</td></tr></tbody></table></div>
 <p class="note">Mobile: +91, spaces and dashes are removed. Address: a space is added after each comma, and the pincode is added if the address has no number. City and state come from the pincode (India Post list, built in). If a pincode isn't in the list, the sheet's city and state are used, or the cell turns red to type in. Edit any cell to fix a red row.</p>
 <div class="actions"><label class="chk"><input type="checkbox" id="skipBad">Leave out rows with errors</label><button id="dl" type="button">&#11015; Download Shiprocket .xlsx</button><button class="p" id="book" type="button">&#128640; Create orders in Shiprocket</button></div>
-<p class="note" style="text-align:right">Create books each order on Shiprocket through the API, assigns the AWB on the courier for its weight, requests pickup, and adds the orders to the Label Log with the company filled in. Shipping is charged to your Shiprocket wallet.</p>
+<p class="note" style="text-align:right">Create books each order on Shiprocket through the API, assigns the AWB on the courier picked in step 3, requests pickup, and adds the orders to the Label Log with the company filled in. Shipping is charged to your Shiprocket wallet.</p>
 <div id="out"></div><div id="bookBox"></div>
 </section>
 </div>
@@ -142,7 +153,9 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const BASE={country:'India',product:'Gift Hamper',price:1000,qty:1,pay:'Prepaid',pickup:'35938924',sep:'-',weights:[{kg:2,l:28,b:28,h:12,courier:604,label:'BlueDart Surface 2KG'},{kg:6,l:28,b:28,h:36,courier:829,label:'BlueDart Surface 5KG'}]};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let D;try{D=Object.assign(structuredClone(BASE),JSON.parse(store.get('bx_sr_defaults')||'{}'))}catch(e){D=structuredClone(BASE)}
-const FIELDS=[{k:'name',t:'Customer name',req:1,keys:['customer name','consignee name','receiver name','recipient name','buyer name','name','consignee','receiver','recipient']},
+const FIELDS=[{k:'oid',t:'Order ID (optional)',req:0,keys:['order id','order no','order number','orderid','order #','order no.']},
+{k:'qty',t:'Qty (optional)',req:0,keys:['qty','quantity','no of hampers','no. of hampers','hamper qty','units','pcs']},
+{k:'name',t:'Customer name',req:1,keys:['customer name','consignee name','receiver name','recipient name','buyer name','name','consignee','receiver','recipient']},
 {k:'mobile',t:'Mobile no',req:1,keys:['mobile no','mobile number','mobile','phone no','phone number','phone','contact no','contact number','contact','mob','cell']},
 {k:'city',t:'City (optional, from pincode)',req:0,keys:['address city','city','town','district']},
 {k:'state',t:'State (optional, from pincode)',req:0,keys:['address state','state']},
@@ -173,8 +186,8 @@ const g=BOXES[+el.dataset.g];m2.innerHTML=`<div class="h">${esc(g.g)} box · ham
 m2.querySelectorAll('.o').forEach(o=>o.onclick=e=>{e.stopPropagation();m.remove();onPick(g.g+'|'+g.items[+o.dataset.k].n)})};
 m.querySelectorAll('.m1 div').forEach(d=>{d.onmouseenter=()=>open(d);d.onclick=e=>{e.stopPropagation();open(d)}});const c0=cb&&m.querySelector(`.m1 div[data-g="${cb.custom?'c':BOXES.findIndex(g=>g.g===cb.g)}"]`);if(c0)open(c0);
 setTimeout(()=>document.addEventListener('mousedown',function off(e){if(!m.contains(e.target)&&e.target!==anchor){m.remove();document.removeEventListener('mousedown',off)}}),0)}
-function showWt(){const w=W($('q_wt').value);$('q_box').textContent=boxName(w.box)+' ▾';$('a_dim').textContent=`${w.l} x ${w.b} x ${w.h} cm`;$('a_cour').textContent=`${w.kg} kg${w.vol>(+$('q_awt').value||2)?' (volumetric)':''} · ${w.courier}`;
-$('wtNote').textContent='Volumetric weight = L x B x H ÷ 5000; Shiprocket charges the higher of actual and volumetric. Up to 2.5 kg books on courier '+D.weights[0].courier+', above on '+((D.weights[1]||D.weights[0]).courier)+'. You can change the box on a single row in step 3.';}
+function showWt(){const w=W($('q_wt').value);$('q_box').textContent=boxName(w.box)+' ▾';$('a_dim').textContent=`${w.l} x ${w.b} x ${w.h} cm`;$('a_cour').textContent=`${w.kg} kg${w.vol>(+$('q_awt').value||2)?' (volumetric)':''}`;
+$('wtNote').textContent='Volumetric weight = L x B x H ÷ 5000; Shiprocket charges the higher of actual and volumetric. The courier is chosen in step 3 (Courier priority). You can change the box on a single row in step 3.';}
 const norm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 
 function loadBook(buf,name){
@@ -214,30 +227,31 @@ if(!/\s/.test(s)&&s){s=s.replace(/([a-z])([A-Z0-9])/g,'$1 $2');fixed=true}
 if(s.length>300){s=s.slice(0,300);fixed=true}return{s,fixed}}
 function build(){rows=raw.map(r=>{const pin=cell(r,'pin').replace(/\.0+$/,'').replace(/\D/g,'');const L=look(pin);const city=L?L[0]:cell(r,'city');const state=L?L[1]:cell(r,'state');
 let a=cell(r,'addr');const a2=cell(r,'addr2');if(a2)a=a?a+', '+a2:a2;const ca=cleanAddr(a,pin,city);
-return{name:cell(r,'name').replace(/\s+/g,' '),mobile:cleanMob(cell(r,'mobile')),addr:ca.s,addrFixed:ca.fixed,city,state,fromPin:!!L,pin,landmark:cell(r,'landmark').slice(0,190),email:cell(r,'email'),wt:$('q_wt').value,qty:gQty(),qtyEd:false,skip:false}});rows.forEach((r,i)=>r.n=i+1);NW=Math.max(2,String(rows.length).length);pinMsg();draw();}
+return{name:cell(r,'name').replace(/\s+/g,' '),mobile:cleanMob(cell(r,'mobile')),addr:ca.s,addrFixed:ca.fixed,city,state,fromPin:!!L,pin,landmark:cell(r,'landmark').slice(0,190),email:cell(r,'email'),wt:$('q_wt').value,ownId:cell(r,'oid').replace(/\.0+$/,'').replace(/\s+/g,''),qty:(mapping.qty>=0&&parseInt(cell(r,'qty'),10)>0)?parseInt(cell(r,'qty'),10):gQty(),qtyEd:mapping.qty>=0,skip:false}});rows.forEach((r,i)=>r.n=i+1);NW=Math.max(2,String(rows.length).length);pinMsg();draw();cpCheck();
+const fm=String(fileBase||'').match(/SHP-?\d{3,}/i);if(fm&&!$('q_shp').value.trim())shpPull(fm[0]);}
 function pinMsg(){if(!book)return;const f=rows.filter(r=>r.fromPin).length;$('pinInfo').textContent=PIN?`${rows.length} orders found, ${f} of ${rows.length} pincodes matched for city and state.`:'Loading pincode list...';}
 
 let NW=2;const gQty=()=>Math.max(1,Math.round(+$('q_qty').value||1));
 function estClean(){return $('q_est').value.replace(/\D/g,'').slice(-4)}
 let QTYPE='H';try{QTYPE=localStorage.getItem('boxup.srType')==='P'?'P':'H'}catch(e){}
 const idPre=()=>(estClean()||'1042')+D.sep+String(gQty()).padStart(2,'0')+QTYPE;
-function oid(i){const r=rows[i];return idPre()+D.sep+String(r&&r.n||i+1).padStart(NW,'0')}
+function oid(i){const r=rows[i];if(r&&r.ownId)return r.ownId;const q=Math.max(1,Math.round(+(r&&r.qty)||gQty()));return (estClean()||'1042')+D.sep+String(q).padStart(2,'0')+QTYPE+D.sep+String(r&&r.n||i+1).padStart(NW,'0')}
 function idHint(){$('a_id').textContent=idPre()+D.sep+'01'}
 function check(r){const e={};
 if(!r.name)e.name='Name missing';else if(r.name.length>100)e.name='Name too long';
 if(!/^[6-9]\d{9}$/.test(r.mobile))e.mobile=r.mobile?'Mobile must be 10 digits starting 6-9':'Mobile missing';
 if(r.addr.length<5)e.addr='Address too short';else if(!/\d/.test(r.addr))e.addr='Address needs a number';else if(!/\s/.test(r.addr))e.addr='Address needs a space';
 if(!/^[1-9]\d{5}$/.test(r.pin))e.pin='Pincode must be 6 digits';
-if(!(Number.isInteger(+r.qty)&&+r.qty>=1))e.qty='Qty must be 1 or more';if(!r.city)e.city='City missing (pincode not in list)';if(!r.state)e.state='State missing (pincode not in list)';return e}
+if(!(Number.isInteger(+r.qty)&&+r.qty>=1))e.qty='Qty must be 1 or more';if(r.ownId&&rows.filter(x=>x.ownId&&x.ownId.toUpperCase()===r.ownId.toUpperCase()).length>1)e.oid='Order ID repeated in the file';if(r.pick&&r.pick.none&&!r.awb)e.cour=r.pick.err||'P1, P2, P3 not available';if(!r.city)e.city='City missing (pincode not in list)';if(!r.state)e.state='State missing (pincode not in list)';return e}
 function draw(){const tb=$('tb');
-if(!rows.length){tb.innerHTML=`<tr><td colspan="10" class="empty">${book?'No order rows found in this sheet.':'Upload a dispatch sheet to see the orders here.'}</td></tr>`;stats();return}
+if(!rows.length){tb.innerHTML=`<tr><td colspan="11" class="empty">${book?'No order rows found in this sheet.':'Upload a dispatch sheet to see the orders here.'}</td></tr>`;stats();return}
 tb.innerHTML=rows.map((r,i)=>{const e=check(r);const bad=Object.keys(e).length;const inp=(k,c,extra='')=>`<input class="${e[k]?'bad':(k==='addr'&&r.addrFixed?'fix':'')} ${c}" data-i="${i}" data-k="${k}" value="${esc(r[k])}" ${extra} title="${esc(e[k]||'')}">`;
-return`<tr class="${bad&&$('skipBad').checked?'skip':''}"><td class="id">${esc(oid(i))}</td><td>${inp('name','w-name')}</td><td>${inp('mobile','w-mob','inputmode="numeric"')}</td><td>${inp('addr','w-addr')}</td><td>${inp('pin','w-pin','inputmode="numeric"')}</td><td>${inp('city','w-city')}</td><td>${inp('state','w-city')}</td><td><button type="button" class="boxbtn" data-bi="${i}">${esc(boxName(W(r.wt).box))} ▾</button><div style="font-size:11px;color:var(--mute)">${W(r.wt).kg} kg</div></td><td class="st ${bad?'bad':'ok'}">${r.awb?'Booked · '+esc(r.awb):bad?esc(Object.values(e).join('; ')):(r.addrFixed?'OK (address tidied)':'OK')}</td><td class="qx"><button type="button" class="rx" data-rx="${i}" title="Remove ${esc(oid(i))} from this sheet" aria-label="Remove row">&#10005;</button></td></tr>`}).join('');
+return`<tr class="${bad&&$('skipBad').checked?'skip':''}"><td class="id">${esc(oid(i))}${r.ownId?'<div style="font-size:10.5px;color:var(--mute)">from file</div>':''}</td><td>${inp('qty','w-pin','inputmode="numeric" style="width:52px"')}</td><td>${inp('name','w-name')}</td><td>${inp('mobile','w-mob','inputmode="numeric"')}</td><td>${inp('addr','w-addr')}</td><td>${inp('pin','w-pin','inputmode="numeric"')}</td><td>${inp('city','w-city')}</td><td>${inp('state','w-city')}</td><td><button type="button" class="boxbtn" data-bi="${i}">${esc(boxName(W(r.wt).box))} ▾</button><div style="font-size:11px;color:var(--mute)">${W(r.wt).kg} kg</div></td><td class="st ${bad?'bad':'ok'}">${r.awb?'Booked · '+esc(r.awb):bad?esc(Object.values(e).join('; ')):(r.addrFixed?'OK (address tidied)':'OK')}${!r.awb&&r.pick&&!r.pick.none?`<div class="cpk${r.pick.level>1?' fb':''}">${r.pick.level?'P'+r.pick.level:'Auto'} · ${esc(r.pick.name)} · ₹${esc(r.pick.rate)}</div>`:''}${!r.awb&&!r.pick&&CP.busy?'<div class="cpk" style="opacity:.6">checking courier…</div>':''}</td><td class="qx"><button type="button" class="rx" data-rx="${i}" title="Remove ${esc(oid(i))} from this sheet" aria-label="Remove row">&#10005;</button></td></tr>`}).join('');
 stats();}
 function stats(){const bad=rows.filter(r=>Object.keys(check(r)).length).length;
 $('stats').innerHTML=rows.length?`<span class="badge ok">${rows.length-bad} ready</span>${bad?`<span class="badge bad">${bad} with errors</span>`:''}`:''}
 $('tb').addEventListener('change',ev=>{const t=ev.target,i=+t.dataset.i,k=t.dataset.k;if(!rows[i])return;let v=t.value.trim();
-if(k==='qty'){const q=Math.round(+v);rows[i].qty=q>=1?q:v;rows[i].qtyEd=true;draw();return}if(k==='mobile')v=cleanMob(v);if(k==='pin')v=v.replace(/\D/g,'');if(k==='addr'){v=cleanAddr(v,rows[i].pin,rows[i].city).s;rows[i].addrFixed=false}
+if(k==='qty'){const q=Math.round(+v);rows[i].qty=q>=1?q:v;rows[i].qtyEd=true;draw();return}if(k==='pin'){rows[i].pick=null;setTimeout(cpCheck,50)}if(k==='mobile')v=cleanMob(v);if(k==='pin')v=v.replace(/\D/g,'');if(k==='addr'){v=cleanAddr(v,rows[i].pin,rows[i].city).s;rows[i].addrFixed=false}
 rows[i][k]=v;if(k==='pin'){const L=look(v);rows[i].fromPin=!!L;if(L){rows[i].city=L[0];rows[i].state=L[1]}pinMsg()}if(k==='city'||k==='state')rows[i].fromPin=false;draw();});
 
 function readFile(f){if(!f)return;const rd=new FileReader();rd.onload=()=>loadBook(new Uint8Array(rd.result),f.name);rd.readAsArrayBuffer(f)}
@@ -315,13 +329,14 @@ if(!$('q_sku').value.trim()){$('e_sku').textContent='Enter the Master SKU';ok=fa
 if(!rows.length){out('Upload a dispatch sheet first.');return}
 if(!ok){out('Fill in the questions marked * in step 2.');return}
 if(!(+$('q_price').value>0)||!(+$('q_qty').value>0)){out('Price and quantity must be more than zero.');return}
-const list=rows.map((r,i)=>({r,id:oid(i),bad:Object.keys(check(r)).length>0}));
+if(CP.busy){out('Still checking couriers for the rows, wait a moment.');return}
+const list=rows.map((r,i)=>({r,id:oid(i),bad:Object.keys(check(r)).length>0||!r.pick||!!r.pick.none}));
 const bad=list.filter(x=>x.bad).length;
 if(bad&&!$('skipBad').checked){out(`${bad} row${bad>1?'s have':' has'} errors. Fix them in the table, or tick "Leave out rows with errors".`);return}
 const use=list.filter(x=>!x.bad&&!x.r.awb);const done0=list.filter(x=>x.r.awb).length;
 if(!use.length){out(done0?'All these orders are already booked.':'No rows are ready to book.');return}
 const tok=authTok();if(!tok){out('Sign in to BoxUp first: open the Label Generator in this app, sign in, then come back here.');return}
-const co=$('q_co').value.trim(),cours=[...new Set(use.map(x=>{const w=W(x.r.wt);return`${w.label||'courier '+w.courier} (${w.kg} kg)`}))].join(', ');
+const co=$('q_co').value.trim(),cc={};use.forEach(x=>{const k=x.r.pick.name;cc[k]=(cc[k]||0)+1});const cours=Object.entries(cc).map(([k,v])=>k+' × '+v).join(', ');
 if(!confirm(`Create ${use.length} order${use.length>1?'s':''} on Shiprocket?\n\nCompany: ${co}\nCourier: ${cours}\nOrder IDs: ${use[0].id} to ${use[use.length-1].id}\n\nShiprocket charges the shipping to your Shiprocket wallet when each AWB is assigned.`))return;
 BOOKING=true;$('book').disabled=true;$('dl').disabled=true;$('out').innerHTML='';
 const box=$('bookBox');const res=[];const labels=[];let err='';
@@ -330,10 +345,10 @@ box.innerHTML=`<div class="msg ${n<use.length?'':(badN||err?'bad':'ok')}">${n<us
 (labels.length?`<div class="actions" style="justify-content:flex-start">${labels.map((u,i)=>`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="${esc(u)}">&#128424; Shiprocket labels${labels.length>1?' '+(i+1):''}</a>`).join('')}</div>`:'')+
 (res.length?`<div class="scroll" style="margin-top:10px"><table class="res"><thead><tr><th>Order ID</th><th>Name</th><th>Courier</th><th>AWB</th><th>Result</th></tr></thead><tbody>${res.map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.name)}</td><td>${esc(x.courier||'')}</td><td>${x.awb?`<a target="_blank" rel="noopener" href="https://shiprocket.co/tracking/${esc(x.awb)}">${esc(x.awb)}</a>`:''}</td><td class="${x.ok?'ok':'bad'}">${x.ok?'Booked ✓':esc(x.error||'Not booked')}</td></tr>`).join('')}</tbody></table></div>`:'')};
 paint(0);
-const common={action:'srbook',tok,company:co,est:estClean(),sku:$('q_sku').value.trim().toUpperCase(),product:$('q_product').value.trim(),price:+$('q_price').value,qty:+$('q_qty').value,pay:$('q_pay').value,country:$('q_country').value.trim()||'India',pickup:PICKUP_NAME[String(D.pickup)]||'warehouse',file:fileBase};
+const common={action:'srbook',tok,company:co,est:estClean(),sku:$('q_sku').value.trim().toUpperCase(),product:$('q_product').value.trim(),price:+$('q_price').value,qty:+$('q_qty').value,pay:$('q_pay').value,country:$('q_country').value.trim()||'India',pickup:PICKUP_NAME[String(D.pickup)]||'warehouse',file:fileBase,shp:($('q_shp').value.trim().toUpperCase()||''),estFull:SHPX&&SHPX.Estimate?String(SHPX.Estimate).split(/[,\s]+/)[0]:'',jc:SHPX&&SHPX.JC||''};
 const qg=[...new Set(use.map(x=>+x.r.qty))];const chunks=[];qg.forEach(q=>{const g=use.filter(x=>+x.r.qty===q);for(let a=0;a<g.length;a+=8)chunks.push({q,part:g.slice(a,a+8)})});let s=0;
 for(const ch of chunks){const part=ch.part;
-const orders=part.map(x=>{const r=x.r,w=W(r.wt);return{id:x.id,name:r.name,mobile:r.mobile,addr:r.addr,landmark:r.landmark,email:r.email,pin:r.pin,city:r.city,state:r.state,kg:w.kg,l:w.l,b:w.b,h:w.h,courier:w.courier}});
+const orders=part.map(x=>{const r=x.r,w=W(r.wt);return{id:x.id,name:r.name,mobile:r.mobile,addr:r.addr,landmark:r.landmark,email:r.email,pin:r.pin,city:r.city,state:r.state,kg:w.kg,l:w.l,b:w.b,h:w.h,courier:r.pick.id}});
 let j=null;try{j=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({},common,{qty:ch.q,orders}))}).then(r=>r.json())}catch(e){j={ok:false,error:'No answer from the BoxUp server. Check the internet and try again; orders already booked are not booked twice.'}}
 if(!j||!j.ok){err=(j&&j.error)||'Booking failed';part.forEach(x=>res.push({id:x.id,name:x.r.name,ok:false,error:err}));s+=part.length;paint(s);if(/sign in/i.test(err))break;continue}
 (j.results||[]).forEach(x=>{const p=part.find(y=>y.id===x.id);if(x.ok&&p)p.r.awb=x.awb;res.push(Object.assign({name:p?p.r.name:''},x))});
@@ -378,8 +393,55 @@ list.forEach(x=>x.dl=true);(j.urls||[]).forEach(u=>window.open(u,'_blank'));
 o.innerHTML=`<div class="msg ok">Shiprocket labels for ${j.count} order${j.count>1?'s':''}: ${(j.urls||[]).map((u,i)=>`<a target="_blank" rel="noopener" href="${esc(u)}">&#128424; Labels PDF${j.urls.length>1?' '+(i+1):''}</a>`).join(' ')}</div>`;renderAfterKeep();}
 function renderAfterKeep(){const k=$('lblOut').innerHTML,v=$('srSel').value;renderAfter();$('lblOut').innerHTML=k;if([...$('srSel').options].some(o=>o.value===v))$('srSel').value=v}
 fillQ();
+/* ---------- Courier priority (Standard / Custom / Auto) ---------- */
+const CP={list:[],mode:'std',lines:[{id:604},{id:44},{id:400}],busy:0,res:{}};
+try{const c=JSON.parse(localStorage.getItem('boxup.srPrio')||'null');if(c){CP.mode=c.mode||'std';if(c.lines)CP.lines=c.lines}}catch(e){}
+const CP_STD=[604,44,400];
+const cpBrand=n=>{n=String(n||'');const B=[[/blue ?dart/i,'Blue Dart'],[/delhivery/i,'Delhivery'],[/dtdc/i,'DTDC'],[/xpressbees/i,'Xpressbees'],[/amazon/i,'Amazon Shipping'],[/ekart/i,'Ekart'],[/ecom/i,'Ecom Express'],[/shadowfax/i,'Shadowfax'],[/india ?post/i,'India Post'],[/shiprocket/i,'Shiprocket'],[/rocket/i,'Rocket Xpress']];for(const[r,b]of B)if(r.test(n))return b;return n.split(/\s+/)[0]};
+const cpType=n=>String(n||'').replace(/^(blue ?dart|bluedart|delhivery|dtdc|xpressbees|amazon shipping|amazon|ekart logistics|ekart|ecom express|ecom|shadowfax|india post|shiprocket)\s*[-–]?\s*/i,'').trim()||String(n);
+function cpSave(){try{localStorage.setItem('boxup.srPrio',JSON.stringify({mode:CP.mode,lines:CP.lines}))}catch(e){}}
+function cpIds(){return(CP.mode==='std'?CP_STD:CP.lines.map(l=>+l.id)).filter(Boolean)}
+function cpDraw(){const box=$('cpLines');if(!box)return;$('cpMode').value=CP.mode;const brands=[...new Set(CP.list.map(c=>cpBrand(c.name)))].sort();
+const ids=CP.mode==='std'?CP_STD.map(id=>({id})):CP.lines,dis=CP.mode!=='custom'?'disabled':'';
+box.innerHTML=CP.mode==='auto'?'<div class="note" style="margin:0">Auto select: Shiprocket\'s cheapest courier for each pincode. No priority lines.</div>':[0,1,2].map(k=>{const cur=CP.list.find(c=>c.id===+(ids[k]||{}).id),br=cur?cpBrand(cur.name):'';
+return`<div class="cpln"><b class="${k?'f':''}">P${k+1}</b><select data-cpb="${k}" ${dis}><option value="">${k?'— none —':'Choose courier'}</option>${brands.map(b=>`<option ${b===br?'selected':''}>${esc(b)}</option>`).join('')}</select>
+<select data-cpt="${k}" ${dis}><option value="">Type</option>${CP.list.filter(c=>cpBrand(c.name)===br).map(c=>`<option value="${c.id}" ${cur&&cur.id===c.id?'selected':''}>${esc(cpType(c.name))} · ${c.id}</option>`).join('')}</select></div>`}).join('');
+box.querySelectorAll('[data-cpb]').forEach(x=>x.onchange=()=>{const k=+x.dataset.cpb,first=CP.list.find(c=>cpBrand(c.name)===x.value);CP.lines[k]={id:first?first.id:''};cpSave();cpDraw();cpReset()});
+box.querySelectorAll('[data-cpt]').forEach(x=>x.onchange=()=>{CP.lines[+x.dataset.cpt]={id:+x.value||''};cpSave();cpDraw();cpReset()});
+if(!CP.list.length)$('cpNote').textContent='Loading the courier list from Shiprocket…';}
+function cpReset(){rows.forEach(r=>{if(!r.awb)r.pick=null});CP.res={};draw();cpCheck()}
+let cpT=0;function cpCheck(){clearTimeout(cpT);cpT=setTimeout(cpRun,400)}
+async function cpRun(){if(!rows.length)return;const tok=authTok();if(!tok){$('cpNote').textContent='Sign in to BoxUp (Label Generator) to check couriers per pincode.';return}
+const todo=rows.filter(r=>!r.awb&&!r.pick&&/^[1-9]\d{5}$/.test(r.pin));if(!todo.length){cpStat();return}
+const my=++CP.busy;const groups={};todo.forEach(r=>{const w=W(r.wt),k=w.kg+'|'+w.l+'|'+w.b+'|'+w.h;(groups[k]=groups[k]||{w,pins:new Set()}).pins.add(r.pin)});draw();
+for(const g of Object.values(groups)){const pins=[...g.pins];for(let a=0;a<pins.length;a+=12){if(my!==CP.busy)return;
+ $('cpNote').textContent=`Checking couriers… ${a} of ${pins.length} pincodes`;
+ let j=null;try{j=await fetch(API,{method:'POST',body:JSON.stringify({action:'srprio',tok,pins:pins.slice(a,a+12),kg:g.w.kg,l:g.w.l,b:g.w.b,h:g.w.h,prio:cpIds(),auto:CP.mode==='auto'})}).then(r=>r.json())}catch(e){j=null}
+ if(!j||!j.ok){$('cpNote').textContent='⚠ Could not check couriers: '+((j&&j.error)||'no answer from the BoxUp server');CP.busy=0;draw();return}
+ Object.entries(j.res||{}).forEach(([pin,v])=>{rows.forEach(r=>{const w=W(r.wt);if(!r.awb&&r.pin===pin&&w.kg===g.w.kg&&w.l===g.w.l&&w.b===g.w.b&&w.h===g.w.h)r.pick=v})});draw()}}
+if(my===CP.busy){CP.busy=0;draw();cpStat()}}
+function cpStat(){const p=rows.filter(r=>r.pick&&!r.awb),by={};let none=0;p.forEach(r=>{if(r.pick.none){none++;return}const k=(r.pick.level?'P'+r.pick.level+' ':'')+r.pick.name;by[k]=(by[k]||0)+1});
+$('cpNote').innerHTML=p.length?Object.entries(by).map(([k,v])=>`${esc(k)}: <b>${v}</b>`).join(' · ')+(none?` · <span style="color:var(--bad)">${none} need a courier</span>`:''):'';
+$('cpStat').innerHTML=p.length?`<span class="badge ok">${p.length-none} with courier</span>${none?`<span class="badge bad">${none} not available</span>`:''}`:''}
+$('cpMode').onchange=()=>{CP.mode=$('cpMode').value;if(CP.mode==='custom'&&!CP.lines.some(l=>l.id))CP.lines=CP_STD.map(id=>({id}));cpSave();cpDraw();cpReset()};
+$('cpRe').onclick=cpReset;
+fetch(API,{method:'POST',body:JSON.stringify({action:'srcouriers'})}).then(r=>r.json()).then(j=>{CP.list=(j&&j.list)||[];$('cpNote').textContent='';cpDraw()}).catch(()=>{$('cpNote').textContent='⚠ Could not load the courier list.'});cpDraw();
+
+/* ---------- Shipment ID: pull company, estimate, JC from the Shipment request ---------- */
+let SHPX=null;
+async function shpPull(id,quiet){id=String(id||'').trim().toUpperCase().replace(/^SHP-?/,'SHP-');if(!/^SHP-\d+$/.test(id)){if(!quiet)$('e_shp').textContent='';return}
+$('e_shp').textContent='⏳ Looking up '+id+'…';
+try{const j=await fetch(API+'?action=shp').then(r=>r.json());const x=(j.ships||[]).find(r=>r['Shipment ID']===id);
+ if(!x){$('e_shp').textContent='⚠ '+id+' not found';return}SHPX=x;$('q_shp').value=id;
+ const set=(k,v)=>{const e=$(k);if(e&&v){e.value=v;if(e.oninput)e.oninput()}};
+ set('q_co',x.Company);set('q_est',String(x.Estimate||'').replace(/\D/g,'').slice(-4));set('q_sku',String(x.Company||'').replace(/[^A-Za-z]/g,'').slice(0,4).toUpperCase());
+ if(typeof typeSet==='function')typeSet(/product/i.test(x.Product||'')?'P':'H');
+ $('e_shp').textContent='✓ '+[x.JC,x.Estimate,x.Company,(x.Qty||'')+' qty',x.Service].filter(Boolean).join(' · ');if(typeof idHint==='function')idHint();draw();
+}catch(e){$('e_shp').textContent='⚠ Could not reach the BoxUp server'}}
+$('q_shp').addEventListener('change',()=>shpPull($('q_shp').value));
+
 /* ?shp=SHP-1001&co=..&est=EST-004833&jc=JC 4611&type=H&qty=1&n=100&file=<address file link> (from the Shipment page) */
-(function(){const q=new URLSearchParams(location.search);if(!q.get('shp'))return;
+(function(){const q=new URLSearchParams(location.search);if(!q.get('shp'))return;$('q_shp').value=q.get('shp');shpPull(q.get('shp'),true);
 const set=(id,v)=>{const e=$(id);if(!e||v==null||v==='')return;e.value=v;if(e.oninput)e.oninput()};
 set('q_co',q.get('co'));set('q_est',String(q.get('est')||'').replace(/\D/g,'').slice(-4));if(q.get('type'))typeSet(q.get('type'));
 const esc=v=>String(v||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
