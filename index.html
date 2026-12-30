@@ -7725,6 +7725,7 @@ const BX_CAT = [
   { g:'12×12 box', items:[['12×12 · 1',34.2,35,14],['12×12 · 2',34,34,29],['12×12 · 8',68,37.5,51]] } ];
 const BX_ALL = BX_CAT.flatMap(g => g.items);
 window.BX = { rows: [], manual: false };
+window.HQ = { manual: false };
 const PV = { i: 1 };
 function bxFind(t){ return BX_ALL.find(x => x[0] === t); }
 function bxSum(){ return BX.rows.reduce((s, r) => s + (r.n || 0), 0); }
@@ -7786,8 +7787,13 @@ function bxDraw(){
   const lab = $('f_totalpkg').closest('div') && [...document.querySelectorAll('label')].find(x => x.htmlFor === 'f_totalpkg' || /^Total boxes/.test(x.textContent.trim()));
   if(lab){ let tg = lab.querySelector('.bx-tag'); if(!tg){ tg = document.createElement('span'); tg.className = 'bx-tag'; lab.appendChild(tg); } tg.textContent = BX.manual ? 'TYPED ✎' : 'AUTO ✎'; tg.classList.toggle('man', BX.manual); tg.title = BX.manual ? 'You typed this number' : 'Filled from 03 Boxes. You can still type your own number.'; }
   $('f_totalpkg').classList.toggle('bx-auto', !BX.manual && BX.rows.length > 0);
+  // Hamper qty: auto from the Boxes section (total hampers = pieces across all boxes) unless the user typed their own
+  if(!HQ.manual && BX.rows.length && qt > 0 && String(qt) !== $('f_hqty').value){ $('f_hqty').value = qt; $('f_hqty').dispatchEvent(new Event('input', { bubbles:true })); }
+  const hlab = $('f_hqty').closest('.field') ? $('f_hqty').closest('.field').querySelector('label') : null;
+  if(hlab){ let ht = hlab.querySelector('.hq-tag'); if(!ht){ ht = document.createElement('span'); ht.className = 'bx-tag hq-tag'; hlab.appendChild(ht); } const auto = !HQ.manual && qt > 0 && BX.rows.length > 0; ht.textContent = auto ? 'AUTO \u270E' : (HQ.manual ? 'TYPED \u270E' : ''); ht.classList.toggle('man', HQ.manual); ht.title = auto ? 'Filled from 03 Boxes (total hampers = pieces across all boxes). You can still type your own number.' : (HQ.manual ? 'You typed this number' : ''); }
+  $('f_hqty').classList.toggle('bx-auto', !HQ.manual && qt > 0 && BX.rows.length > 0);
 }
-function bxClear(){ BX.rows = []; BX.manual = false; bxDrawRows(); bxDraw(); }
+function bxClear(){ BX.rows = []; BX.manual = false; HQ.manual = false; bxDrawRows(); bxDraw(); }
 function bxPickDraw(){
   const q = ($('bxSearch').value || '').toLowerCase().replace(/x/g, '×').split(/[\s·]+/).filter(Boolean);
   $('bxPkg').innerHTML = BX_CAT.map(g => { const its = g.items.filter(x => { const h = (x[0] + ' ' + g.g + (/ · (5|8|10)$/.test(x[0]) ? ' cargo' : '')).toLowerCase(); return q.every(w => h.includes(w)); }); return its.length ? `<div><div class="bx-gh">${g.g}</div>` + its.map(x => `<button type="button" class="bx-it" data-t="${x[0]}"><b>${x[0]}</b><small>${x[1]} × ${x[2]} × ${x[3]} cm</small></button>`).join('') + '</div>' : ''; }).join('') || '<div style="color:#7b857e;font-size:13px">No box matches.</div>';
@@ -7834,6 +7840,7 @@ $('bxMm').addEventListener('click', e => {
   else { const d = bxTotalField() - bxSum(); if(d > 0 && BX.rows.length){ BX.rows[BX.rows.length - 1].n += d; bxDrawRows(); } bxSync(); }
 });
 $('f_totalpkg').addEventListener('input', e => { if(e.isTrusted){ BX.manual = true; } bxDraw(); });
+$('f_hqty').addEventListener('input', e => { if(e.isTrusted){ HQ.manual = !!$('f_hqty').value.trim(); bxDraw(); } });
 /* preview popup */
 function pvOpen(){ PV.i = 1; $('pvModal').hidden = false; render(); }
 function pvClose(){ $('pvModal').hidden = true; }
@@ -7929,7 +7936,7 @@ setTimeout(() => { try { oidAuto(); } catch (e) {} }, 1500);
 srqFill = (o => function(id, intl){ const r = o.apply(this, arguments); const s = (SHPQ.list || []).find(x => x['Shipment ID'] === id); if (s && $('f_hqty')) $('f_hqty').value = s.Mode === 'multiple' ? '' : (s.Qty || ''); return r; })(srqFill);
 srqFill = (o => function(id, intl){ const r = o.apply(this, arguments); const s = (SHPQ.list || []).find(x => x['Shipment ID'] === id); if (s && !intl) { ciSet('est', s.Estimate || ''); ciSet('jc', s.JC || ''); } return r; })(srqFill);
 
-fillFormFrom = (o => async function(v){ const r = await o.apply(this, arguments); if(v && !v.intl){ BX.rows = bxRowsOf(v).map(x => Object.assign({}, x, { q: x.q || '' })); BX.manual = false; if(!BX.rows.length && v.totalpkg) BX.manual = true; bxDrawRows(); bxDraw(); render(); } return r; })(fillFormFrom);
+fillFormFrom = (o => async function(v){ const r = await o.apply(this, arguments); if(v && !v.intl){ BX.rows = bxRowsOf(v).map(x => Object.assign({}, x, { q: x.q || '' })); BX.manual = false; if(!BX.rows.length && v.totalpkg) BX.manual = true; HQ.manual = !!(v.hqty && String(v.hqty).trim()); bxDrawRows(); bxDraw(); render(); } return r; })(fillFormFrom);
 bxDrawRows(); bxDraw();
 </script>
 </body>
